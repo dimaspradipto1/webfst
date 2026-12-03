@@ -18,28 +18,28 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="referrer" content="strict-origin-when-cross-origin">
-  <title>@yield('title', 'Fakultas Ilmu Kesehatan | Unggul, Profesional & Berintegritas')</title>
-  <meta name="description" content="@yield('meta_description', 'Portal Resmi Fakultas Ilmu Kesehatan — Menyelenggarakan Pendidikan Tinggi Berkualitas, Riset Terapan, dan Pengabdian Masyarakat Berdaya Saing Global.')">
-  <meta name="keywords" content="@yield('meta_keywords', 'fakultas ilmu kesehatan ibnu sina, uis, pmb uis, pendaftaran uis, kampus batam, perguruan tinggi batam, pendidikan tinggi, riset terpadu')">
-  <meta name="author" content="@yield('meta_author', 'Fakultas Ilmu Kesehatan')">
+  <title>@yield('title', 'Fakultas Sains dan Teknologi | Unggul, Profesional & Berintegritas')</title>
+  <meta name="description" content="@yield('meta_description', 'Portal Resmi Fakultas Sains dan Teknologi — Menyelenggarakan Pendidikan Tinggi Berkualitas, Riset Terapan, dan Pengabdian Masyarakat Berdaya Saing Global.')">
+  <meta name="keywords" content="@yield('meta_keywords', 'fakultas sains dan teknologi ibnu sina, uis, pmb uis, pendaftaran uis, kampus batam, perguruan tinggi batam, pendidikan tinggi, riset terpadu')">
+  <meta name="author" content="@yield('meta_author', 'Fakultas Sains dan Teknologi')">
 
   <!-- Open Graph / Facebook / WhatsApp / Telegram Preview -->
   <meta property="og:type" content="@yield('og_type', 'website')">
   <meta property="og:url" content="{{ url()->current() }}">
-  <meta property="og:title" content="@yield('og_title', View::yieldContent('title', 'Fakultas Ilmu Kesehatan | Unggul, Profesional & Berintegritas'))">
-  <meta property="og:description" content="@yield('og_description', View::yieldContent('meta_description', 'Portal Resmi Fakultas Ilmu Kesehatan — Menyelenggarakan Pendidikan Tinggi Berkualitas, Riset Terapan, dan Pengabdian Masyarakat Berdaya Saing Global.'))">
+  <meta property="og:title" content="@yield('og_title', View::yieldContent('title', 'Fakultas Sains dan Teknologi | Unggul, Profesional & Berintegritas'))">
+  <meta property="og:description" content="@yield('og_description', View::yieldContent('meta_description', 'Portal Resmi Fakultas Sains dan Teknologi — Menyelenggarakan Pendidikan Tinggi Berkualitas, Riset Terapan, dan Pengabdian Masyarakat Berdaya Saing Global.'))">
   <meta property="og:image" content="@yield('og_image', asset('assets/img/logouis.png'))">
   <meta property="og:image:secure_url" content="@yield('og_image', asset('assets/img/logouis.png'))">
   <meta property="og:image:width" content="@yield('og_image_width', '1200')">
   <meta property="og:image:height" content="@yield('og_image_height', '630')">
   <meta property="og:image:type" content="@yield('og_image_type', 'image/jpeg')">
-  <meta property="og:site_name" content="Fakultas Ilmu Kesehatan">
+  <meta property="og:site_name" content="Fakultas Sains dan Teknologi">
 
   <!-- Twitter / X Cards -->
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:url" content="{{ url()->current() }}">
-  <meta name="twitter:title" content="@yield('og_title', View::yieldContent('title', 'Fakultas Ilmu Kesehatan | Unggul, Profesional & Berintegritas'))">
-  <meta name="twitter:description" content="@yield('og_description', View::yieldContent('meta_description', 'Portal Resmi Fakultas Ilmu Kesehatan — Menyelenggarakan Pendidikan Tinggi Berkualitas, Riset Terapan, dan Pengabdian Masyarakat Berdaya Saing Global.'))">
+  <meta name="twitter:title" content="@yield('og_title', View::yieldContent('title', 'Fakultas Sains dan Teknologi | Unggul, Profesional & Berintegritas'))">
+  <meta name="twitter:description" content="@yield('og_description', View::yieldContent('meta_description', 'Portal Resmi Fakultas Sains dan Teknologi — Menyelenggarakan Pendidikan Tinggi Berkualitas, Riset Terapan, dan Pengabdian Masyarakat Berdaya Saing Global.'))">
   <meta name="twitter:image" content="@yield('og_image', asset('assets/img/logouis.png'))">
 
   <!-- Favicon -->
@@ -179,7 +179,7 @@
 <body>
 
 <!-- Reading & Navigation Progress Bar -->
-<div id="fikes-scroll-progress" aria-hidden="true"></div>
+<div id="fst-scroll-progress" aria-hidden="true"></div>
 
 <!-- ═══════════════════════════════════════════════
      NAVBAR HEADER UTAMA
@@ -221,7 +221,7 @@
 
   // Scroll Progress Bar, Navbar Elevation & Back to Top
   (function() {
-    const progressBar = document.getElementById('fikes-scroll-progress');
+    const progressBar = document.getElementById('fst-scroll-progress');
     const navbar = document.querySelector('.navbar-main');
     const btn = document.getElementById('backToTop');
     let ticking = false;
@@ -280,7 +280,7 @@
 
         e.preventDefault();
         if (progressBar) progressBar.classList.add('is-navigating');
-        document.body.classList.add('fikes-page-leaving');
+        document.body.classList.add('fst-page-leaving');
         setTimeout(function() {
           window.location.href = dest.href;
         }, 180);
@@ -289,7 +289,7 @@
 
     // Reset state when navigating via browser Back/Forward cache (bfcache)
     window.addEventListener('pageshow', function() {
-      document.body.classList.remove('fikes-page-leaving');
+      document.body.classList.remove('fst-page-leaving');
       if (progressBar) {
         progressBar.classList.remove('is-navigating');
         updateOnScroll();
@@ -616,7 +616,7 @@
 
   // 1. Instant Cross-Tab Sync via BroadcastChannel & localStorage
   if ('BroadcastChannel' in window) {
-    var bc = new BroadcastChannel('webfikes_live_sync');
+    var bc = new BroadcastChannel('webfst_live_sync');
     bc.onmessage = function(ev) {
       if (!ev.data) return;
       if (ev.data.type === 'theme_update' && ev.data.theme) {
@@ -629,14 +629,14 @@
   }
 
   window.addEventListener('storage', function(ev) {
-    if (ev.key === 'webfikes_live_theme' && ev.newValue) {
+    if (ev.key === 'webfst_live_theme' && ev.newValue) {
       try {
         var payload = JSON.parse(ev.newValue);
         if (payload && payload.theme) {
           window.applyLiveFrontendTheme(payload.theme);
         }
       } catch (e) {}
-    } else if (ev.key === 'webfikes_live_content_ping' && ev.newValue) {
+    } else if (ev.key === 'webfst_live_content_ping' && ev.newValue) {
       window.hotSwapFrontendContent();
     }
   });

@@ -37,17 +37,17 @@
                   </li>
                   <li>
                       <a href="{{ route('social-media.index', ['kategori' => 'universitas']) }}" class="{{ Route::is('social-media.*') && request('kategori') !== 'humas' ? 'active' : '' }}">
-                          <i class="bi bi-circle"></i><span>Media Sosial FIKES</span>
+                          <i class="bi bi-circle"></i><span>Media Sosial FST</span>
                       </a>
                   </li>
                   <li>
                       <a href="{{ route('faculty-stat.index') }}" class="{{ Route::is('faculty-stat.*') ? 'active' : '' }}">
-                          <i class="bi bi-circle"></i><span>Statistik FIKES</span>
+                          <i class="bi bi-circle"></i><span>Statistik FST</span>
                       </a>
                   </li>
                   <li>
                       <a href="{{ route('feature.index') }}" class="{{ Route::is('feature.*') ? 'active' : '' }}">
-                          <i class="bi bi-circle"></i><span>Keunggulan FIKES</span>
+                          <i class="bi bi-circle"></i><span>Keunggulan FST</span>
                       </a>
                   </li>
                   <li>
@@ -78,7 +78,7 @@
             <ul id="profil-nav" class="nav-content collapse {{ Route::is('about.*') || Route::is('visimisi.*') || Route::is('sambutan-dekan.*') || Route::is('sambutan-rektor.*') || Route::is('struktur-organisasi.*') || Route::is('milestone.*') ? 'show' : '' }}" data-bs-parent="#sidebar-nav">
               <li>
                 <a href="{{ route('about.index') }}" class="{{ Route::is('about.*') ? 'active' : '' }}">
-                  <i class="bi bi-circle"></i><span>Tentang FIKES</span>
+                  <i class="bi bi-circle"></i><span>Tentang FST</span>
                 </a>
               </li>
               <li>
@@ -98,7 +98,7 @@
               </li>
               <li>
                 <a href="{{ route('milestone.index') }}" class="{{ Route::is('milestone.*') ? 'active' : '' }}">
-                  <i class="bi bi-circle"></i><span>Sejarah FIKES</span>
+                  <i class="bi bi-circle"></i><span>Sejarah FST</span>
                 </a>
               </li>
             </ul>

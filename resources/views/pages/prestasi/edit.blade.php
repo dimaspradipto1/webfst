@@ -107,12 +107,12 @@
                                     <option value="S1 Akuntansi" {{ old('prodi', $prestasi->prodi) === 'S1 Akuntansi' ? 'selected' : '' }}>S1 Akuntansi</option>
                                     <option value="D3 Akuntansi" {{ old('prodi', $prestasi->prodi) === 'D3 Akuntansi' ? 'selected' : '' }}>D3 Akuntansi</option>
                                 </optgroup>
-                                <optgroup label="Fakultas Ilmu Kesehatan">
+                                <optgroup label="Fakultas Sains dan Teknologi">
                                     <option value="S2 Kesehatan Masyarakat" {{ old('prodi', $prestasi->prodi) === 'S2 Kesehatan Masyarakat' ? 'selected' : '' }}>S2 Kesehatan Masyarakat</option>
                                     <option value="S1 Kesehatan dan Keselamatan Kerja" {{ old('prodi', $prestasi->prodi) === 'S1 Kesehatan dan Keselamatan Kerja' ? 'selected' : '' }}>S1 Kesehatan dan Keselamatan Kerja (K3)</option>
                                     <option value="S1 Kesehatan Lingkungan" {{ old('prodi', $prestasi->prodi) === 'S1 Kesehatan Lingkungan' ? 'selected' : '' }}>S1 Kesehatan Lingkungan</option>
                                 </optgroup>
-                                <option value="FIKES" {{ old('prodi', $prestasi->prodi) === 'FIKES' ? 'selected' : '' }}>FIKES (Umum)</option>
+                                <option value="FST" {{ old('prodi', $prestasi->prodi) === 'FST' ? 'selected' : '' }}>FST (Umum)</option>
                             </select>
                             @error('prodi')
                                 <div class="invalid-feedback">{{ $message }}</div>
@@ -128,7 +128,7 @@
                                 <option value="Nasional" {{ old('tingkat', $prestasi->tingkat) === 'Nasional' ? 'selected' : '' }}>Nasional</option>
                                 <option value="Internasional" {{ old('tingkat', $prestasi->tingkat) === 'Internasional' ? 'selected' : '' }}>Internasional</option>
                                 <option value="Provinsi / Wilayah" {{ old('tingkat', $prestasi->tingkat) === 'Provinsi / Wilayah' ? 'selected' : '' }}>Provinsi / Wilayah</option>
-                                <option value="Universitas" {{ old('tingkat', $prestasi->tingkat) === 'Universitas' ? 'selected' : '' }}>FIKES / Lokal</option>
+                                <option value="Universitas" {{ old('tingkat', $prestasi->tingkat) === 'Universitas' ? 'selected' : '' }}>FST / Lokal</option>
                             </select>
                             @error('tingkat')
                                 <div class="invalid-feedback">{{ $message }}</div>

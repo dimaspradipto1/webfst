@@ -1,6 +1,6 @@
 @extends('layouts.dashboard.template')
 
-@section('title', 'Backup Database & Storage — FIKES UIS')
+@section('title', 'Backup Database & Storage — FST UIS')
 
 @section('content')
 <div class="pagetitle">
@@ -228,7 +228,7 @@
                                 <div class="mb-3">
                                     <small class="text-light opacity-75 d-block mb-1">Target Penyimpanan:</small>
                                     <div class="small font-monospace text-warning bg-black bg-opacity-40 p-2 rounded">
-                                        <i class="bi bi-hdd me-1"></i> D:\website fikes
+                                        <i class="bi bi-hdd me-1"></i> D:\website fst
                                     </div>
                                 </div>
                             </div>

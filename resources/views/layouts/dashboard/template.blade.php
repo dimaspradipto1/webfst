@@ -6,7 +6,7 @@
     <meta content="width=device-width, initial-scale=1.0" name="viewport">
     <meta name="referrer" content="strict-origin-when-cross-origin">
 
-    <title>Dashboard Portal — FIKES</title>
+    <title>Dashboard Portal — FST</title>
     <meta content="" name="description">
     <meta content="" name="keywords">
 
@@ -582,13 +582,13 @@
             var savedTheme = @json(isset($themeSetting) ? array_merge($themeSetting->only(array_keys(\App\Models\ThemeSetting::defaultAttributes())), ['layout' => $themeSetting->getLayoutSections()]) : null);
             try {
                 if ('BroadcastChannel' in window) {
-                    var bc = new BroadcastChannel('webfikes_live_sync');
+                    var bc = new BroadcastChannel('webfst_live_sync');
                     bc.postMessage({ type: 'content_update', theme: savedTheme, ts: Date.now() });
                 }
                 if (savedTheme) {
-                    localStorage.setItem('webfikes_live_theme', JSON.stringify({ theme: savedTheme, ts: Date.now() }));
+                    localStorage.setItem('webfst_live_theme', JSON.stringify({ theme: savedTheme, ts: Date.now() }));
                 }
-                localStorage.setItem('webfikes_live_content_ping', String(Date.now()));
+                localStorage.setItem('webfst_live_content_ping', String(Date.now()));
             } catch (e) {}
         })();
     </script>

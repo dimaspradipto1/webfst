@@ -1,5 +1,5 @@
 <!-- ═══════════════════════════════════════════════
-     FOOTER — FAKULTAS ILMU KESEHATAN
+     FOOTER — FAKULTAS SAINS DAN TEKNOLOGI
 ═══════════════════════════════════════════════ -->
 <footer class="footer-main">
   <div class="container">
@@ -7,11 +7,11 @@
       <!-- Brand -->
       <div class="col-lg-4">
         <a href="{{ route('homepage') }}" class="footer-logo mb-3 d-inline-flex align-items-center gap-2 text-decoration-none">
-          <img src="{{ asset('assets/img/logouis.png') }}" alt="Logo Fakultas Ilmu Kesehatan" style="height: 48px; width: auto; object-fit: contain;">
-          <span style="font-family: 'Plus Jakarta Sans', sans-serif; font-weight: 800; font-size: 16px; color: #ffffff; letter-spacing: 0.5px;">FAKULTAS ILMU KESEHATAN</span>
+          <img src="{{ asset('assets/img/logouis.png') }}" alt="Logo Fakultas Sains dan Teknologi" style="height: 48px; width: auto; object-fit: contain;">
+          <span style="font-family: 'Plus Jakarta Sans', sans-serif; font-weight: 800; font-size: 16px; color: #ffffff; letter-spacing: 0.5px;">FAKULTAS SAINS DAN TEKNOLOGI</span>
         </a>
         <p class="footer-desc">
-          Fakultas Ilmu Kesehatan — Kampusnya Profesional Muda. Berkomitmen menyelenggarakan pendidikan tinggi unggul, bermartabat, bereputasi nasional dan internasional serta berjiwa entrepreneur berbasis Imtaq.
+          Fakultas Sains dan Teknologi — Kampusnya Profesional Muda. Berkomitmen menyelenggarakan pendidikan tinggi unggul, bermartabat, bereputasi nasional dan internasional serta berjiwa entrepreneur berbasis Imtaq.
         </p>
         <div class="footer-social">
           <a href="https://www.instagram.com/universitasibnusina/" target="_blank" rel="noopener"><i class="bi bi-instagram"></i></a>
@@ -29,7 +29,7 @@
           <li><a href="{{ route('homepage.layanan') }}"><i class="bi bi-chevron-right"></i> Program Studi</a></li>
           <li><a href="{{ route('homepage.galeri') }}"><i class="bi bi-chevron-right"></i> Galeri Kegiatan</a></li>
           <li><a href="{{ route('homepage.news') }}"><i class="bi bi-chevron-right"></i> Berita Kampus</a></li>
-          <li><a href="{{ route('homepage.tentang') }}"><i class="bi bi-chevron-right"></i> Tentang FIKES</a></li>
+          <li><a href="{{ route('homepage.tentang') }}"><i class="bi bi-chevron-right"></i> Tentang FST</a></li>
           <li><a href="{{ route('homepage.humas') }}"><i class="bi bi-chevron-right"></i> Layanan Humas</a></li>
           <li><a href="{{ route('homepage.kontak') }}"><i class="bi bi-chevron-right"></i> Hubungi Kami</a></li>
         </ul>
@@ -84,7 +84,7 @@
     <div class="footer-divider"></div>
 
     <div class="d-flex flex-column flex-md-row align-items-center justify-content-between gap-3 footer-bottom">
-      <span>© {{ date('Y') }} Fakultas Ilmu Kesehatan. All rights reserved.</span>
+      <span>© {{ date('Y') }} Fakultas Sains dan Teknologi. All rights reserved.</span>
       <div class="d-flex gap-3">
         <a href="#">Kebijakan Privasi</a>
         <a href="#">Syarat & Ketentuan</a>

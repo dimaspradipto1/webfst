@@ -24,7 +24,7 @@ class DosenExcelService
     {
         $spreadsheet = new Spreadsheet;
         $sheet = $spreadsheet->getActiveSheet();
-        $sheet->setTitle('Template Dosen FIKES');
+        $sheet->setTitle('Template Dosen FST');
 
         $headers = [
             'A1' => 'No',
@@ -117,7 +117,7 @@ class DosenExcelService
 
         $notes = [
             '1. Kolom bertanda (*) Nama Lengkap & Gelar Dosen serta Program Studi WAJIB diisi.',
-            "2. Kolom Program Studi dapat diisi dengan nama prodi yang ada di FIKES (contoh: {$prodi1}, {$prodi2}, {$prodi3}).",
+            "2. Kolom Program Studi dapat diisi dengan nama prodi yang ada di FST (contoh: {$prodi1}, {$prodi2}, {$prodi3}).",
             '3. Kolom Jabatan Fungsional dapat diisi: Tenaga Pengajar, Asisten Ahli, Lektor, Lektor Kepala, atau Guru Besar.',
             '4. Kolom NIDN, NUPTK, dan Link Profil bersifat opsional. Pastikan format angka NIDN/NUPTK tidak terpotong (disimpan sebagai teks).',
             '5. Anda dapat menghapus baris contoh sebelum mengunggah file hasil inputan.',
@@ -132,7 +132,7 @@ class DosenExcelService
         return response()->streamDownload(function () use ($spreadsheet) {
             $writer = new Xlsx($spreadsheet);
             $writer->save('php://output');
-        }, 'Template_Import_Dosen_FIKES.xlsx', [
+        }, 'Template_Import_Dosen_FST.xlsx', [
             'Content-Type' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
             'Cache-Control' => 'max-age=0',
         ]);

@@ -1,18 +1,18 @@
 @extends('layouts.frontend.template')
 
-@section('title', ($pageTitle ?? 'Kurikulum Program Studi') . ' — Fakultas Ilmu Kesehatan')
-@section('meta_description', 'Struktur kurikulum lengkap per semester dan unduhan silabus RPS program studi Fakultas Ilmu Kesehatan.')
+@section('title', ($pageTitle ?? 'Kurikulum Program Studi') . ' — Fakultas Sains dan Teknologi')
+@section('meta_description', 'Struktur kurikulum lengkap per semester dan unduhan silabus RPS program studi Fakultas Sains dan Teknologi.')
 
 @section('content')
 <!-- Header Hero -->
 <div class="kurikulum-hero text-white">
   <div class="container text-center">
     <div class="badge px-3 py-2 rounded-pill mb-2" style="background: rgba(229, 168, 35, 0.2); color: #FED802; border: 1px solid rgba(229, 168, 35, 0.4);">
-      <i class="bi bi-mortarboard-fill me-1"></i> Layanan Akademik Fakultas Ilmu Kesehatan
+      <i class="bi bi-mortarboard-fill me-1"></i> Layanan Akademik Fakultas Sains dan Teknologi
     </div>
     <h1 class="fw-bold mb-2" style="font-size: 34px;">Kurikulum & Capaian Pembelajaran</h1>
     <p class="text-white-50 mx-auto mb-0" style="max-width: 620px; font-size: 14.5px;">
-      Struktur kurikulum berbasis kompetensi dan Kerangka Kualifikasi Nasional Indonesia (KKNI) untuk setiap program studi di Fakultas Ilmu Kesehatan.
+      Struktur kurikulum berbasis kompetensi dan Kerangka Kualifikasi Nasional Indonesia (KKNI) untuk setiap program studi di Fakultas Sains dan Teknologi.
     </p>
     <div class="breadcrumb-custom justify-content-center mt-3">
       <a href="{{ route('homepage') }}"><i class="bi bi-house-door-fill me-1"></i>Beranda</a>
@@ -55,7 +55,7 @@
           ])
         : collect([[
             'id' => 0,
-            'judul' => $currentProdi->judul ?? 'Program Studi Fakultas Ilmu Kesehatan',
+            'judul' => $currentProdi->judul ?? 'Program Studi Fakultas Sains dan Teknologi',
             'isActive' => true,
             'coursesBySemester' => $coursesBySemester ?? collect(),
             'totalSks' => $totalSks ?? 0,
@@ -207,7 +207,7 @@
           });
 
           var judul = matchedBtn.getAttribute('data-prodi-judul') || 'Program Studi';
-          document.title = 'Kurikulum ' + judul + ' — Fakultas Ilmu Kesehatan';
+          document.title = 'Kurikulum ' + judul + ' — Fakultas Sains dan Teknologi';
 
           if (updateHistory && window.history && window.history.pushState) {
             var href = matchedBtn.getAttribute('href');

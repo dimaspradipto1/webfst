@@ -1,8 +1,8 @@
 @extends('layouts.frontend.template')
 
-@section('title', $layanan->judul . ' — Fakultas Ilmu Kesehatan')
+@section('title', $layanan->judul . ' — Fakultas Sains dan Teknologi')
 @section('meta_description', Str::limit(strip_tags(html_entity_decode($layanan->deskripsi ?? '')), 160))
-@section('meta_keywords', 'uis, ' . strtolower($layanan->judul) . ', fakultas ilmu kesehatan ibnu sina')
+@section('meta_keywords', 'uis, ' . strtolower($layanan->judul) . ', fakultas sains dan teknologi ibnu sina')
 
 @section('content')
 @php

@@ -1,14 +1,14 @@
 /* ==========================================================================
-   FIKES Professional Motion & Transition System
+   FST Professional Motion & Transition System
    Smooth, GPU-accelerated, executive-grade micro-interactions
    ========================================================================== */
 
 :root {
-  --fikes-ease: cubic-bezier(0.22, 1, 0.36, 1);
-  --fikes-ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
-  --fikes-duration-fast: 0.22s;
-  --fikes-duration-base: 0.38s;
-  --fikes-duration-slow: 0.65s;
+  --fst-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --fst-ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --fst-duration-fast: 0.22s;
+  --fst-duration-base: 0.38s;
+  --fst-duration-slow: 0.65s;
 }
 
 html {
@@ -16,7 +16,7 @@ html {
 }
 
 /* 1. Top Scroll & Navigation Progress Bar */
-#fikes-scroll-progress {
+#fst-scroll-progress {
   position: fixed;
   top: 0;
   left: 0;
@@ -29,23 +29,23 @@ html {
   pointer-events: none;
 }
 
-#fikes-scroll-progress.is-navigating {
+#fst-scroll-progress.is-navigating {
   width: 78% !important;
-  transition: width 0.45s var(--fikes-ease);
+  transition: width 0.45s var(--fst-ease);
 }
 
 /* 2. Smooth Page Entry & Exit Transition */
 #frontend-live-content {
-  animation: fikesPageEnter 0.5s var(--fikes-ease) both;
+  animation: fstPageEnter 0.5s var(--fst-ease) both;
 }
 
-body.fikes-page-leaving #frontend-live-content {
+body.fst-page-leaving #frontend-live-content {
   opacity: 0;
   transform: translateY(6px);
   transition: opacity 0.2s ease, transform 0.2s ease;
 }
 
-@keyframes fikesPageEnter {
+@keyframes fstPageEnter {
   from {
     opacity: 0;
     transform: translateY(10px);
@@ -58,9 +58,9 @@ body.fikes-page-leaving #frontend-live-content {
 
 /* 3. Navbar Elevation & Dropdown Motion */
 .navbar-main {
-  transition: box-shadow var(--fikes-duration-base) var(--fikes-ease),
-              background-color var(--fikes-duration-base) var(--fikes-ease),
-              padding var(--fikes-duration-base) var(--fikes-ease);
+  transition: box-shadow var(--fst-duration-base) var(--fst-ease),
+              background-color var(--fst-duration-base) var(--fst-ease),
+              padding var(--fst-duration-base) var(--fst-ease);
 }
 
 .navbar-main.is-scrolled {
@@ -68,7 +68,7 @@ body.fikes-page-leaving #frontend-live-content {
 }
 
 .navbar-main .brand-logo-img {
-  transition: transform var(--fikes-duration-base) var(--fikes-ease);
+  transition: transform var(--fst-duration-base) var(--fst-ease);
 }
 
 .navbar-main .navbar-brand:hover .brand-logo-img {
@@ -76,9 +76,9 @@ body.fikes-page-leaving #frontend-live-content {
 }
 
 .navbar-main .nav-link-custom {
-  transition: background-color var(--fikes-duration-fast) var(--fikes-ease),
-              color var(--fikes-duration-fast) var(--fikes-ease),
-              transform var(--fikes-duration-fast) var(--fikes-ease);
+  transition: background-color var(--fst-duration-fast) var(--fst-ease),
+              color var(--fst-duration-fast) var(--fst-ease),
+              transform var(--fst-duration-fast) var(--fst-ease);
 }
 
 .navbar-main .nav-link-custom:active {
@@ -87,11 +87,11 @@ body.fikes-page-leaving #frontend-live-content {
 
 /* Smooth Dropdown Reveal */
 .navbar-main .dropdown-menu {
-  animation: fikesDropdownIn 0.24s var(--fikes-ease) both;
+  animation: fstDropdownIn 0.24s var(--fst-ease) both;
   transform-origin: top center;
 }
 
-@keyframes fikesDropdownIn {
+@keyframes fstDropdownIn {
   from {
     opacity: 0;
     transform: translateY(8px) scale(0.98);
@@ -103,9 +103,9 @@ body.fikes-page-leaving #frontend-live-content {
 }
 
 .navbar-main .dropdown-item-custom {
-  transition: background-color 0.2s var(--fikes-ease),
-              color 0.2s var(--fikes-ease),
-              padding-left 0.22s var(--fikes-ease);
+  transition: background-color 0.2s var(--fst-ease),
+              color 0.2s var(--fst-ease),
+              padding-left 0.22s var(--fst-ease);
 }
 
 .navbar-main .dropdown-item-custom:hover {
@@ -128,10 +128,10 @@ body.fikes-page-leaving #frontend-live-content {
 .rektor-hero .container, .kurikulum-hero .container, .akademik-hero .container,
 .galeri-hero .container, .kontak-hero .container, .faq-hero .container,
 .layanan-hero .container, .ormawa-hero .container, .testimoni-hero .container {
-  animation: fikesHeroReveal 0.65s var(--fikes-ease) both;
+  animation: fstHeroReveal 0.65s var(--fst-ease) both;
 }
 
-@keyframes fikesHeroReveal {
+@keyframes fstHeroReveal {
   from {
     opacity: 0;
     transform: translateY(16px);
@@ -156,9 +156,9 @@ body.fikes-page-leaving #frontend-live-content {
 .prodi-card,
 .testimoni-card,
 .partner-card {
-  transition: transform var(--fikes-duration-base) var(--fikes-ease),
-              box-shadow var(--fikes-duration-base) var(--fikes-ease),
-              border-color var(--fikes-duration-base) var(--fikes-ease);
+  transition: transform var(--fst-duration-base) var(--fst-ease),
+              box-shadow var(--fst-duration-base) var(--fst-ease),
+              border-color var(--fst-duration-base) var(--fst-ease);
   will-change: transform;
 }
 
@@ -193,7 +193,7 @@ body.fikes-page-leaving #frontend-live-content {
 .card-berita img,
 .galeri-card img,
 .sarana-card img {
-  transition: transform 0.6s var(--fikes-ease);
+  transition: transform 0.6s var(--fst-ease);
 }
 
 .prestasi-card:hover .prestasi-img,
@@ -216,11 +216,11 @@ body.fikes-page-leaving #frontend-live-content {
 .btn-rps-download {
   position: relative;
   overflow: hidden;
-  transition: transform var(--fikes-duration-fast) var(--fikes-ease),
-              box-shadow var(--fikes-duration-fast) var(--fikes-ease),
-              background-color var(--fikes-duration-fast) var(--fikes-ease),
-              color var(--fikes-duration-fast) var(--fikes-ease),
-              border-color var(--fikes-duration-fast) var(--fikes-ease);
+  transition: transform var(--fst-duration-fast) var(--fst-ease),
+              box-shadow var(--fst-duration-fast) var(--fst-ease),
+              background-color var(--fst-duration-fast) var(--fst-ease),
+              color var(--fst-duration-fast) var(--fst-ease),
+              border-color var(--fst-duration-fast) var(--fst-ease);
 }
 
 .btn-primary-hero::after,
@@ -234,7 +234,7 @@ body.fikes-page-leaving #frontend-live-content {
   height: 100%;
   background: linear-gradient(120deg, transparent, rgba(255, 255, 255, 0.35), transparent);
   transform: skewX(-20deg);
-  transition: left 0.65s var(--fikes-ease);
+  transition: left 0.65s var(--fst-ease);
   pointer-events: none;
 }
 
@@ -272,17 +272,17 @@ a:hover .bi-arrow-right {
 
 a .bi-arrow-right {
   display: inline-block;
-  transition: transform 0.25s var(--fikes-ease);
+  transition: transform 0.25s var(--fst-ease);
 }
 
 /* 7. Section Headings & Divider Line Motion */
 .divider-line {
-  transition: width 0.6s var(--fikes-ease), transform 0.6s var(--fikes-ease);
+  transition: width 0.6s var(--fst-ease), transform 0.6s var(--fst-ease);
 }
 
 /* 8. FAQ Accordion Smoothness */
 .faq-item {
-  transition: border-color 0.25s var(--fikes-ease), box-shadow 0.25s var(--fikes-ease), transform 0.25s var(--fikes-ease);
+  transition: border-color 0.25s var(--fst-ease), box-shadow 0.25s var(--fst-ease), transform 0.25s var(--fst-ease);
 }
 
 .faq-item:hover {
@@ -292,12 +292,12 @@ a .bi-arrow-right {
 .faq-item .faq-icon,
 .faq-item .bi-chevron-down,
 .faq-item .bi-plus-lg {
-  transition: transform 0.3s var(--fikes-ease);
+  transition: transform 0.3s var(--fst-ease);
 }
 
 /* 9. Footer Link & Social Micro-Interactions */
 .footer-main .footer-links a {
-  transition: color 0.22s var(--fikes-ease), transform 0.22s var(--fikes-ease);
+  transition: color 0.22s var(--fst-ease), transform 0.22s var(--fst-ease);
   display: inline-flex;
   align-items: center;
 }
@@ -307,7 +307,7 @@ a .bi-arrow-right {
 }
 
 .footer-main .footer-social a {
-  transition: transform 0.28s var(--fikes-ease-spring), box-shadow 0.28s var(--fikes-ease);
+  transition: transform 0.28s var(--fst-ease-spring), box-shadow 0.28s var(--fst-ease);
 }
 
 .footer-main .footer-social a:hover {
@@ -317,8 +317,8 @@ a .bi-arrow-right {
 
 /* 10. Back-to-Top Spring Transition */
 .back-to-top {
-  transition: opacity 0.3s var(--fikes-ease),
-              transform 0.35s var(--fikes-ease-spring),
+  transition: opacity 0.3s var(--fst-ease),
+              transform 0.35s var(--fst-ease-spring),
               background-color 0.25s ease,
               box-shadow 0.25s ease !important;
   transform: translateY(16px) scale(0.85);
@@ -343,7 +343,7 @@ a .bi-arrow-right {
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
   }
-  #fikes-scroll-progress {
+  #fst-scroll-progress {
     display: none !important;
   }
 }

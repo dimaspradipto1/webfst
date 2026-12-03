@@ -1,7 +1,7 @@
 <div align="center">
 
-# Portal Resmi Fakultas Ilmu Kesehatan & Humas
-### Universitas Ibnu Sina (FIKES UIS) — Batam
+# Portal Resmi Fakultas Sains dan Teknologi & Humas
+### Universitas Ibnu Sina (FST UIS) — Batam
 
 [![Laravel](https://img.shields.io/badge/Laravel-12.x-FF2D20?style=for-the-badge&logo=laravel&logoColor=white)](https://laravel.com)
 [![PHP](https://img.shields.io/badge/PHP-8.2%2B-777BB4?style=for-the-badge&logo=php&logoColor=white)](https://php.net)
@@ -9,7 +9,7 @@
 [![Bootstrap](https://img.shields.io/badge/Bootstrap-5.3-7952B3?style=for-the-badge&logo=bootstrap&logoColor=white)](https://getbootstrap.com)
 [![License](https://img.shields.io/badge/License-MIT-046B26?style=for-the-badge)](LICENSE)
 
-Portal informasi publik, layanan akademik, kemahasiswaan, publikasi riset, kehumasan, serta sistem manajemen konten (CMS) terintegrasi untuk **Fakultas Ilmu Kesehatan (FIKES) Universitas Ibnu Sina**.
+Portal informasi publik, layanan akademik, kemahasiswaan, publikasi riset, kehumasan, serta sistem manajemen konten (CMS) terintegrasi untuk **Fakultas Sains dan Teknologi (FST) Universitas Ibnu Sina**.
 
 </div>
 
@@ -32,7 +32,7 @@ Portal informasi publik, layanan akademik, kemahasiswaan, publikasi riset, kehum
 
 ## Tentang Proyek
 
-**Web FIKES UIS** adalah platform portal web modern yang dirancang untuk memenuhi kebutuhan publikasi akademik, kemahasiswaan, informasi program studi, serta pusat layanan kehumasan. Dilengkapi dengan **Panel Dashboard Administrator** berbasis *Multi-Role* yang memudahkan pengelolaan konten secara dinamis, *real-time*, dan responsif.
+**Web FST UIS** adalah platform portal web modern yang dirancang untuk memenuhi kebutuhan publikasi akademik, kemahasiswaan, informasi program studi, serta pusat layanan kehumasan. Dilengkapi dengan **Panel Dashboard Administrator** berbasis *Multi-Role* yang memudahkan pengelolaan konten secara dinamis, *real-time*, dan responsif.
 
 ---
 
@@ -111,8 +111,8 @@ Pastikan lingkungan pengembangan atau server Anda memenuhi spesifikasi berikut:
 
 1. **Clone Repositori**
    ```bash
-   git clone https://github.com/dimaspradipto1/webfikes.git
-   cd webfikes
+   git clone https://github.com/dimaspradipto1/webfst.git
+   cd webfst
    ```
 
 2. **Instal Dependensi PHP & Node.js**
@@ -131,13 +131,13 @@ Pastikan lingkungan pengembangan atau server Anda memenuhi spesifikasi berikut:
 4. **Konfigurasi Database di `.env`**
    Sesuaikan kredensial database pada file `.env`:
    ```env
-   APP_NAME="FIKES UIS"
-   APP_URL=http://webfikes.test
+   APP_NAME="FST UIS"
+   APP_URL=http://webfst.test
 
    DB_CONNECTION=mysql
    DB_HOST=127.0.0.1
    DB_PORT=3306
-   DB_DATABASE=webfikes
+   DB_DATABASE=webfst
    DB_USERNAME=root
    DB_PASSWORD=
    ```
@@ -195,11 +195,11 @@ php artisan system:backup --type=storage
 ```
 
 ### Lokasi Penyimpanan Default
-- **Windows (Lokal)**: Otomatis mendeteksi `D:\website fikes` (atau beralih ke `C:\website fikes` apabila Drive D: tidak tersedia).
-- **Linux / cPanel Hosting**: Otomatis disimpan di luar `public_html` (atau di `storage/app/backups/website fikes`).
+- **Windows (Lokal)**: Otomatis mendeteksi `D:\website fst` (atau beralih ke `C:\website fst` apabila Drive D: tidak tersedia).
+- **Linux / cPanel Hosting**: Otomatis disimpan di luar `public_html` (atau di `storage/app/backups/website fst`).
 - Dapat dikustomisasi kapan saja melalui variabel `.env`:
   ```env
-  BACKUP_DIRECTORY="D:\website fikes"
+  BACKUP_DIRECTORY="D:\website fst"
   BACKUP_SYNC_TOKEN="token-rahasia-sinkronisasi-anda"
   ```
 
@@ -215,7 +215,7 @@ php artisan system:backup --type=storage
 ## Struktur Direktori
 
 ```text
-webfikes/
+webfst/
 ├── app/
 │   ├── Console/Commands/       # Artisan command (SystemBackupCommand)
 │   ├── DataTables/             # Kelas konfigurasi Yajra DataTables
@@ -257,5 +257,5 @@ php artisan test
 ---
 
 <div align="center">
-  <sub>Hak Cipta © 2026 <strong>Fakultas Ilmu Kesehatan — Universitas Ibnu Sina (UIS) Batam</strong>. Seluruh hak cipta dilindungi.</sub>
+  <sub>Hak Cipta © 2026 <strong>Fakultas Sains dan Teknologi — Universitas Ibnu Sina (UIS) Batam</strong>. Seluruh hak cipta dilindungi.</sub>
 </div>

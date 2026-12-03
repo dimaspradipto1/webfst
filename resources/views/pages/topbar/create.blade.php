@@ -32,7 +32,7 @@
 
                 <div class="col-md-6">
                     <label for="badge_text" class="form-label fw-semibold text-dark">Teks Badge <span class="text-danger">*</span></label>
-                    <input type="text" name="badge_text" id="badge_text" class="form-control @error('badge_text') is-invalid @enderror" placeholder="Contoh: FIKES" value="{{ old('badge_text', 'FIKES') }}" required>
+                    <input type="text" name="badge_text" id="badge_text" class="form-control @error('badge_text') is-invalid @enderror" placeholder="Contoh: FST" value="{{ old('badge_text', 'FST') }}" required>
                     @error('badge_text')
                         <div class="invalid-feedback">{{ $message }}</div>
                     @enderror

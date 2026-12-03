@@ -17,8 +17,8 @@ class AboutController extends Controller
 
         if (! $about) {
             $about = About::create([
-                'judul_profil' => 'Fakultas Ilmu Kesehatan (FIKES) — Universitas Ibnu Sina',
-                'deskripsi_profil_1' => 'Fakultas Ilmu Kesehatan (FIKES) Universitas Ibnu Sina berdedikasi menyelenggarakan pendidikan tinggi kesehatan yang unggul.',
+                'judul_profil' => 'Fakultas Sains dan Teknologi (FST) — Universitas Ibnu Sina',
+                'deskripsi_profil_1' => 'Fakultas Sains dan Teknologi (FST) Universitas Ibnu Sina berdedikasi menyelenggarakan pendidikan tinggi kesehatan yang unggul.',
                 'visi_judul' => 'Visi Kami',
                 'visi_icon' => 'bi-eye',
                 'misi_judul' => 'Misi Kami',
@@ -93,7 +93,7 @@ class AboutController extends Controller
 
         return redirect()
             ->route('about.index')
-            ->with('success', 'Data Profil Tentang FIKES berhasil diperbarui.');
+            ->with('success', 'Data Profil Tentang FST berhasil diperbarui.');
     }
 
     public function destroy(About $about): RedirectResponse

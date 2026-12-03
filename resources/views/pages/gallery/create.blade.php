@@ -67,7 +67,7 @@
                                 class="form-select @error('kategori') is-invalid @enderror"
                                 required>
                             <option value="universitas" {{ old('kategori', 'universitas') === 'universitas' ? 'selected' : '' }}>
-                                FIKES (Galeri & Dokumentasi FIKES)
+                                FST (Galeri & Dokumentasi FST)
                             </option>
                             <option value="humas" {{ old('kategori') === 'humas' ? 'selected' : '' }}>
                                 Humas (Galeri & Kegiatan Humas)

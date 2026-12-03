@@ -1,8 +1,8 @@
 @extends('layouts.frontend.template')
 
-@section('title', 'Tanya Jawab (FAQ) — Fakultas Ilmu Kesehatan')
+@section('title', 'Tanya Jawab (FAQ) — Fakultas Sains dan Teknologi')
 @section('meta_description', 'Temukan jawaban cepat atas pertanyaan seputar fakultas, program studi, PMB, fasilitas kampus, dan akreditasi UIS Batam.')
-@section('meta_keywords', 'faq uis, tanya jawab fakultas ilmu kesehatan ibnu sina, pmb uis batam, pendaftaran mahasiswa baru, akreditasi uis batam')
+@section('meta_keywords', 'faq uis, tanya jawab fakultas sains dan teknologi ibnu sina, pmb uis batam, pendaftaran mahasiswa baru, akreditasi uis batam')
 
 @section('content')
 @php

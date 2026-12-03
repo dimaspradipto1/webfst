@@ -6,7 +6,7 @@
     <nav>
         <ol class="breadcrumb">
             <li class="breadcrumb-item"><a href="{{ route('dashboard') }}">Home</a></li>
-            <li class="breadcrumb-item">Profil FIKES</li>
+            <li class="breadcrumb-item">Profil FST</li>
             <li class="breadcrumb-item active">Sambutan Dekan</li>
         </ol>
     </nav>
@@ -53,7 +53,7 @@
                             <label for="nama_dekan" class="form-label fw-semibold text-dark">
                                 Nama Lengkap & Gelar Dekan <span class="text-danger">*</span>
                             </label>
-                            <input type="text" id="nama_dekan" name="nama_dekan" class="form-control @error('nama_dekan') is-invalid @enderror" value="{{ old('nama_dekan', $sambutanDekan->nama_dekan) }}" placeholder="Contoh: Dekan Fakultas Ilmu Kesehatan" required>
+                            <input type="text" id="nama_dekan" name="nama_dekan" class="form-control @error('nama_dekan') is-invalid @enderror" value="{{ old('nama_dekan', $sambutanDekan->nama_dekan) }}" placeholder="Contoh: Dekan Fakultas Sains dan Teknologi" required>
                             <div class="form-text small text-muted">Akan ditampilkan di bawah foto dan di kartu sambutan homepage.</div>
                             @error('nama_dekan')
                                 <div class="invalid-feedback">{{ $message }}</div>
@@ -65,7 +65,7 @@
                             <label for="jabatan_dekan" class="form-label fw-semibold text-dark">
                                 Jabatan Resmi
                             </label>
-                            <input type="text" id="jabatan_dekan" name="jabatan_dekan" class="form-control @error('jabatan_dekan') is-invalid @enderror" value="{{ old('jabatan_dekan', $sambutanDekan->jabatan_dekan ?? 'Dekan Fakultas Ilmu Kesehatan (FIKES)') }}" placeholder="Dekan Fakultas Ilmu Kesehatan (FIKES)">
+                            <input type="text" id="jabatan_dekan" name="jabatan_dekan" class="form-control @error('jabatan_dekan') is-invalid @enderror" value="{{ old('jabatan_dekan', $sambutanDekan->jabatan_dekan ?? 'Dekan Fakultas Sains dan Teknologi (FST)') }}" placeholder="Dekan Fakultas Sains dan Teknologi (FST)">
                             @error('jabatan_dekan')
                                 <div class="invalid-feedback">{{ $message }}</div>
                             @enderror
@@ -102,7 +102,7 @@
                         <label for="kutipan_singkat" class="form-label fw-semibold text-dark">
                             Kutipan Singkat Sambutan <span class="badge bg-warning text-dark ms-1">Tampil di Halaman Depan (Homepage)</span>
                         </label>
-                        <textarea id="kutipan_singkat" name="kutipan_singkat" rows="3" class="form-control @error('kutipan_singkat') is-invalid @enderror" placeholder="Contoh: Selamat datang di FIKES...">{{ old('kutipan_singkat', $sambutanDekan->kutipan_singkat) }}</textarea>
+                        <textarea id="kutipan_singkat" name="kutipan_singkat" rows="3" class="form-control @error('kutipan_singkat') is-invalid @enderror" placeholder="Contoh: Selamat datang di FST...">{{ old('kutipan_singkat', $sambutanDekan->kutipan_singkat) }}</textarea>
                         <div class="form-text small text-muted">Kutipan ringkas yang menarik perhatian pengunjung di halaman depan.</div>
                         @error('kutipan_singkat')
                             <div class="invalid-feedback">{{ $message }}</div>

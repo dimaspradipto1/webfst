@@ -13,7 +13,7 @@ Artisan::command('inspire', function () {
 | Scheduled Tasks (Backup Otomatis Harian)
 |--------------------------------------------------------------------------
 | Menjalankan backup database dan storage otomatis setiap hari pukul 01:00 WIB
-| dan langsung disimpan ke Drive D:\website fikes.
+| dan langsung disimpan ke Drive D:\website fst.
 */
 Schedule::command('system:backup --type=all')
     ->dailyAt('01:00')

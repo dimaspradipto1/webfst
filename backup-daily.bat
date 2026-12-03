@@ -1,7 +1,7 @@
 @echo off
 REM ═══════════════════════════════════════════════════════════════
-REM   SCRIPT BACKUP HARIAN OTOMATIS — WEB FIKES UIS
-REM   Target Penyimpanan: D:\website fikes
+REM   SCRIPT BACKUP HARIAN OTOMATIS — WEB FST UIS
+REM   Target Penyimpanan: D:\website fst
 REM   Format Penamaan   : date_namafile (.sql & .zip)
 REM ═══════════════════════════════════════════════════════════════
 

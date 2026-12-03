@@ -1,7 +1,7 @@
 @extends('layouts.frontend.template')
 
-@section('title', 'Prestasi Mahasiswa — Fakultas Ilmu Kesehatan (FIKES) UIS')
-@section('meta_description', 'Daftar capaian prestasi, kejuaraan, dan penghargaan mahasiswa Fakultas Ilmu Kesehatan (FIKES) di tingkat regional, nasional, dan internasional.')
+@section('title', 'Prestasi Mahasiswa — Fakultas Sains dan Teknologi (FST) UIS')
+@section('meta_description', 'Daftar capaian prestasi, kejuaraan, dan penghargaan mahasiswa Fakultas Sains dan Teknologi (FST) di tingkat regional, nasional, dan internasional.')
 
 @section('content')
 <!-- Header Banner -->
@@ -10,9 +10,9 @@
     <div class="badge px-3 py-2 rounded-pill mb-3" style="background: rgba(254, 216, 2, 0.18); color: #FED802; border: 1px solid rgba(254, 216, 2, 0.45); font-weight: 700; font-size: 13px; letter-spacing: 0.5px;">
       <i class="bi bi-trophy-fill me-1"></i> Hall of Fame & Prestasi
     </div>
-    <h1 class="fw-bold mb-3 text-white" style="font-size: 38px; color: #ffffff !important; text-shadow: 0 2px 10px rgba(0,0,0,0.35);">Prestasi Mahasiswa FIKES</h1>
+    <h1 class="fw-bold mb-3 text-white" style="font-size: 38px; color: #ffffff !important; text-shadow: 0 2px 10px rgba(0,0,0,0.35);">Prestasi Mahasiswa FST</h1>
     <p class="mx-auto text-white mb-2" style="max-width: 680px; line-height: 1.7; color: rgba(255, 255, 255, 0.92) !important; font-size: 15.5px;">
-      Koleksi prestasi gemilang, medali kejuaraan, dan publikasi ilmiah mahasiswa Fakultas Ilmu Kesehatan (FIKES) di tingkat regional, nasional, dan internasional.
+      Koleksi prestasi gemilang, medali kejuaraan, dan publikasi ilmiah mahasiswa Fakultas Sains dan Teknologi (FST) di tingkat regional, nasional, dan internasional.
     </p>
     <div class="breadcrumb-custom justify-content-center mt-3">
       <a href="{{ route('homepage') }}"><i class="bi bi-house-door-fill me-1"></i>Beranda</a>
@@ -84,7 +84,7 @@
                 @else
                   <div class="d-flex align-items-center justify-content-center h-100 text-white flex-column gap-2" style="background: var(--uis-green, #046B26);">
                     <i class="bi bi-trophy-fill" style="font-size: 44px; color: #FED802;"></i>
-                    <span class="small fw-semibold text-white-50">Prestasi Mahasiswa FIKES</span>
+                    <span class="small fw-semibold text-white-50">Prestasi Mahasiswa FST</span>
                   </div>
                 @endif
                 <span class="prestasi-tingkat-badge badge bg-warning text-dark">
@@ -106,7 +106,7 @@
                   </h4>
 
                   <div class="d-flex align-items-center justify-content-between text-muted small py-2 px-3 rounded-3 mb-3 mt-3" style="background: #f8f9fa; font-size: 11.5px;">
-                    <span class="text-truncate me-2"><i class="bi bi-person-fill me-1 text-primary"></i>{{ $prestasi->user->name ?? 'Admin FIKES' }}</span>
+                    <span class="text-truncate me-2"><i class="bi bi-person-fill me-1 text-primary"></i>{{ $prestasi->user->name ?? 'Admin FST' }}</span>
                     <span class="fw-bold text-dark flex-shrink-0">{{ $prestasiDate ? $prestasiDate->format('Y') : '' }}</span>
                   </div>
 

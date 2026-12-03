@@ -21,7 +21,7 @@ class SystemBackupCommand extends Command
      *
      * @var string
      */
-    protected $description = 'Melakukan backup database dan storage website FIKES UIS ke Drive D:';
+    protected $description = 'Melakukan backup database dan storage website FST UIS ke Drive D:';
 
     /**
      * Execute the console command.
@@ -32,7 +32,7 @@ class SystemBackupCommand extends Command
         $name = $this->option('name');
 
         $this->info("═══════════════════════════════════════════════════════════");
-        $this->info("  PROSES BACKUP OTOMATIS FAKULTAS ILMU KESEHATAN (FIKES UIS)");
+        $this->info("  PROSES BACKUP OTOMATIS FAKULTAS SAINS DAN TEKNOLOGI (FST UIS)");
         $this->info("  Waktu: " . now('Asia/Jakarta')->translatedFormat('d F Y, H:i:s') . " WIB");
         $this->info("═══════════════════════════════════════════════════════════");
 

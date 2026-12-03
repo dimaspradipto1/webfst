@@ -17,13 +17,13 @@ class AboutSeeder extends Seeder
         About::create([
             // Profil Fakultas
             'judul_profil' => 'Pusat Keunggulan Pendidikan & Pelayanan Kesehatan',
-            'deskripsi_profil_1' => 'Fakultas Ilmu Kesehatan (FIKES) berdedikasi menyelenggarakan pendidikan tinggi berkualitas di bidang kesehatan dengan kurikulum modern yang berorientasi pada capaian kompetensi, riset inovatif, dan pelayanan masyarakat.',
-            'deskripsi_profil_2' => 'FIKES didukung oleh tenaga pendidik berkualifikasi magister dan doktor, sarana laboratorium terpadu berstandar nasional, serta jejaring kemitraan rumah sakit pendidikan terkemuka.',
+            'deskripsi_profil_1' => 'Fakultas Sains dan Teknologi (FST) berdedikasi menyelenggarakan pendidikan tinggi berkualitas di bidang kesehatan dengan kurikulum modern yang berorientasi pada capaian kompetensi, riset inovatif, dan pelayanan masyarakat.',
+            'deskripsi_profil_2' => 'FST didukung oleh tenaga pendidik berkualifikasi magister dan doktor, sarana laboratorium terpadu berstandar nasional, serta jejaring kemitraan rumah sakit pendidikan terkemuka.',
 
             // Visi
             'visi_judul' => 'Visi Kami',
             'visi_icon' => 'bi-eye',
-            'visi' => 'Menjadi Fakultas Ilmu Kesehatan yang unggul, terkemuka, dan berdaya saing global dalam penyelenggaraan Tri Dharma Perguruan Tinggi yang berlandaskan nilai integritas dan kemanusiaan.',
+            'visi' => 'Menjadi Fakultas Sains dan Teknologi yang unggul, terkemuka, dan berdaya saing global dalam penyelenggaraan Tri Dharma Perguruan Tinggi yang berlandaskan nilai integritas dan kemanusiaan.',
 
             // Misi
             'misi_judul' => 'Misi Kami',
@@ -32,7 +32,7 @@ class AboutSeeder extends Seeder
 
             // Nilai Budaya Civitas
             'judul_nilai' => 'Nilai Budaya Civitas',
-            'deskripsi_nilai' => 'Prinsip dasar yang melandasi seluruh proses pembelajaran, riset, dan pelayanan kesehatan di lingkungan FIKES.',
+            'deskripsi_nilai' => 'Prinsip dasar yang melandasi seluruh proses pembelajaran, riset, dan pelayanan kesehatan di lingkungan FST.',
 
             // Nilai 1 — Integritas
             'nilai_1_judul' => 'Integritas',

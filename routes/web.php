@@ -51,7 +51,7 @@ use Illuminate\Support\Facades\Route;
 
 /*
 |--------------------------------------------------------------------------
-| Frontend / Public Routes — FIKES (Fakultas Ilmu Kesehatan)
+| Frontend / Public Routes — FST (Fakultas Sains dan Teknologi)
 |--------------------------------------------------------------------------
 */
 Route::controller(FrontendController::class)->group(function () {

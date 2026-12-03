@@ -15,7 +15,7 @@ class BackupService
     /**
      * Nama folder target backup
      */
-    protected const FOLDER_NAME = 'website fikes';
+    protected const FOLDER_NAME = 'website fst';
 
     /**
      * Dapatkan path direktori backup (Fleksibel: Mendukung Drive D: atau Drive C: di Windows, & cPanel Linux)
@@ -34,7 +34,7 @@ class BackupService
             $path = 'C:\\' . self::FOLDER_NAME;
         } else {
             // 4. Lingkungan Server Linux / cPanel:
-            // Simpan di luar public_html (misal: /home/username/website fikes) agar aman dari akses web publik
+            // Simpan di luar public_html (misal: /home/username/website fst) agar aman dari akses web publik
             $parentDir = dirname(base_path());
             if (@is_dir($parentDir) && @is_writable($parentDir)) {
                 $path = $parentDir . DIRECTORY_SEPARATOR . self::FOLDER_NAME;
@@ -196,7 +196,7 @@ class BackupService
 
             // Simpan manifest info backup
             $manifest = json_encode([
-                'app_name' => config('app.name', 'FIKES UIS'),
+                'app_name' => config('app.name', 'FST UIS'),
                 'backup_type' => 'storage',
                 'created_at' => date('Y-m-d H:i:s'),
                 'total_files' => count($files),
@@ -436,7 +436,7 @@ class BackupService
         $dbName = config('database.connections.' . config('database.default') . '.database');
 
         fwrite($handle, "-- ═══════════════════════════════════════════════════════════\n");
-        fwrite($handle, "-- BACKUP DATABASE SISTEM FAKULTAS ILMU KESEHATAN (FIKES UIS)\n");
+        fwrite($handle, "-- BACKUP DATABASE SISTEM FAKULTAS SAINS DAN TEKNOLOGI (FST UIS)\n");
         fwrite($handle, "-- Tanggal Ekspor : " . date('Y-m-d H:i:s') . "\n");
         fwrite($handle, "-- Database Target: {$dbName}\n");
         fwrite($handle, "-- Driver         : MySQL via Native PDO Engine\n");

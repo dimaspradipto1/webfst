@@ -1,6 +1,6 @@
 @extends('layouts.frontend.template')
 
-@section('title', $item->judul . ' — Fakultas Ilmu Kesehatan')
+@section('title', $item->judul . ' — Fakultas Sains dan Teknologi')
 @section('meta_description', Str::limit(strip_tags($item->subjudul ?? $item->deskripsi), 160))
 
 @section('content')
@@ -10,7 +10,7 @@
 <section class="akademik-hero">
   <div class="container position-relative" data-aos="fade-up">
     <div class="badge px-3 py-2 rounded-pill mb-3" style="background: var(--uis-orange); color: #032e12; font-weight: 800; font-size: 11.5px; letter-spacing: 0.8px;">
-      LAYANAN AKADEMIK Fakultas Ilmu Kesehatan
+      LAYANAN AKADEMIK Fakultas Sains dan Teknologi
     </div>
     <h1 class="display-6 fw-bold text-white mb-2">{{ $item->judul }}</h1>
     @if($item->subjudul)
@@ -67,7 +67,7 @@
             <div class="p-4 rounded-4 mb-4 text-white d-flex flex-column flex-sm-row align-items-sm-center justify-content-between gap-3" style="background: #032e12; border: 1px solid #046B26;">
               <div>
                 <h5 class="fw-bold text-white mb-1"><i class="bi bi-laptop me-2" style="color: #FED802;"></i>Akses Langsung Sistem Online</h5>
-                <p class="text-white-50 small mb-0">Klik tombol untuk masuk ke portal sistem resmi Fakultas Ilmu Kesehatan.</p>
+                <p class="text-white-50 small mb-0">Klik tombol untuk masuk ke portal sistem resmi Fakultas Sains dan Teknologi.</p>
               </div>
               <a href="{{ $item->link_url }}" target="_blank" class="btn-primary-hero" style="font-size: 13.5px; padding: 10px 24px; white-space: nowrap;">
                 Buka Portal <i class="bi bi-box-arrow-up-right ms-1"></i>

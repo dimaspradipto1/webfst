@@ -1,8 +1,8 @@
 @extends('layouts.frontend.template')
 
-@section('title', 'Fakultas & Program Studi — Fakultas Ilmu Kesehatan')
-@section('meta_description', 'Jelajahi fakultas dan program studi unggulan serta fasilitas akademik terpadu di Fakultas Ilmu Kesehatan.')
-@section('meta_keywords', 'program studi uis, fakultas teknik, fakultas ekonomi bisnis, fakultas ilmu kesehatan, magister manajemen, fakultas ilmu kesehatan ibnu sina batam')
+@section('title', 'Fakultas & Program Studi — Fakultas Sains dan Teknologi')
+@section('meta_description', 'Jelajahi fakultas dan program studi unggulan serta fasilitas akademik terpadu di Fakultas Sains dan Teknologi.')
+@section('meta_keywords', 'program studi uis, fakultas teknik, fakultas ekonomi bisnis, fakultas sains dan teknologi, magister manajemen, fakultas sains dan teknologi ibnu sina batam')
 
 @section('content')
 
