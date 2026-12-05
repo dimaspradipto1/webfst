@@ -2,7 +2,7 @@
 @php
   $org = $org ?? null;
   $techVal = old('tech_stack', $org->tech_stack ?? '');
-  $suggest = ['Laravel', 'React', 'Vue.js', 'Flutter', 'Python', 'Machine Learning', 'IoT', 'UI/UX', 'Cyber Security', 'Cloud', 'Robotika', 'Data Science', 'Game Dev', 'Arduino', 'CAD/CAE', 'Lean Six Sigma', 'Supply Chain', 'ERP'];
+  $suggest = \App\Models\OrganisasiMahasiswaSetting::techSuggestionList();
 @endphp
 
 <div class="row g-3 mt-2">
@@ -27,12 +27,21 @@
                 <div class="tag-box form-control @error('tech_stack') is-invalid @enderror" id="tagBox">
                     <input type="text" id="tagInput" placeholder="Ketik lalu Enter / koma…" autocomplete="off">
                 </div>
-                <div class="d-flex flex-wrap gap-1 mt-2">
-                    @foreach($suggest as $sg)
-                        <button type="button" class="btn btn-sm btn-light border tag-suggest" data-tag="{{ $sg }}">+ {{ $sg }}</button>
-                    @endforeach
+                <div class="sg-wrap mt-2">
+                    <div class="d-flex align-items-center justify-content-between mb-1">
+                        <small class="text-muted fw-semibold">Saran tag — klik untuk menambahkan</small>
+                        <button type="button" class="btn btn-link btn-sm p-0 text-decoration-none" id="sgEditToggle"><i class="bi bi-pencil-square me-1"></i>Kelola saran</button>
+                    </div>
+                    <div class="d-flex flex-wrap gap-1" id="sgList" data-url="{{ route('organisasi-mahasiswa.tech-suggestions') }}" data-tags='@json($suggest)'></div>
+                    <div class="sg-editor mt-2 d-none" id="sgEditor">
+                        <div class="input-group input-group-sm" style="max-width: 420px;">
+                            <input type="text" class="form-control" id="sgNew" maxlength="30" placeholder="Tambah saran baru, mis. Golang">
+                            <button type="button" class="btn btn-success" id="sgAdd"><i class="bi bi-plus-lg"></i> Tambah</button>
+                        </div>
+                        <small class="text-muted d-block mt-1">Klik <b>×</b> pada saran untuk menghapusnya. Perubahan tersimpan otomatis untuk semua organisasi. <span id="sgStatus" class="ms-1"></span></small>
+                    </div>
                 </div>
-                <div class="form-text">Maksimal ~8 tag agar kartu tetap rapi.</div>
+                <div class="form-text">Ketik tag sendiri lalu tekan Enter / koma untuk tag custom. Klik × pada tag untuk menghapus. Maksimal ~8 tag agar kartu tetap rapi.</div>
             </div>
 
             <div class="col-md-4">
@@ -87,6 +96,13 @@
     .tag-chip { display: inline-flex; align-items: center; gap: 6px; padding: 3px 6px 3px 10px; border-radius: 6px; font: 600 12.5px Consolas, monospace; color: #fed802; background: #16161f; }
     .tag-chip button { border: 0; background: transparent; color: #aaa; line-height: 1; padding: 0 2px; }
     .tag-chip button:hover { color: #fff; }
+    .sg-chip { display: inline-flex; align-items: stretch; border: 1px solid #dee2e6; border-radius: 6px; background: #f8f9fa; overflow: hidden; }
+    .sg-chip .sg-add { border: 0; background: transparent; padding: 3px 10px; font-size: 13px; }
+    .sg-chip .sg-add:hover { background: #e9ecef; }
+    .sg-chip .sg-del { display: none; border: 0; border-left: 1px solid #dee2e6; background: #fff; color: #dc3545; padding: 0 8px; font-size: 15px; line-height: 1; }
+    .sg-chip .sg-del:hover { background: #dc3545; color: #fff; }
+    .sg-wrap.is-editing .sg-del { display: inline-block; }
+    .sg-chip.is-used .sg-add { color: #9f1521; font-weight: 600; }
 
     .tp-card { border-radius: 14px; overflow: hidden; background: #0d1117; color: #c9d1d9; font: 12.5px/1.6 Consolas, "JetBrains Mono", monospace; border: 1px solid #30363d; }
     .tp-bar { display: flex; align-items: center; gap: 6px; padding: 9px 12px; background: #161b22; border-bottom: 1px solid #30363d; }
@@ -142,9 +158,59 @@ document.addEventListener('DOMContentLoaded', function () {
     });
     input.addEventListener('blur', function () { if (this.value.trim()) { add(this.value); this.value = ''; } });
     box.addEventListener('click', function () { input.focus(); });
-    document.querySelectorAll('.tag-suggest').forEach(function (b) {
-        b.addEventListener('click', function () { add(this.dataset.tag); });
+    // ── Saran tag: bisa ditambah & dihapus (tersimpan ke database) ──
+    var sgList = document.getElementById('sgList');
+    var sgWrap = sgList.closest('.sg-wrap');
+    var sgTags = JSON.parse(sgList.dataset.tags || '[]');
+    var sgStatus = document.getElementById('sgStatus');
+    var csrf = (document.querySelector('meta[name="csrf-token"]') || {}).content
+        || (document.querySelector('input[name="_token"]') || {}).value || '';
+
+    function renderSuggest() {
+        sgList.innerHTML = '';
+        if (!sgTags.length) sgList.innerHTML = '<small class="text-muted fst-italic">Belum ada saran. Klik "Kelola saran" untuk menambah.</small>';
+        sgTags.forEach(function (t, i) {
+            var used = tags.some(function (x) { return x.toLowerCase() === t.toLowerCase(); });
+            var el = document.createElement('span');
+            el.className = 'sg-chip' + (used ? ' is-used' : '');
+            el.innerHTML = '<button type="button" class="sg-add">' + (used ? '✓ ' : '+ ') + esc(t) + '</button>'
+                + '<button type="button" class="sg-del" title="Hapus saran">&times;</button>';
+            el.querySelector('.sg-add').addEventListener('click', function () { add(t); });
+            el.querySelector('.sg-del').addEventListener('click', function () {
+                if (!confirm('Hapus saran "' + t + '" dari daftar?')) return;
+                sgTags.splice(i, 1); renderSuggest(); saveSuggest();
+            });
+            sgList.appendChild(el);
+        });
+    }
+    function saveSuggest() {
+        sgStatus.className = 'ms-1 text-muted'; sgStatus.textContent = 'Menyimpan…';
+        fetch(sgList.dataset.url, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'Accept': 'application/json', 'X-CSRF-TOKEN': csrf, 'X-Requested-With': 'XMLHttpRequest' },
+            body: JSON.stringify({ tags: sgTags })
+        }).then(function (r) { if (!r.ok) throw r; return r.json(); })
+          .then(function (d) { sgTags = d.tags; renderSuggest(); sgStatus.className = 'ms-1 text-success'; sgStatus.textContent = '✓ Tersimpan'; })
+          .catch(function () { sgStatus.className = 'ms-1 text-danger'; sgStatus.textContent = 'Gagal menyimpan, coba lagi.'; });
+    }
+    function addSuggest() {
+        var inp = document.getElementById('sgNew');
+        var t = inp.value.trim().slice(0, 30);
+        if (!t) return;
+        if (!sgTags.some(function (x) { return x.toLowerCase() === t.toLowerCase(); })) { sgTags.push(t); renderSuggest(); saveSuggest(); }
+        inp.value = ''; inp.focus();
+    }
+    document.getElementById('sgEditToggle').addEventListener('click', function () {
+        var on = sgWrap.classList.toggle('is-editing');
+        document.getElementById('sgEditor').classList.toggle('d-none', !on);
+        this.innerHTML = on ? '<i class="bi bi-check2 me-1"></i>Selesai' : '<i class="bi bi-pencil-square me-1"></i>Kelola saran';
+        if (on) document.getElementById('sgNew').focus();
     });
+    document.getElementById('sgAdd').addEventListener('click', addSuggest);
+    document.getElementById('sgNew').addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); addSuggest(); } });
+
+    var _render = render;
+    render = function () { _render(); renderSuggest(); };
     render();
 
     // Pratinjau langsung

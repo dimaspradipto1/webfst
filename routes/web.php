@@ -203,6 +203,7 @@ Route::middleware(['auth', 'checkrole'])->group(function () {
     Route::resource('testimonial', TestimonialController::class);
     Route::resource('prestasi', PrestasiController::class);
     Route::post('admin-organisasi-mahasiswa/setting', [OrganisasiMahasiswaController::class, 'updateSetting'])->name('organisasi-mahasiswa.update-setting');
+    Route::post('admin-organisasi-mahasiswa/tech-suggestions', [OrganisasiMahasiswaController::class, 'updateTechSuggestions'])->name('organisasi-mahasiswa.tech-suggestions');
     Route::resource('admin-organisasi-mahasiswa', OrganisasiMahasiswaController::class)
         ->parameters(['admin-organisasi-mahasiswa' => 'organisasi-mahasiswa'])
         ->names('organisasi-mahasiswa');

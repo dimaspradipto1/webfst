@@ -59,6 +59,29 @@ class OrganisasiMahasiswaController extends Controller
         return redirect()->route('organisasi-mahasiswa.index')->with('success', 'Pengaturan seksi Organisasi Mahasiswa berhasil disimpan.');
     }
 
+    /** Simpan daftar saran tag Tech Stack (tambah / hapus dari form). */
+    public function updateTechSuggestions(Request $request)
+    {
+        $request->validate([
+            'tags' => ['present', 'array', 'max:100'],
+            'tags.*' => ['string', 'max:30'],
+        ]);
+
+        $tags = [];
+        foreach ((array) $request->input('tags', []) as $t) {
+            $t = trim(strip_tags((string) $t));
+            if ($t !== '' && ! in_array(mb_strtolower($t), array_map('mb_strtolower', $tags), true)) {
+                $tags[] = $t;
+            }
+        }
+
+        $setting = OrganisasiMahasiswaSetting::firstOrCreate(['id' => 1], ['judul' => 'Organisasi Mahasiswa']);
+        $setting->tech_suggestions = $tags;
+        $setting->save();
+
+        return response()->json(['ok' => true, 'tags' => $tags]);
+    }
+
     public function create(): View
     {
         return view('pages.organisasi-mahasiswa.create');
