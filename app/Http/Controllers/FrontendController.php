@@ -109,6 +109,7 @@ class FrontendController extends Controller
             ->get();
         $organisasis = OrganisasiMahasiswa::with('images')->where('is_active', true)->orderBy('urutan')->get();
         $organisasiSetting = OrganisasiMahasiswaSetting::first();
+        $prestasiMahasiswas = Prestasi::where('is_active', true)->orderBy('urutan')->latest('id')->take(12)->get();
         $about = About::first();
         $sambutanDekan = SambutanDekan::first();
         $struktur = StrukturOrganisasi::first();
@@ -154,6 +155,7 @@ class FrontendController extends Controller
             'prestasis',
             'organisasis',
             'organisasiSetting',
+            'prestasiMahasiswas',
             'about',
             'sambutanDekan',
             'struktur',
@@ -856,11 +858,35 @@ class FrontendController extends Controller
 
         $prestasiList = $query->latest('published_at')->latest('id')->paginate(9)->withQueryString();
 
-        return view('layouts.frontend.prestasi', compact('prestasiList', 'search', 'selectedTahun', 'tahunList'));
+        // Data dari menu admin "Prestasi Mahasiswa"
+        $hallQuery = Prestasi::where('is_active', true);
+        if (! empty($search)) {
+            $hallQuery->where(function ($q) use ($search) {
+                $q->where('judul_prestasi', 'like', "%{$search}%")
+                    ->orWhere('nama_mahasiswa', 'like', "%{$search}%")
+                    ->orWhere('penyelenggara', 'like', "%{$search}%");
+            });
+        }
+        if (! empty($selectedTahun)) {
+            $hallQuery->where('tahun', $selectedTahun);
+        }
+        $hallOfFame = $hallQuery->orderBy('urutan')->latest('id')->get();
+        $tahunList = $tahunList->merge(Prestasi::where('is_active', true)->whereNotNull('tahun')->pluck('tahun'))
+            ->filter()->unique()->sortDesc()->values();
+
+        return view('layouts.frontend.prestasi', compact('prestasiList', 'search', 'selectedTahun', 'tahunList', 'hallOfFame'));
     }
 
     public function prestasiDetail($slug)
     {
+        $prestasi = Prestasi::where('is_active', true)->where('slug', $slug)->first();
+        if ($prestasi) {
+            $others = Prestasi::where('is_active', true)->where('id', '!=', $prestasi->id)
+                ->orderBy('urutan')->latest('id')->take(5)->get();
+
+            return view('layouts.frontend.prestasi-mahasiswa-detail', compact('prestasi', 'others'));
+        }
+
         $news = News::where('status', 'published')
             ->where(function ($q) use ($slug) {
                 $q->where('slug', $slug)

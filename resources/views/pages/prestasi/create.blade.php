@@ -96,25 +96,14 @@
                             </label>
                             <select id="prodi" name="prodi" class="form-select @error('prodi') is-invalid @enderror">
                                 <option value="">-- Pilih Program Studi --</option>
-                                <optgroup label="Fakultas Teknik">
-                                    <option value="S1 Teknik Informatika" {{ old('prodi') === 'S1 Teknik Informatika' ? 'selected' : '' }}>S1 Teknik Informatika</option>
-                                    <option value="S1 Sistem Informasi" {{ old('prodi') === 'S1 Sistem Informasi' ? 'selected' : '' }}>S1 Sistem Informasi</option>
-                                    <option value="S1 Teknik Industri" {{ old('prodi') === 'S1 Teknik Industri' ? 'selected' : '' }}>S1 Teknik Industri</option>
-                                    <option value="S1 Teknik Logistik" {{ old('prodi') === 'S1 Teknik Logistik' ? 'selected' : '' }}>S1 Teknik Logistik</option>
-                                    <option value="S1 Teknik Perkapalan" {{ old('prodi') === 'S1 Teknik Perkapalan' ? 'selected' : '' }}>S1 Teknik Perkapalan</option>
-                                </optgroup>
-                                <optgroup label="Fakultas Ekonomi dan Bisnis">
-                                    <option value="S2 Magister Manajemen" {{ old('prodi') === 'S2 Magister Manajemen' ? 'selected' : '' }}>S2 Magister Manajemen</option>
-                                    <option value="S1 Manajemen" {{ old('prodi') === 'S1 Manajemen' ? 'selected' : '' }}>S1 Manajemen</option>
-                                    <option value="S1 Akuntansi" {{ old('prodi') === 'S1 Akuntansi' ? 'selected' : '' }}>S1 Akuntansi</option>
-                                    <option value="D3 Akuntansi" {{ old('prodi') === 'D3 Akuntansi' ? 'selected' : '' }}>D3 Akuntansi</option>
-                                </optgroup>
-                                <optgroup label="Fakultas Sains dan Teknologi">
-                                    <option value="S2 Kesehatan Masyarakat" {{ old('prodi') === 'S2 Kesehatan Masyarakat' ? 'selected' : '' }}>S2 Kesehatan Masyarakat</option>
-                                    <option value="S1 Kesehatan dan Keselamatan Kerja" {{ old('prodi') === 'S1 Kesehatan dan Keselamatan Kerja' ? 'selected' : '' }}>S1 Kesehatan dan Keselamatan Kerja (K3)</option>
-                                    <option value="S1 Kesehatan Lingkungan" {{ old('prodi') === 'S1 Kesehatan Lingkungan' ? 'selected' : '' }}>S1 Kesehatan Lingkungan</option>
-                                </optgroup>
-                                <option value="FST" {{ old('prodi') === 'FST' ? 'selected' : '' }}>FST (Umum)</option>
+                                @php $prodiNow = old('prodi'); $prodiFst = ['S1 Teknik Informatika', 'S1 Sistem Informasi', 'S1 Teknik Industri', 'S1 Teknik Logistik', 'S1 Teknik Perkapalan']; @endphp
+                                @foreach($prodiFst as $pr)
+                                    <option value="{{ $pr }}" {{ $prodiNow === $pr ? 'selected' : '' }}>{{ $pr }}</option>
+                                @endforeach
+                                <option value="FST" {{ $prodiNow === 'FST' ? 'selected' : '' }}>FST (Lintas Prodi / Tim Gabungan)</option>
+                                @if($prodiNow && $prodiNow !== 'FST' && ! in_array($prodiNow, $prodiFst))
+                                    <option value="{{ $prodiNow }}" selected>{{ $prodiNow }}</option>
+                                @endif
                             </select>
                             @error('prodi')
                                 <div class="invalid-feedback">{{ $message }}</div>

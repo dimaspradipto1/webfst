@@ -68,8 +68,40 @@
       @endif
     </div>
 
+    <!-- Hall of Fame (menu admin Prestasi Mahasiswa) -->
+    @if(($hallOfFame ?? collect())->count())
+      <div class="row g-4 mb-5">
+        @foreach($hallOfFame as $hf)
+          <div class="col-md-6 col-lg-4">
+            <a href="{{ route('homepage.prestasi.detail', $hf->slug) }}" class="hof-card">
+              <div class="hof-media">
+                @if($hf->foto)
+                  <img src="{{ asset('storage/' . $hf->foto) }}" alt="{{ $hf->judul_prestasi }}" loading="lazy">
+                @else
+                  <div class="hof-empty"><i class="bi bi-trophy-fill"></i></div>
+                @endif
+                <span class="hof-tingkat">{{ $hf->tingkat }}</span>
+                @if($hf->peringkat)<span class="hof-rank"><i class="bi bi-award-fill"></i> {{ $hf->peringkat }}</span>@endif
+              </div>
+              <div class="hof-body">
+                <h3>{{ $hf->judul_prestasi }}</h3>
+                <div class="hof-who"><i class="bi bi-person-fill"></i> {{ $hf->nama_mahasiswa }}@if($hf->prodi) · {{ $hf->prodi }}@endif</div>
+                <div class="hof-meta">
+                  @if($hf->penyelenggara)<span><i class="bi bi-building"></i> {{ \Illuminate\Support\Str::limit($hf->penyelenggara, 34) }}</span>@endif
+                  @if($hf->tahun)<span><i class="bi bi-calendar3"></i> {{ $hf->tahun }}</span>@endif
+                </div>
+              </div>
+            </a>
+          </div>
+        @endforeach
+      </div>
+    @endif
+
     <!-- Grid Kartu Prestasi (Sinkron Otomatis dari Berita Kategori Prestasi Mahasiswa) -->
     @if(isset($prestasiList) && $prestasiList->count() > 0)
+      @if(($hallOfFame ?? collect())->count())
+        <h2 class="h5 fw-bold text-dark mb-4"><i class="bi bi-newspaper me-2" style="color: var(--uis-purple);"></i>Kabar Prestasi Terbaru</h2>
+      @endif
       <div class="row g-4">
         @foreach($prestasiList as $prestasi)
           @php
@@ -135,7 +167,7 @@
           {{ $prestasiList->links('pagination::bootstrap-5') }}
         </div>
       @endif
-    @else
+    @elseif(($hallOfFame ?? collect())->isEmpty())
       <div class="p-5 text-center bg-white rounded-4 shadow-sm">
         <i class="bi bi-trophy fs-1 text-muted mb-3 d-block"></i>
         <h4 class="fw-bold text-dark">Belum Ada Data Prestasi</h4>
@@ -149,3 +181,21 @@
   </div>
 </section>
 @endsection
+
+@push('styles')
+<style>
+  .hof-card { display: flex; flex-direction: column; height: 100%; border-radius: 18px; overflow: hidden; background: #fff; border: 1px solid #eee; text-decoration: none; color: inherit; box-shadow: 0 6px 20px rgba(15,15,22,.06); transition: transform .3s, box-shadow .3s; }
+  .hof-card:hover { color: inherit; transform: translateY(-6px); box-shadow: 0 18px 40px rgba(159,21,33,.14); }
+  .hof-media { position: relative; aspect-ratio: 16/10; background: linear-gradient(135deg, var(--uis-purple, #9f1521), #16161f); overflow: hidden; }
+  .hof-media img { width: 100%; height: 100%; object-fit: cover; transition: transform .6s; }
+  .hof-card:hover .hof-media img { transform: scale(1.06); }
+  .hof-empty { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 54px; color: var(--uis-yellow, #fed802); opacity: .8; }
+  .hof-tingkat, .hof-rank { position: absolute; top: 12px; padding: 4px 11px; border-radius: 20px; font-size: 11.5px; font-weight: 700; }
+  .hof-tingkat { left: 12px; color: #fff; background: rgba(15,15,22,.7); backdrop-filter: blur(4px); }
+  .hof-rank { right: 12px; color: #1a1a1a; background: var(--uis-yellow, #fed802); }
+  .hof-body { flex: 1; display: flex; flex-direction: column; padding: 18px 20px 20px; }
+  .hof-body h3 { font-size: 16.5px; font-weight: 800; line-height: 1.4; color: #111; margin: 0 0 8px; }
+  .hof-who { font-size: 13px; color: var(--uis-purple, #9f1521); font-weight: 600; margin-bottom: 12px; }
+  .hof-meta { margin-top: auto; display: flex; flex-wrap: wrap; gap: 6px 14px; padding-top: 12px; border-top: 1px dashed #e5e7eb; font-size: 12px; color: #6b7280; }
+</style>
+@endpush
