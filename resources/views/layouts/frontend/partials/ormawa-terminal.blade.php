@@ -98,7 +98,8 @@
     <div class="row g-4 g-xl-5 align-items-stretch">
 
       {{-- ── KIRI: Terminal ── --}}
-      <div class="col-lg-5 d-flex flex-column" data-aos="fade-right">
+      <div class="col-lg-5" data-aos="fade-right">
+       <div class="ot-left">
         <div class="ot-term" id="otTerm">
           <div class="ot-bar">
             <span class="ot-dots"><i></i><i></i><i></i></span>
@@ -136,6 +137,7 @@
           <a href="{{ route('homepage.prestasi') }}" class="ot-btn ot-btn-ghost"><i class="bi bi-trophy"></i> Prestasi</a>
         </div>
         <span class="ot-hint"><i class="bi bi-cursor"></i> {{ $os?->hint_teks ?: 'Klik nama file di panel kanan untuk menjalankan perintahnya' }}</span>
+       </div>
       </div>
 
       {{-- ── KANAN: Viewer output ── --}}
