@@ -227,10 +227,15 @@
                 <span class="text-muted small d-none d-xl-inline">Klik salah satu tema di samping untuk menerapkan warna ke seluruh Website & Panel Admin sekaligus:</span>
             </div>
             <div class="d-flex flex-wrap gap-2">
+                <button type="button" class="preset-badge" onclick="applyFullPreset('maroon_yellow')">
+                    <span class="preset-dot" style="background: #9F1521;"></span>
+                    <span class="preset-dot" style="background: #FED802; margin-left:-4px;"></span>
+                    Merah Maroon & Kuning (Standar)
+                </button>
                 <button type="button" class="preset-badge" onclick="applyFullPreset('uis_green')">
                     <span class="preset-dot" style="background: #046B26;"></span>
                     <span class="preset-dot" style="background: #FED802; margin-left:-4px;"></span>
-                    Hijau & Kuning UIS (Standar)
+                    Hijau & Kuning UIS
                 </button>
                 <button type="button" class="preset-badge" onclick="applyFullPreset('fst_purple')">
                     <span class="preset-dot" style="background: #4A00E0;"></span>
@@ -1089,6 +1094,18 @@
     });
 
     const fullPresets = {
+        maroon_yellow: {
+            primary_color: '#9F1521', primary_dark_color: '#7A1019', secondary_color: '#FED802', secondary_dark_color: '#E5C302',
+            header_bg_color: '#9F1521', header_text_color: '#FFFFFF', header_active_bg_color: '#FED802', header_active_text_color: '#000000',
+            header_pmb_bg_color: '#FED802', header_pmb_text_color: '#000000', header_login_bg_color: '#FFFFFF', header_login_text_color: '#9F1521',
+            header_lang_bg_color: '#7A1019', header_lang_text_color: '#FFFFFF', header_border_color: '#FED802',
+            hero_bg_color: '#9F1521', hero_border_color: '#FED802',
+            footer_bg_color: '#000000', footer_text_color: '#FFFFFF', footer_heading_color: '#FED802', footer_border_top_color: '#9F1521',
+            footer_link_color: '#FFFFFF', footer_link_hover_color: '#FED802', footer_social_bg_color: '#9F1521', footer_social_text_color: '#FFFFFF',
+            admin_primary_color: '#9F1521', admin_accent_color: '#FED802', admin_header_bg_color: '#9F1521', admin_header_text_color: '#FFFFFF',
+            admin_header_brand_color: '#FED802', admin_header_border_color: '#FED802', admin_sidebar_bg_color: '#FFFFFF', admin_sidebar_text_color: '#000000',
+            admin_sidebar_active_bg_color: '#FBEAEC', admin_sidebar_active_text_color: '#9F1521', admin_sidebar_hover_bg_color: '#FDF4F5', admin_sidebar_hover_text_color: '#9F1521'
+        },
         uis_green: {
             primary_color: '#046B26', primary_dark_color: '#03521d', secondary_color: '#FED802', secondary_dark_color: '#e5c302',
             header_bg_color: '#046B26', header_text_color: '#ffffff', header_active_bg_color: '#FED802', header_active_text_color: '#046B26',

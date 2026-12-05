@@ -70,9 +70,9 @@ class LoginSetting extends Model
             'alumni_card_subtitle' => 'Kirimkan ulasan & testimoni tanpa perlu login',
             'security_badge_text'  => 'Koneksi aman SSL 256-bit • Portal Resmi UIS',
             'copyright_text'       => 'Fakultas Sains dan Teknologi (FST). Hak cipta dilindungi.',
-            'primary_color'        => '#823ca2',
-            'accent_color'         => '#ff9c00',
-            'right_panel_bg_color' => '#f5ecf9',
+            'primary_color'        => '#9f1521',
+            'accent_color'         => '#fed802',
+            'right_panel_bg_color' => '#fbeaec',
             'card_bg_color'        => '#ffffff',
         ];
     }
