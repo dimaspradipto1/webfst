@@ -104,7 +104,8 @@
 @keyframes otIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
 
 /* ── Kolom kiri menempel saat panel kanan tinggi ── */
-@media (min-width: 992px) { .ot-left { position: sticky; top: 100px; } }
+.ot-left { height: 100%; display: flex; flex-direction: column; }
+.ot-left .ot-term { flex: 1; }
 
 /* ── Log loop (kiri) ── */
 .ot-term { display: flex; flex-direction: column; }
@@ -128,7 +129,7 @@
 .ot-live .ot-cmd { color: #fff; word-break: break-word; }
 
 /* ── Actions ── */
-.ot-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 22px; }
+.ot-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 4px; }
 .ot-btn {
     display: inline-flex; align-items: center; gap: 10px;
     padding: 13px 22px; border-radius: 10px;
@@ -145,7 +146,7 @@
 .ot-btn-ghost { color: #fff; background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.18); box-shadow: none; }
 .ot-btn-ghost:hover { color: #fff; background: rgba(255,255,255,.12); box-shadow: none; }
 .ot-btn-ghost i { color: var(--ot-accent); }
-.ot-hint { display: block; margin-top: 14px; font: 12px var(--ot-mono); color: var(--ot-dim); }
+.ot-hint { display: block; margin-top: 12px; font: 12px var(--ot-mono); color: var(--ot-dim); }
 
 /* ── IDE panel ── */
 .ot-ide { display: flex; flex-direction: column; height: 100%; }
@@ -184,11 +185,12 @@
 .ot-slide.is-active { opacity: 1; visibility: visible; }
 
 .ot-media { position: relative; background: linear-gradient(135deg, var(--ot-brand), #16161f); overflow: hidden; }
-/* gambar tampil utuh, full width, tinggi mengikuti proporsi asli */
-.ot-media-img { display: block; width: 100%; height: auto; }
+/* gambar lebih kecil tapi tetap utuh (contain) dengan latar blur */
+.ot-media { flex: 1; min-height: 260px; }
+.ot-media-bg { position: absolute; inset: -24px; background-size: cover; background-position: center; filter: blur(18px) brightness(.45) saturate(1.2); transform: scale(1.05); }
+.ot-media-img { position: absolute; inset: 0; z-index: 1; display: block; width: 100%; height: 100%; object-fit: contain; }
 .ot-media::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: repeating-linear-gradient(0deg, rgba(0,0,0,.08) 0 1px, transparent 1px 3px); }
 .ot-media-empty {
-    aspect-ratio: 16 / 9;
     display: flex; align-items: center; justify-content: center;
     font-size: 64px; color: rgba(254,216,2,.55);
     background:
@@ -294,3 +296,24 @@
 @media (prefers-reduced-motion: reduce) {
     .ot-caret, .ot-pulse { animation: none; }
 }
+
+/* ── Judul section (menyatu dengan terminal) ── */
+.ot-section { padding-top: 80px; }
+.ot-anchor { position: absolute; top: 0; }
+.ot-head { max-width: 720px; margin: 0 auto 48px; }
+.ot-head-label { display: inline-flex; align-items: center; gap: 7px; padding: 5px 14px; border-radius: 20px; font: 700 11px var(--ot-mono); letter-spacing: .1em; text-transform: uppercase; color: var(--ot-accent); background: rgba(254,216,2,.08); border: 1px solid rgba(254,216,2,.3); }
+.ot-head-title { margin: 16px 0 14px; font: 800 clamp(26px, 3vw, 38px)/1.2 "Plus Jakarta Sans", Inter, sans-serif; color: #fff; }
+.ot-head-title em { font-style: normal; color: var(--ot-accent); }
+.ot-head-line { display: block; width: 56px; height: 3px; margin: 0 auto 16px; border-radius: 3px; background: linear-gradient(90deg, var(--ot-brand), var(--ot-accent)); }
+.ot-head-desc { margin: 0; font: 14.5px/1.75 Inter, sans-serif; color: #aeb7c2; }
+
+/* ── Konten panel kanan: 11px ── */
+.ot-sb { padding: 14px 18px 16px; }
+.ot-path { font-size: 11px; margin-bottom: 8px; }
+.ot-kat { font-size: 11px; margin-bottom: 8px; }
+.ot-name { font-size: 16px; }
+.ot-fullname { font-size: 11px; }
+.ot-text { font-size: 11px; line-height: 1.65; margin: 8px 0 10px; -webkit-line-clamp: 3; }
+.ot-chips span { font-size: 11px; }
+.ot-foot { font-size: 11px; padding-top: 10px; }
+.ot-file { font-size: 11px; }

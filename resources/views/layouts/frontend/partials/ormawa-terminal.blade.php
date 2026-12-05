@@ -93,8 +93,15 @@
 @endphp
 
 <section class="ot-section" id="organisasi-mahasiswa">
+  <span id="prestasi" class="ot-anchor" aria-hidden="true"></span>
   <div class="ot-bg" aria-hidden="true"></div>
   <div class="container position-relative">
+    <div class="ot-head text-center" data-aos="fade-up">
+      <span class="ot-head-label"><i class="bi bi-trophy-fill"></i> Kebanggaan Kampus</span>
+      <h2 class="ot-head-title">Prestasi Gemilang <em>Mahasiswa FST</em></h2>
+      <span class="ot-head-line"></span>
+      <p class="ot-head-desc">Bukti dedikasi, keunggulan riset, dan daya saing mahasiswa Fakultas Sains dan Teknologi (FST) di berbagai kompetisi ilmiah, kejuaraan, dan kegiatan organisasi.</p>
+    </div>
     <div class="row g-4 g-xl-5 align-items-stretch">
 
       {{-- ── KIRI: Terminal ── --}}
@@ -130,13 +137,6 @@
           </div>
         </div>
 
-        <div class="ot-actions">
-          <a href="{{ $ctaUrl }}" class="ot-btn">
-            <span class="ot-btn-pr">$</span> {{ $os?->tombol_teks ?: 'Jelajahi Semua Organisasi' }} <i class="bi bi-arrow-right"></i>
-          </a>
-          <a href="{{ route('homepage.prestasi') }}" class="ot-btn ot-btn-ghost"><i class="bi bi-trophy"></i> Prestasi</a>
-        </div>
-        <span class="ot-hint"><i class="bi bi-cursor"></i> {{ $os?->hint_teks ?: 'Klik nama file di panel kanan untuk menjalankan perintahnya' }}</span>
        </div>
       </div>
 
@@ -159,6 +159,7 @@
                 <article class="ot-slide {{ $i === 0 ? 'is-active' : '' }}" data-type="{{ $it['type'] }}" data-cmd="{{ $it['cmd'] }}" data-out="{{ $it['out'] }}" data-lines='@json($it['lines'])'>
                   <div class="ot-media">
                     @if($it['img'])
+                      <span class="ot-media-bg" style="background-image:url('{{ $it['img'] }}')"></span>
                       <img class="ot-media-img" src="{{ $it['img'] }}" alt="{{ $it['title'] }}" loading="lazy">
                     @else
                       <div class="ot-media-img ot-media-empty"><i class="bi {{ $it['icon'] }}"></i></div>
@@ -220,6 +221,16 @@
         </div>
       </div>
 
+
+      <div class="col-12 text-center" data-aos="fade-up">
+        <div class="ot-actions justify-content-center">
+          <a href="{{ $ctaUrl }}" class="ot-btn">
+            <span class="ot-btn-pr">$</span> {{ $os?->tombol_teks ?: 'Jelajahi Semua Organisasi' }} <i class="bi bi-arrow-right"></i>
+          </a>
+          <a href="{{ route('homepage.prestasi') }}" class="ot-btn ot-btn-ghost"><i class="bi bi-trophy"></i> Prestasi</a>
+        </div>
+        <span class="ot-hint"><i class="bi bi-cursor"></i> {{ $os?->hint_teks ?: 'Klik nama file di panel kanan untuk menjalankan perintahnya' }}</span>
+      </div>
     </div>
   </div>
 </section>

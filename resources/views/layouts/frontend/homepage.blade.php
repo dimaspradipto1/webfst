@@ -898,18 +898,15 @@
 <!-- ═══════════════════════════════════════════════
      8. PRESTASI MAHASISWA & STUDENT LIFE
 ═══════════════════════════════════════════════ -->
-<section class="section-bg-white" id="prestasi">
+@if(isset($prestasis) && $prestasis->count() > 0)
+<section class="section-bg-white" id="kabar-prestasi">
   <div class="container">
     <div class="text-center mb-5" data-aos="fade-up">
-      <div class="section-label mx-auto">Kebanggaan Kampus</div>
-      <h2 class="section-title">Prestasi Gemilang <em>Mahasiswa FST</em></h2>
+      <div class="section-label mx-auto">Kabar Prestasi</div>
+      <h2 class="section-title">Berita Prestasi <em>Terbaru</em></h2>
       <div class="divider-line centered"></div>
-      <p class="section-desc mx-auto">
-        Bukti dedikasi, keunggulan riset, dan daya saing mahasiswa Fakultas Sains dan Teknologi (FST) di berbagai kompetisi ilmiah dan kejuaraan.
-      </p>
     </div>
 
-    @if(isset($prestasis) && $prestasis->count() > 0)
       <div class="row g-4 mb-5">
         @foreach($prestasis as $index => $prestasi)
           @php
@@ -975,11 +972,9 @@
           <i class="bi bi-trophy-fill me-1 text-warning"></i> Lihat Semua Prestasi Mahasiswa
         </a>
       </div>
-    @endif
-
-
   </div>
 </section>
+@endif
 
 <!-- ═══════════════════════════════════════════════
      9.3 ORGANISASI MAHASISWA — TERMINAL / IDE SHOWCASE
