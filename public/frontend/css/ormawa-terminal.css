@@ -333,4 +333,12 @@
     .ot-section .row.g-4 { --bs-gutter-y: 1rem; }
     .ot-view { padding: 14px 16px 0; }
     .ot-hint { margin-top: 6px; }
+    /* terminal kiri mengikuti tinggi panel kanan, tidak ikut memanjang saat mengetik */
+    .ot-left { position: relative; min-height: 100%; }
+    .ot-left .ot-term { position: absolute; inset: 0; }
+    .ot-term-body { flex: 1; min-height: 0; display: flex; flex-direction: column; overflow: hidden; }
+    .ot-log { flex: 1; height: auto; min-height: 0; display: flex; flex-direction: column; justify-content: flex-end; }
+    .ot-title { font-size: 22px; margin-bottom: 6px; }
+    .ot-desc { font-size: 12.5px; line-height: 1.6; }
+    .ot-line + .ot-out { margin: 2px 0 10px; }
 }

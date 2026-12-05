@@ -1649,6 +1649,81 @@
 </section>
 
 </div>{{-- /#uisHomeLayout --}}
+
+{{-- Setiap section beranda = satu layar penuh di desktop (konten diperkecil otomatis bila terlalu tinggi) --}}
+<style>
+  @media (min-width: 992px) {
+    html.uis-fit { scroll-snap-type: y proximity; }
+    html.uis-fit #uisHomeLayout > section { scroll-snap-align: start; }
+    html.uis-fit #uisHomeLayout > section:not(#hero-banner) {
+      display: flex; flex-direction: column; justify-content: center; box-sizing: border-box;
+    }
+    /* section yang diperkecil: tampilkan elemen AOS langsung (offset AOS tidak akurat saat zoom) */
+    html.uis-fit #uisHomeLayout > section.uis-zoomed [data-aos] { opacity: 1 !important; transform: none !important; }
+    /* Keunggulan lebih ringkas */
+    #keunggulan .text-center.mb-5 { margin-bottom: 1.75rem !important; }
+    #keunggulan .value-card { padding: 22px 22px 20px; }
+    #keunggulan .value-icon-wrap { width: 58px; height: 58px; font-size: 25px; margin-bottom: 12px; }
+    #keunggulan .value-title { font-size: 17px; margin-bottom: 6px; }
+    #keunggulan .value-desc { font-size: 13.5px; line-height: 1.6; margin-bottom: 0; }
+  }
+</style>
+@push('scripts')
+<script>
+(function () {
+  var root = document.getElementById('uisHomeLayout');
+  if (!root) return;
+  var MIN_ZOOM = 0.55, timer = null;
+
+  function navHeight() {
+    var n = document.querySelector('.navbar-main');
+    if (!n) return 0;
+    var p = getComputedStyle(n).position;
+    return (p === 'sticky' || p === 'fixed') ? n.offsetHeight : 0;
+  }
+
+  function fit() {
+    var html = document.documentElement;
+    var secs = Array.prototype.filter.call(root.children, function (s) {
+      return s.tagName === 'SECTION' && s.id !== 'hero-banner';
+    });
+    var on = window.innerWidth >= 992 && window.innerHeight >= 560;
+    secs.forEach(function (s) { s.style.zoom = ''; s.style.minHeight = ''; s.classList.remove('uis-zoomed'); });
+    html.classList.toggle('uis-fit', on);
+    if (!on) { html.style.scrollPaddingTop = ''; return; }
+
+    var nav = navHeight();
+    var avail = window.innerHeight - nav;
+    html.style.scrollPaddingTop = nav + 'px';
+    // baca semua tinggi alami dulu, baru terapkan (hindari layout thrash)
+    var heights = secs.map(function (s) { return s.offsetHeight; });
+    secs.forEach(function (s, i) {
+      if (!heights[i]) return; // section disembunyikan
+      var z = Math.max(MIN_ZOOM, Math.min(1, avail / heights[i]));
+      if (z < 0.999) { s.style.zoom = z.toFixed(4); s.classList.add('uis-zoomed'); }
+      s.style.minHeight = (avail / z) + 'px';
+    });
+    if (window.AOS && typeof window.AOS.refresh === 'function') window.AOS.refresh();
+  }
+
+  function schedule(delay) {
+    clearTimeout(timer);
+    timer = setTimeout(fit, delay || 120);
+  }
+
+  window.uisFitSections = fit;
+  fit();
+  window.addEventListener('load', function () { fit(); schedule(800); });
+  window.addEventListener('resize', function () { schedule(150); });
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { schedule(50); });
+  // konten dinamis (gambar, AJAX, animasi) mengubah tinggi -> hitung ulang
+  if ('ResizeObserver' in window) {
+    var ro = new ResizeObserver(function () { schedule(250); });
+    Array.prototype.forEach.call(root.children, function (s) { if (s.tagName === 'SECTION') ro.observe(s); });
+  }
+})();
+</script>
+@endpush
 @endsection
 
 @push('scripts')
@@ -1728,6 +1803,7 @@
         if (gridContainer && data.html) {
           gridContainer.innerHTML = data.html;
         }
+        if (window.uisFitSections) window.uisFitSections();
 
         // Update link "Lihat Berita Lainnya"
         if (seeAllBtn) {

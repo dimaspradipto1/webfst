@@ -566,7 +566,7 @@
           var row = t.layout[key];
           var ord = parseInt(row.order || 1, 10);
           var vis = Boolean(row.visible);
-          cssLines.push('#uisHomeLayout > section#' + key + ' { order: ' + ord + ';' + (!vis ? ' display: none !important;' : '') + ' }');
+          cssLines.push('#uisHomeLayout > section#' + key + ', #uisHomeLayout > section[data-layout="' + key + '"] { order: ' + ord + ';' + (!vis ? ' display: none !important;' : '') + ' }');
         });
         layoutStyle.textContent = cssLines.join('\n');
       }
