@@ -46,21 +46,8 @@
                     @enderror
                 </div>
 
-                <div class="col-md-6">
-                    <label for="kategori" class="form-label fw-semibold text-dark">Kategori Lembaga <span class="text-danger">*</span></label>
-                    <select name="kategori" id="kategori" class="form-select @error('kategori') is-invalid @enderror" required>
-                        <option value="BEM / DPM" {{ old('kategori') == 'BEM / DPM' ? 'selected' : '' }}>BEM / DPM Fakultas</option>
-                        <option value="Himpunan Mahasiswa (HIMA)" {{ old('kategori', 'Himpunan Mahasiswa (HIMA)') == 'Himpunan Mahasiswa (HIMA)' ? 'selected' : '' }}>Himpunan Mahasiswa Program Studi (HIMA)</option>
-                        <option value="Unit Kegiatan Mahasiswa (UKM)" {{ old('kategori') == 'Unit Kegiatan Mahasiswa (UKM)' ? 'selected' : '' }}>Unit Kegiatan Mahasiswa (UKM)</option>
-                        <option value="Komunitas Minat Bakat" {{ old('kategori') == 'Komunitas Minat Bakat' ? 'selected' : '' }}>Komunitas Minat & Bakat</option>
-                        <option value="Komunitas Teknologi & Developer" {{ old('kategori') == 'Komunitas Teknologi & Developer' ? 'selected' : '' }}>Komunitas Teknologi & Developer</option>
-                    </select>
-                    @error('kategori')
-                        <div class="invalid-feedback">{{ $message }}</div>
-                    @enderror
-                </div>
 
-                <div class="col-md-6">
+                <div class="col-12">
                     <label for="periode" class="form-label fw-semibold text-dark">Periode Kepengurusan</label>
                     <input type="text" name="periode" id="periode" class="form-control @error('periode') is-invalid @enderror" placeholder="Contoh: 2025/2026" value="{{ old('periode', '2025/2026') }}">
                     @error('periode')

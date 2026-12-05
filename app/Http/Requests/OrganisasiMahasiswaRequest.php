@@ -16,7 +16,7 @@ class OrganisasiMahasiswaRequest extends FormRequest
         return [
             'nama_organisasi' => ['required', 'string', 'max:200'],
             'singkatan' => ['nullable', 'string', 'max:50'],
-            'kategori' => ['required', 'string', 'max:100'],
+            'kategori' => ['nullable', 'string', 'max:100'],
             'deskripsi' => ['nullable', 'string'],
             'visi' => ['nullable', 'string'],
             'misi' => ['nullable', 'string'],
