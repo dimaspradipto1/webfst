@@ -293,7 +293,7 @@
   var pauseBtn = document.getElementById('plPause');
   var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var speed = reduce ? 0.35 : 1;
-  var idx = 0, gen = 0, paused = false, started = false;
+  var idx = 0, gen = 0, paused = false, started = false, beat = Date.now();
   var pad = function (n) { return (n < 10 ? '0' : '') + n; };
 
   function wait(ms, g) {
@@ -301,6 +301,7 @@
       var left = ms * speed;
       (function tick() {
         if (g !== gen) return resolve(false);
+        beat = Date.now();
         if (left <= 0) return resolve(true);
         setTimeout(function () { if (!paused) left -= 100; tick(); }, 100);
       })();
@@ -359,12 +360,28 @@
 
   async function loop(g) {
     while (g === gen) {
-      var ok = await cycle(idx, g);
-      if (!ok) return;
+      var ok;
+      try {
+        ok = await cycle(idx, g);
+      } catch (e) {
+        // jangan biarkan satu data bermasalah menghentikan lini
+        if (window.console) console.warn('[lini-produksi]', e);
+        ok = await wait(1500, g);
+      }
+      if (!ok || g !== gen) return;
       idx = (idx + 1) % items.length;
     }
   }
-  function start(i) { gen++; idx = i % items.length; loop(gen); }
+  function start(i) { gen++; beat = Date.now(); idx = ((i % items.length) + items.length) % items.length; loop(gen); }
+
+  // Watchdog: bila lini macet (timer tertahan / error), jalankan ulang otomatis
+  setInterval(function () {
+    if (!started || paused) return;
+    if (Date.now() - beat > 9000) start(idx);
+  }, 3000);
+  document.addEventListener('visibilitychange', function () {
+    if (!document.hidden && started && !paused) beat = Date.now();
+  });
 
   pauseBtn.addEventListener('click', function () {
     paused = !paused;
@@ -382,6 +399,7 @@
     io.observe(plant);
   }
   setTimeout(boot, 5000);
+  window.addEventListener('load', function () { setTimeout(boot, 2500); });
 })();
 </script>
 @endpush
