@@ -818,36 +818,76 @@
 <!-- ═══════════════════════════════════════════════
      6. FASILITAS & LABORATORIUM
 ═══════════════════════════════════════════════ -->
-<section class="section-bg-sand" id="fasilitas">
+<section class="tech-lab" id="fasilitas">
+  <div class="tech-lab-floor" aria-hidden="true"></div>
+  <div class="tech-lab-particles" aria-hidden="true">
+    @foreach([[8,90,0],[18,70,2.5],[29,95,5],[41,80,1.2],[55,92,3.8],[66,75,6.1],[77,88,0.8],[86,96,4.4],[94,78,2.1]] as [$px, $py, $pd])
+      <span style="left: {{ $px }}%; top: {{ $py }}%; animation-delay: {{ $pd }}s;"></span>
+    @endforeach
+  </div>
+
   <div class="container">
-    <div class="text-center mb-5" data-aos="fade-up">
-      <div class="section-label mx-auto">Sarana Kampus</div>
-      <h2 class="section-title">Fasilitas & <em>Laboratorium</em></h2>
-      <div class="divider-line centered"></div>
-      <p class="section-desc mx-auto">
-        Menunjang proses riset dan praktikum mahasiswa dengan sarana pengujian berteknologi mutakhir.
+    <div class="tech-lab-head" data-aos="fade-up">
+      <span class="tech-lab-badge"><i class="bi bi-cpu-fill"></i> Smart Campus Lab</span>
+      <h2 class="tech-lab-title">Fasilitas &amp; Laboratorium <em>Teknologi</em></h2>
+      <p class="tech-lab-desc">
+        Laboratorium modern berbasis teknologi terkini untuk praktikum, riset, dan inovasi mahasiswa Fakultas Sains dan Teknologi.
       </p>
     </div>
 
-    <div class="row g-4">
+    <div class="row g-4 tech-lab-grid">
       @if(isset($saranas) && $saranas->count())
         @foreach($saranas as $index => $sarana)
-          <div class="col-md-6 col-lg-4" data-aos="fade-up" data-aos-delay="{{ 100 + ($index * 100) }}">
-            <div class="fasilitas-box">
-              <div class="fasilitas-icon"><i class="bi {{ $sarana->icon ?? 'bi-building' }}"></i></div>
-              <h4 class="fasilitas-title">{{ $sarana->nama }}</h4>
-              <p class="fasilitas-desc">{{ strip_tags(html_entity_decode($sarana->deskripsi ?: 'Fasilitas yang mendukung kegiatan akademik dan riset mahasiswa.')) }}</p>
-            </div>
+          <div class="col-md-6 col-lg-4" data-aos="fade-up" data-aos-delay="{{ 100 + ($index % 3) * 120 }}">
+            <article class="tech-card">
+              <div class="tech-card-top">
+                <div class="tech-chip">
+                  <div class="tech-chip-face"><i class="bi {{ $sarana->icon ?: 'bi-cpu' }}"></i></div>
+                </div>
+                <span class="tech-card-code">LAB<b>.{{ str_pad($loop->iteration, 2, '0', STR_PAD_LEFT) }}</b></span>
+              </div>
+              <h3 class="tech-card-title">{{ $sarana->nama }}</h3>
+              <p class="tech-card-desc">{{ strip_tags(html_entity_decode($sarana->deskripsi ?: 'Fasilitas yang mendukung kegiatan akademik dan riset mahasiswa.')) }}</p>
+              <div class="tech-card-foot">
+                <span class="tech-status">Aktif digunakan</span>
+                <span class="tech-bars" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+              </div>
+            </article>
           </div>
         @endforeach
       @else
-        <div class="col-12 text-center text-muted py-4">
+        <div class="col-12 text-center py-4" style="color: rgba(255,255,255,.6);">
           Belum ada data sarana yang dipublikasikan.
         </div>
       @endif
     </div>
   </div>
 </section>
+@push('styles')
+<link rel="stylesheet" href="{{ asset('frontend/css/tech-lab.css') }}?v={{ filemtime(public_path('frontend/css/tech-lab.css')) }}">
+@endpush
+@push('scripts')
+<script>
+  // Efek tilt 3D + sorotan cahaya mengikuti kursor pada kartu fasilitas
+  (function () {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches || window.matchMedia('(hover: none)').matches) return;
+    document.querySelectorAll('#fasilitas .tech-card').forEach(function (card) {
+      card.addEventListener('mousemove', function (e) {
+        var r = card.getBoundingClientRect();
+        var x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
+        card.style.setProperty('--ry', ((x - 0.5) * 14).toFixed(2) + 'deg');
+        card.style.setProperty('--rx', ((0.5 - y) * 12).toFixed(2) + 'deg');
+        card.style.setProperty('--mx', (x * 100).toFixed(1) + '%');
+        card.style.setProperty('--my', (y * 100).toFixed(1) + '%');
+      });
+      card.addEventListener('mouseleave', function () {
+        card.style.setProperty('--rx', '0deg');
+        card.style.setProperty('--ry', '0deg');
+      });
+    });
+  })();
+</script>
+@endpush
 
 <!-- ═══════════════════════════════════════════════
      8. PRESTASI MAHASISWA & STUDENT LIFE

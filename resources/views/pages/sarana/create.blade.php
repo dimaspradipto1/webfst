@@ -52,7 +52,7 @@
                                    name="icon"
                                    class="form-control @error('icon') is-invalid @enderror"
                                    value="{{ old('icon', 'bi-building') }}"
-                                   placeholder="Contoh: bi-shield-check, bi-pc-display, bi-flask"
+                                   placeholder="Contoh: bi-cpu, bi-router, bi-gear-wide-connected"
                                    oninput="updateIconPreview(this.value)">
                         </div>
                         <div class="form-text">
@@ -74,7 +74,7 @@
                                name="nama"
                                class="form-control @error('nama') is-invalid @enderror"
                                value="{{ old('nama') }}"
-                               placeholder="Contoh: Lab K3 & Higiene Industri">
+                               placeholder="Contoh: Lab Komputer & Pemrograman">
                         @error('nama')
                             <div class="invalid-feedback">{{ $message }}</div>
                         @enderror

@@ -24,8 +24,8 @@
         <div class="alert alert-info alert-dismissible fade show mb-3" role="alert">
             <i class="bi bi-info-circle-fill me-2"></i>
             <strong>Info:</strong> Data sarana ini akan ditampilkan pada seksi
-            <strong>"Fasilitas &amp; Laboratorium Modern"</strong> di halaman utama website.
-            Icon diisi menggunakan nama class Bootstrap Icons (contoh: <code>bi-shield-check</code>, <code>bi-pc-display</code>).
+            <strong>"Fasilitas &amp; Laboratorium Teknologi"</strong> di halaman utama website.
+            Icon diisi menggunakan nama class Bootstrap Icons (contoh: <code>bi-cpu</code>, <code>bi-router</code>).
             Lihat lengkapnya di <a href="https://icons.getbootstrap.com/" target="_blank" class="alert-link">icons.getbootstrap.com</a>.
             <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
         </div>
