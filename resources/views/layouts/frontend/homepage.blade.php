@@ -138,20 +138,43 @@
   .fst-angka {
     position: relative;
     overflow: hidden;
-    padding: 56px 0 52px;
+    padding: 70px 0 64px;
     background: var(--uis-purple, #9f1521);
     color: #fff;
+    perspective: 1200px;
   }
-  .fst-angka::before {
+  .fst-angka-scene { position: absolute; inset: -30px; overflow: hidden; pointer-events: none; z-index: 0; }
+  .fst-angka-bg {
+    position: absolute;
+    inset: -60px;
+    background-size: cover;
+    background-position: center;
+    transform: scale(1.12);
+    will-change: transform;
+  }
+  .fst-angka-bg.ambient-float { animation: fstAngkaFloat 18s ease-in-out infinite alternate; }
+  @keyframes fstAngkaFloat {
+    0%   { transform: scale(1.12) translate3d(-12px, -8px, 0); }
+    50%  { transform: scale(1.16) translate3d(10px, 8px, 0); }
+    100% { transform: scale(1.12) translate3d(-8px, -5px, 0); }
+  }
+  /* Lapisan warna tema di atas foto (ketebalan diatur dari admin) */
+  .fst-angka-overlay {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    pointer-events: none;
+    background: var(--uis-purple, #9f1521);
+    opacity: var(--ov, .75);
+  }
+  .fst-angka-overlay::after {
     content: "";
     position: absolute;
     inset: 0;
-    background:
-      radial-gradient(circle at 12% 20%, rgba(255,255,255,.08) 0, transparent 38%),
-      radial-gradient(circle at 88% 85%, rgba(0,0,0,.18) 0, transparent 45%);
-    pointer-events: none;
+    background: linear-gradient(135deg, transparent 30%, var(--uis-purple-dark, #7a1019) 100%);
   }
-  .fst-angka .container { position: relative; z-index: 1; }
+  .fst-angka .container { position: relative; z-index: 2; will-change: transform; }
+  .fst-angka-title, .fst-angka-num, .fst-angka-label { text-shadow: 0 2px 10px rgba(0,0,0,.35); }
   .fst-angka-title {
     max-width: 640px;
     margin: 0 auto 34px;
@@ -202,8 +225,12 @@
   }
 </style>
 
-<section id="statistik-fakultas" class="fst-angka">
-  <div class="container">
+<section id="statistik-fakultas" class="fst-angka" style="--ov: {{ max(0, min(100, (int) ($facultyStat->overlay_opacity ?? 75))) / 100 }};">
+  <div class="fst-angka-scene">
+    <div class="fst-angka-bg ambient-float" id="uis3dStatBg" style="background-image: url('{{ $facultyStat->bg_image_url }}');"></div>
+  </div>
+  <div class="fst-angka-overlay"></div>
+  <div class="container" id="uis3dStatContent">
     <h2 class="fst-angka-title" data-aos="fade-up">{{ $facultyStat->title ?: 'Fakultas Sains dan Teknologi UIS Dalam Angka' }}</h2>
     <div class="fst-angka-grid" data-aos="fade-up" data-aos-delay="100">
       @foreach($ringkasStats as $stat)

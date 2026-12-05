@@ -20,6 +20,7 @@ class FacultyStat extends Model
 
         // Model tampilan & label ringkas
         'display_mode',
+        'overlay_opacity',
         'prodi_label',
         'mahasiswa_label',
         'dosen_label',
@@ -57,6 +58,7 @@ class FacultyStat extends Model
 
     protected $casts = [
         'is_active' => 'boolean',
+        'overlay_opacity' => 'integer',
         'jumlah_prodi' => 'integer',
         'total_mahasiswa' => 'integer',
         'total_dosen' => 'integer',

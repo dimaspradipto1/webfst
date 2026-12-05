@@ -34,7 +34,25 @@ class FacultyStatDataTable extends DataTable
                         </div>';
             })
             ->addColumn('stats_summary', function ($stat) {
-                return '<div class="d-flex flex-column gap-1" style="font-size:12.5px;">
+                $n = fn ($v) => number_format((int) $v, 0, ',', '.');
+                if (($stat->display_mode ?? 'ringkas') === 'ringkas') {
+                    $items = [
+                        [$stat->jumlah_prodi, $stat->prodi_label ?? 'Program Studi'],
+                        [$stat->total_mahasiswa, $stat->mahasiswa_label ?? 'Total Mahasiswa'],
+                        [$stat->total_dosen, $stat->dosen_label ?? 'Dosen'],
+                        [$stat->total_alumni, $stat->alumni_label ?? 'Alumni'],
+                    ];
+                    $html = '<div class="mb-2"><span class="badge text-white" style="background:#9f1521;"><i class="bi bi-grid-1x2-fill me-1"></i>Model Ringkas</span>'
+                        .' <span class="badge bg-light text-dark border">Lapisan warna '.(int) ($stat->overlay_opacity ?? 75).'%</span></div>'
+                        .'<div class="d-flex flex-wrap gap-4" style="font-size:12.5px;">';
+                    foreach ($items as [$val, $label]) {
+                        $html .= '<div class="text-center"><div class="fw-bold" style="font-size:18px;line-height:1.1;">'.$n($val).'</div><div class="text-muted">'.e($label).'</div></div>';
+                    }
+
+                    return $html.'</div>';
+                }
+
+                return '<div class="mb-1"><span class="badge bg-secondary"><i class="bi bi-ui-radios me-1"></i>Model Tab</span></div><div class="d-flex flex-column gap-1" style="font-size:12.5px;">
                             <span><span class="badge bg-success me-1">Mahasiswa</span> '.number_format($stat->mhs_total ?? 0).' Total | '.number_format($stat->mhs_baru ?? 0).' Baru | '.number_format($stat->mhs_alumni ?? 0).' Alumni</span>
                             <span><span class="badge bg-primary me-1">Prestasi</span> '.number_format($stat->prestasi_nasional ?? 0).' Nas | '.number_format($stat->prestasi_provinsi ?? 0).' Prov | '.number_format($stat->prestasi_internasional ?? 0).' Int</span>
                             <span><span class="badge bg-info text-dark me-1">Kerjasama</span> '.number_format($stat->kerjasama_total ?? 0).' Total ('.number_format($stat->kerjasama_perusahaan ?? 0).' Perusahaan, '.number_format($stat->kerjasama_pemerintahan ?? 0).' Pem, '.number_format($stat->kerjasama_sekolah ?? 0).' Sek)</span>

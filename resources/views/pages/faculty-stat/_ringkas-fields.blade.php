@@ -20,7 +20,7 @@
                     <input type="radio" name="display_mode" value="ringkas" {{ $mode === 'ringkas' ? 'checked' : '' }}>
                     <span class="stat-mode-body">
                         <strong><i class="bi bi-grid-1x2-fill me-1"></i> Ringkas — 4 Angka</strong>
-                        <small>Latar warna tema (merah maroon), menampilkan Program Studi, Mahasiswa, Dosen & Alumni.</small>
+                        <small>Foto kampus + lapisan warna tema, menampilkan Program Studi, Mahasiswa, Dosen & Alumni.</small>
                     </span>
                 </label>
             </div>
@@ -49,6 +49,22 @@
                     </div>
                 @endforeach
             </div>
+
+            @php $ov = (int) old('overlay_opacity', $stat->overlay_opacity ?? 75); @endphp
+            <div class="mt-3 p-3 border rounded-3">
+                <label class="form-label small fw-bold mb-1 d-flex justify-content-between">
+                    <span><i class="bi bi-layers-half me-1 text-primary"></i> Ketebalan Lapisan Warna di Atas Foto</span>
+                    <span><span id="ovValue">{{ $ov }}</span>%</span>
+                </label>
+                <input type="range" class="form-range" name="overlay_opacity" id="ovRange" min="0" max="100" step="5" value="{{ $ov }}">
+                <div class="d-flex justify-content-between small text-muted"><span>Foto jelas</span><span>Warna penuh</span></div>
+                <div class="mt-2 rounded-3 d-flex align-items-center justify-content-center text-white fw-bold"
+                     style="height:90px; background-image: url('{{ $stat?->bg_image_url ?? asset('frontend/img/gedung-uis.jpg') }}'); background-size:cover; background-position:center; position:relative; overflow:hidden;">
+                    <span id="ovLayer" style="position:absolute; inset:0; background: {{ $themeSetting->primary_color ?? '#9f1521' }}; opacity: {{ $ov / 100 }};"></span>
+                    <span style="position:relative; font-size:22px; text-shadow:0 2px 8px rgba(0,0,0,.4);">1.849 <small class="fw-normal" style="font-size:13px;">Total Mahasiswa</small></span>
+                </div>
+                <small class="text-muted">Foto diambil dari <strong>Background Banner Gedung / Kampus</strong> di bawah.</small>
+            </div>
         </div>
     </div>
 </div>
@@ -65,10 +81,22 @@
 
 @push('scripts')
 <script>
-    document.querySelectorAll('input[name="display_mode"]').forEach(function (r) {
-        r.addEventListener('change', function () {
-            document.getElementById('ringkasFields').classList.toggle('d-none', this.value !== 'ringkas');
+    (function () {
+        function applyMode(mode) {
+            document.getElementById('ringkasFields').classList.toggle('d-none', mode !== 'ringkas');
+            var tab = document.getElementById('tabModeFields');
+            if (tab) tab.classList.toggle('d-none', mode !== 'tab');
+        }
+        document.querySelectorAll('input[name="display_mode"]').forEach(function (r) {
+            r.addEventListener('change', function () { applyMode(this.value); });
         });
-    });
+        var checked = document.querySelector('input[name="display_mode"]:checked');
+        applyMode(checked ? checked.value : 'ringkas');
+
+        document.getElementById('ovRange').addEventListener('input', function () {
+            document.getElementById('ovValue').textContent = this.value;
+            document.getElementById('ovLayer').style.opacity = this.value / 100;
+        });
+    })();
 </script>
 @endpush

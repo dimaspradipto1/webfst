@@ -82,8 +82,8 @@
                         @enderror
                     </div>
 
-                    {{-- 3. Tab Pengaturan Angka Statistik: Mahasiswa, Prestasi, Kerjasama --}}
-                    <div class="card border shadow-sm mb-4">
+                    {{-- 3. Tab Pengaturan Angka Statistik: Mahasiswa, Prestasi, Kerjasama (hanya model Tab) --}}
+                    <div class="card border shadow-sm mb-4" id="tabModeFields">
                         <div class="card-header bg-white py-3 border-bottom">
                             <ul class="nav nav-pills card-header-pills" id="statTabs" role="tablist">
                                 <li class="nav-item" role="presentation">
