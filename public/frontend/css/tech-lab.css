@@ -294,6 +294,27 @@
 @keyframes techBar { 50% { transform: scaleY(.45); } }
 .tech-bars i { transform-origin: bottom; }
 
+/* Kartu sebagai link + sampul foto samar */
+a.tech-card { display: block; color: inherit; text-decoration: none; cursor: pointer; }
+a.tech-card:focus-visible { outline: 2px solid var(--tl-accent); outline-offset: 4px; }
+.tech-card-cover {
+    position: absolute;
+    inset: 0;
+    background-size: cover;
+    background-position: center;
+    opacity: .14;
+    filter: grayscale(.3);
+    transition: opacity .45s, transform .8s cubic-bezier(.2, .8, .2, 1);
+    mask-image: linear-gradient(to bottom, #000 0%, transparent 85%);
+    -webkit-mask-image: linear-gradient(to bottom, #000 0%, transparent 85%);
+    pointer-events: none;
+}
+.tech-card:hover .tech-card-cover { opacity: .3; transform: scale(1.06); }
+.tech-more { display: inline-flex; align-items: center; gap: 8px; color: var(--tl-accent); font-weight: 600; }
+.tech-more .bi-arrow-right { transition: transform .3s; }
+.tech-card:hover .tech-more .bi-arrow-right { transform: translateX(5px); }
+.tech-photos { display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border-radius: 20px; color: rgba(255, 255, 255, .7); background: rgba(255, 255, 255, .08); font-weight: 400; }
+
 @media (max-width: 767.98px) {
     .tech-lab { padding: 72px 0 80px; }
     .tech-lab-head { margin-bottom: 36px; }

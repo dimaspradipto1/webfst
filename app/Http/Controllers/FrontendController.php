@@ -57,7 +57,7 @@ class FrontendController extends Controller
     {
         $banners = Banner::where('aktif', true)->orderBy('urutan')->get();
         $features = Feature::orderBy('urutan')->get();
-        $saranas = Sarana::where('is_active', true)->orderBy('urutan')->get();
+        $saranas = Sarana::where('is_active', true)->withCount('images')->with('images')->orderBy('urutan')->get();
         $triDharmas = TriDharma::where('is_active', true)->orderBy('urutan')->get();
         $tenagaPendidiks = TenagaPendidik::with('layanan')->where('is_active', true)->orderBy('urutan')->get();
         $layanans = Layanan::where('aktif', true)->orderBy('urutan')->get();
@@ -1029,5 +1029,26 @@ class FrontendController extends Controller
         return redirect()
             ->route('homepage.alumni.create')
             ->with('success', 'Terima kasih atas kontribusi Anda! Testimoni & kisah sukses Anda telah berhasil kami terima dan akan segera ditinjau oleh admin.');
+    }
+
+    /**
+     * Halaman detail Sarana & Fasilitas: konten + galeri foto.
+     */
+    public function fasilitasDetail(string $slug)
+    {
+        $sarana = Sarana::with('images')
+            ->where('is_active', true)
+            ->where(fn ($q) => $q->where('slug', $slug)->orWhere('id', ctype_digit($slug) ? (int) $slug : 0))
+            ->firstOrFail();
+
+        $others = Sarana::where('is_active', true)
+            ->where('id', '!=', $sarana->id)
+            ->withCount('images')
+            ->orderBy('urutan')
+            ->get();
+
+        $position = Sarana::where('is_active', true)->where('urutan', '<', $sarana->urutan)->count() + 1;
+
+        return view('layouts.frontend.fasilitas-detail', compact('sarana', 'others', 'position'));
     }
 }

@@ -839,7 +839,10 @@
       @if(isset($saranas) && $saranas->count())
         @foreach($saranas as $index => $sarana)
           <div class="col-md-6 col-lg-4" data-aos="fade-up" data-aos-delay="{{ 100 + ($index % 3) * 120 }}">
-            <article class="tech-card">
+            <a class="tech-card" href="{{ $sarana->detail_url }}" aria-label="Lihat detail {{ $sarana->nama }}">
+              @if($sarana->cover_url)
+                <div class="tech-card-cover" style="background-image: url('{{ $sarana->cover_url }}');" aria-hidden="true"></div>
+              @endif
               <div class="tech-card-top">
                 <div class="tech-chip">
                   <div class="tech-chip-face"><i class="bi {{ $sarana->icon ?: 'bi-cpu' }}"></i></div>
@@ -850,9 +853,12 @@
               <p class="tech-card-desc">{{ strip_tags(html_entity_decode($sarana->deskripsi ?: 'Fasilitas yang mendukung kegiatan akademik dan riset mahasiswa.')) }}</p>
               <div class="tech-card-foot">
                 <span class="tech-status">Aktif digunakan</span>
-                <span class="tech-bars" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+                <span class="tech-more">
+                  @if($sarana->images_count)<span class="tech-photos"><i class="bi bi-images"></i> {{ $sarana->images_count }}</span>@endif
+                  Lihat Detail <i class="bi bi-arrow-right"></i>
+                </span>
               </div>
-            </article>
+            </a>
           </div>
         @endforeach
       @else

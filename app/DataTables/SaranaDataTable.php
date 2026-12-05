@@ -24,13 +24,19 @@ class SaranaDataTable extends DataTable
             ->addIndexColumn()
             ->addColumn('DT_RowIndex', '')
             ->addColumn('icon_preview', function (Sarana $sarana) {
-                return '<div style="font-size:26px;color:#823ca2;">'
+                return '<div style="font-size:26px;color:#9f1521;">'
                      .'<i class="bi '.e($sarana->icon).'"></i>'
                      .'</div>'
                      .'<span class="text-muted small">'.e($sarana->icon).'</span>';
             })
             ->addColumn('nama', function (Sarana $sarana) {
-                return '<span class="fw-semibold">'.e($sarana->nama).'</span>';
+                $foto = (int) ($sarana->images_count ?? 0);
+
+                return '<div class="fw-semibold">'.e($sarana->nama).'</div>'
+                    .'<div class="small mt-1 d-flex flex-wrap gap-2 align-items-center">'
+                    .'<span class="badge '.($foto ? 'bg-primary' : 'bg-light text-muted border').'"><i class="bi bi-images me-1"></i>'.$foto.' foto</span>'
+                    .($sarana->slug ? '<a href="'.e($sarana->detail_url).'" target="_blank" class="text-decoration-none"><i class="bi bi-box-arrow-up-right me-1"></i>Lihat detail</a>' : '')
+                    .'</div>';
             })
             ->addColumn('deskripsi', function (Sarana $sarana) {
                 if (! $sarana->deskripsi) {
@@ -90,7 +96,8 @@ class SaranaDataTable extends DataTable
     public function query(Sarana $model): QueryBuilder
     {
         return $model->newQuery()
-            ->select(['id', 'icon', 'nama', 'deskripsi', 'urutan', 'is_active'])
+            ->select(['id', 'icon', 'nama', 'slug', 'deskripsi', 'urutan', 'is_active'])
+            ->withCount('images')
             ->orderBy('urutan');
     }
 
