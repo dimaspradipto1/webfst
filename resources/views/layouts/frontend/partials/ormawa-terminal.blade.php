@@ -126,8 +126,6 @@
                     @else
                       <div class="ot-media-img ot-media-empty"><i class="bi {{ $it['icon'] }}"></i></div>
                     @endif
-                    <span class="ot-type ot-type-{{ $it['type'] }}"><i class="bi {{ $it['icon'] }}"></i> {{ $it['type'] }}</span>
-                    @if($it['rank'])<span class="ot-rank"><i class="bi bi-award-fill"></i> {{ $it['rank'] }}</span>@endif
                     @if($it['type'] === 'ormawa')
                       <span class="ot-logo">
                         @if($it['logo'])<img src="{{ $it['logo'] }}" alt="Logo {{ $it['title'] }}" loading="lazy">@else{{ $it['initial'] }}@endif
