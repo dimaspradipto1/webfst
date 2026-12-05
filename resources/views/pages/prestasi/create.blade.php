@@ -174,6 +174,21 @@
                             @enderror
                         </div>
 
+                        <!-- Link Sosial Media (opsional) -->
+                        <div class="col-md-12">
+                            <label for="link_sosmed" class="form-label fw-semibold">
+                                <i class="bi bi-instagram me-1"></i>Link Postingan Sosial Media <span class="badge bg-secondary fw-normal ms-1" style="font-size:9px">Opsional</span>
+                            </label>
+                            <input type="url" id="link_sosmed" name="link_sosmed" maxlength="500"
+                                   class="form-control @error('link_sosmed') is-invalid @enderror"
+                                   value="{{ old('link_sosmed') }}"
+                                   placeholder="https://www.instagram.com/p/xxxxxxxx/">
+                            <div class="form-text">Jika diisi, tombol <strong>Detail prestasi</strong> di beranda langsung membuka postingan ini (Instagram, TikTok, Facebook, YouTube, LinkedIn, X). Kosongkan untuk memakai halaman detail website.</div>
+                            @error('link_sosmed')
+                                <div class="invalid-feedback">{{ $message }}</div>
+                            @enderror
+                        </div>
+
                         <!-- Foto Dokumentasi / Mahasiswa -->
                         <div class="col-md-12">
                             <label for="foto" class="form-label fw-semibold">

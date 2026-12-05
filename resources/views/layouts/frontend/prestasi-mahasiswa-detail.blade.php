@@ -77,10 +77,15 @@
             {!! $prestasi->deskripsi ?: '<p>Belum ada deskripsi untuk prestasi ini.</p>' !!}
           </div>
 
-          <div class="pt-3 border-top">
+          <div class="pt-3 border-top d-flex flex-wrap justify-content-between align-items-center gap-2">
             <a href="{{ route('homepage.prestasi') }}" class="btn btn-outline-secondary btn-sm px-3">
               <i class="bi bi-arrow-left me-1"></i> Kembali ke Prestasi Mahasiswa
             </a>
+            @if($prestasi->sosmed)
+              <a href="{{ $prestasi->sosmed['url'] }}" target="_blank" rel="noopener" class="btn btn-sm px-4 fw-semibold text-white" style="background: var(--uis-purple);">
+                <i class="bi {{ $prestasi->sosmed['icon'] }} me-1"></i> {{ $prestasi->sosmed['label'] }}
+              </a>
+            @endif
           </div>
         </div>
       </div>

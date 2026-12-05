@@ -19,6 +19,7 @@ class Prestasi extends Model
         'tingkat',
         'peringkat',
         'penyelenggara',
+        'link_sosmed',
         'tahun',
         'deskripsi',
         'is_active',
@@ -29,6 +30,35 @@ class Prestasi extends Model
         'is_active' => 'boolean',
         'urutan' => 'integer',
     ];
+
+    /**
+     * Platform sosial media dari link_sosmed: ['label' => ..., 'icon' => ...] atau null.
+     */
+    public function getSosmedAttribute(): ?array
+    {
+        if (empty($this->link_sosmed)) {
+            return null;
+        }
+        $host = strtolower((string) parse_url($this->link_sosmed, PHP_URL_HOST));
+        $map = [
+            'instagram' => ['Lihat di Instagram', 'bi-instagram'],
+            'tiktok' => ['Lihat di TikTok', 'bi-tiktok'],
+            'facebook' => ['Lihat di Facebook', 'bi-facebook'],
+            'fb.' => ['Lihat di Facebook', 'bi-facebook'],
+            'youtu' => ['Tonton di YouTube', 'bi-youtube'],
+            'linkedin' => ['Lihat di LinkedIn', 'bi-linkedin'],
+            'twitter' => ['Lihat di X', 'bi-twitter-x'],
+            'x.com' => ['Lihat di X', 'bi-twitter-x'],
+            'threads' => ['Lihat di Threads', 'bi-threads'],
+        ];
+        foreach ($map as $key => [$label, $icon]) {
+            if (str_contains($host, $key)) {
+                return ['label' => $label, 'icon' => $icon, 'url' => $this->link_sosmed];
+            }
+        }
+
+        return ['label' => 'Lihat Postingan', 'icon' => 'bi-box-arrow-up-right', 'url' => $this->link_sosmed];
+    }
 
     protected static function booted()
     {

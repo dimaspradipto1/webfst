@@ -71,8 +71,9 @@
               $p->penyelenggara ? ['bi-building', $p->penyelenggara] : null,
               $p->tahun ? ['bi-calendar3', $p->tahun] : null,
           ])),
-          'url' => route('homepage.prestasi.detail', $p->slug),
-          'cta' => 'Detail prestasi',
+          'url' => $p->sosmed['url'] ?? route('homepage.prestasi.detail', $p->slug),
+          'cta' => $p->sosmed['label'] ?? 'Detail prestasi',
+          'cta_icon' => $p->sosmed['icon'] ?? null,
       ];
   });
 
@@ -183,7 +184,7 @@
                     @endif
                     <div class="ot-foot" style="--d:6">
                       @foreach($it['meta'] as $m)<span><i class="bi {{ $m[0] }}"></i> {{ $m[1] }}</span>@endforeach
-                      <a href="{{ $it['url'] }}" class="ot-open">{{ $it['cta'] }} <i class="bi bi-arrow-up-right"></i></a>
+                      <a href="{{ $it['url'] }}" class="ot-open" @if(!empty($it['cta_icon'])) target="_blank" rel="noopener" @endif>@if(!empty($it['cta_icon']))<i class="bi {{ $it['cta_icon'] }}"></i> @endif{{ $it['cta'] }} <i class="bi bi-arrow-up-right"></i></a>
                     </div>
                   </div>
                 </article>
