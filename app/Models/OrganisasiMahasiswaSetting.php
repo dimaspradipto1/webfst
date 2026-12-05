@@ -19,5 +19,6 @@ class OrganisasiMahasiswaSetting extends Model
         'tombol_teks',
         'tombol_url',
         'hint_teks',
+        'terminal_host',
     ];
 }

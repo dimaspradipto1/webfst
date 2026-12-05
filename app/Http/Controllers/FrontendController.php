@@ -107,7 +107,7 @@ class FrontendController extends Controller
             ->latest('id')
             ->take(6)
             ->get();
-        $organisasis = OrganisasiMahasiswa::where('is_active', true)->orderBy('urutan')->get();
+        $organisasis = OrganisasiMahasiswa::with('images')->where('is_active', true)->orderBy('urutan')->get();
         $organisasiSetting = OrganisasiMahasiswaSetting::first();
         $about = About::first();
         $sambutanDekan = SambutanDekan::first();
@@ -904,7 +904,7 @@ class FrontendController extends Controller
 
     public function organisasiMahasiswaDetail($slug)
     {
-        $organisasi = OrganisasiMahasiswa::where('is_active', true)
+        $organisasi = OrganisasiMahasiswa::with('images')->where('is_active', true)
             ->where(function ($q) use ($slug) {
                 $q->where('slug', $slug)
                     ->orWhere('id', $slug);

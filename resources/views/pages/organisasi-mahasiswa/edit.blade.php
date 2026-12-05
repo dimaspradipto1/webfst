@@ -54,6 +54,7 @@
                         <option value="Himpunan Mahasiswa (HIMA)" {{ old('kategori', $organisasiMahasiswa->kategori) == 'Himpunan Mahasiswa (HIMA)' ? 'selected' : '' }}>Himpunan Mahasiswa Program Studi (HIMA)</option>
                         <option value="Unit Kegiatan Mahasiswa (UKM)" {{ old('kategori', $organisasiMahasiswa->kategori) == 'Unit Kegiatan Mahasiswa (UKM)' ? 'selected' : '' }}>Unit Kegiatan Mahasiswa (UKM)</option>
                         <option value="Komunitas Minat Bakat" {{ old('kategori', $organisasiMahasiswa->kategori) == 'Komunitas Minat Bakat' ? 'selected' : '' }}>Komunitas Minat & Bakat</option>
+                        <option value="Komunitas Teknologi & Developer" {{ old('kategori', $organisasiMahasiswa->kategori) == 'Komunitas Teknologi & Developer' ? 'selected' : '' }}>Komunitas Teknologi & Developer</option>
                     </select>
                     @error('kategori')
                         <div class="invalid-feedback">{{ $message }}</div>
@@ -207,6 +208,8 @@
                     </div>
                 </div>
             </div>
+
+            @include('pages.organisasi-mahasiswa._tech-profile', ['org' => $organisasiMahasiswa])
 
             <div class="mt-4 pt-3 border-top d-flex gap-2">
                 <button type="submit" class="btn btn-primary px-4">

@@ -152,6 +152,22 @@
                     @enderror
                 </div>
 
+                <div class="col-lg-4 col-md-12">
+                    <label for="terminal_host" class="form-label fw-bold text-dark" style="font-size: 13.5px;">
+                        <i class="bi bi-terminal me-1"></i>Prompt Terminal
+                    </label>
+                    <div class="input-group">
+                        <input type="text" id="terminal_host" name="terminal_host" maxlength="40"
+                               class="form-control font-monospace @error('terminal_host') is-invalid @enderror"
+                               value="{{ old('terminal_host', $setting->terminal_host ?? 'ormawa@fst-uis') }}" placeholder="ormawa@fst-uis">
+                        <span class="input-group-text font-monospace">:~$</span>
+                    </div>
+                    <div class="form-text text-muted" style="font-size: 12px;">Nama host di jendela terminal beranda (huruf, angka, @ . _ -).</div>
+                    @error('terminal_host')
+                        <div class="invalid-feedback d-block">{{ $message }}</div>
+                    @enderror
+                </div>
+
                 <div class="col-12 text-end pt-2">
                     <button type="submit" class="btn fw-semibold shadow-sm text-white" style="background-color: #046B26; border: none; padding: 8px 22px; border-radius: 8px;">
                         <i class="bi bi-save me-1"></i> Simpan Pengaturan

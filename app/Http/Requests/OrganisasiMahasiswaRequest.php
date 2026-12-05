@@ -31,6 +31,25 @@ class OrganisasiMahasiswaRequest extends FormRequest
             'link_pendaftaran' => ['nullable', 'string', 'max:255'],
             'urutan' => ['nullable', 'integer'],
             'is_active' => ['nullable'],
+
+            // Profil teknologi
+            'tagline' => ['nullable', 'string', 'max:200'],
+            'tech_stack' => ['nullable', 'string', 'max:255'],
+            'jumlah_anggota' => ['nullable', 'integer', 'min:0'],
+            'github' => ['nullable', 'string', 'max:255'],
+            'website' => ['nullable', 'string', 'max:255'],
+
+            // Galeri (multi upload)
+            'images' => ['nullable', 'array', 'max:20'],
+            'images.*' => ['image', 'mimes:jpg,jpeg,png,webp', 'max:5120'],
+            'new_captions' => ['nullable', 'array'],
+            'new_captions.*' => ['nullable', 'string', 'max:200'],
+            'captions' => ['nullable', 'array'],
+            'captions.*' => ['nullable', 'string', 'max:200'],
+            'image_order' => ['nullable', 'array'],
+            'image_order.*' => ['integer'],
+            'delete_images' => ['nullable', 'array'],
+            'delete_images.*' => ['integer'],
         ];
     }
 
@@ -43,6 +62,10 @@ class OrganisasiMahasiswaRequest extends FormRequest
             'logo.max' => 'Ukuran berkas logo maksimal 20 MB.',
             'foto_kegiatan.image' => 'Foto kegiatan harus berupa berkas gambar.',
             'foto_kegiatan.max' => 'Ukuran berkas foto kegiatan maksimal 20 MB.',
+            'images.max' => 'Maksimal 20 foto galeri sekali upload.',
+            'images.*.image' => 'File galeri harus berupa gambar.',
+            'images.*.mimes' => 'Format foto galeri harus JPG, PNG, atau WebP.',
+            'images.*.max' => 'Ukuran setiap foto galeri maksimal 5 MB.',
         ];
     }
 }

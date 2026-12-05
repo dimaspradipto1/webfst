@@ -19,13 +19,14 @@ class OrganisasiMahasiswaController extends Controller
         $setting = OrganisasiMahasiswaSetting::firstOrCreate(
             ['id' => 1],
             [
-                'badge_teks' => 'LEMBAGA KEMAHASISWAAN · UIS',
-                'judul' => 'Kiprah & Kepemimpinan Mahasiswa UIS',
-                'judul_highlight' => 'Kepemimpinan',
-                'deskripsi' => 'Eksplorasi ragam organisasi kemahasiswaan, himpunan program studi, dan unit kegiatan minat bakat di Universitas Ibnu Sina Batam. Ruang kolaborasi untuk mengasah karakter, kepemimpinan, dan inovasi civitas kampus.',
+                'badge_teks' => 'LEMBAGA KEMAHASISWAAN · FST',
+                'judul' => 'Kiprah & Inovasi Mahasiswa FST',
+                'judul_highlight' => 'Inovasi',
+                'deskripsi' => 'Himpunan program studi, komunitas developer, dan unit kegiatan mahasiswa Fakultas Sains dan Teknologi. Tempat mahasiswa belajar memimpin, berkolaborasi, dan membangun solusi teknologi nyata.',
                 'tombol_teks' => 'Jelajahi Semua Organisasi',
                 'tombol_url' => null,
-                'hint_teks' => 'Scroll mouse atau geser kartu untuk menggulir ormawa',
+                'hint_teks' => 'Klik kartu untuk melihat profil & galeri kegiatan',
+                'terminal_host' => 'ormawa@fst-uis',
             ]
         );
 
@@ -42,7 +43,9 @@ class OrganisasiMahasiswaController extends Controller
             'tombol_teks' => ['nullable', 'string', 'max:255'],
             'tombol_url' => ['nullable', 'string', 'max:255'],
             'hint_teks' => ['nullable', 'string', 'max:255'],
+            'terminal_host' => ['nullable', 'string', 'max:60', 'regex:/^[A-Za-z0-9@._\-]+$/'],
         ], [
+            'terminal_host.regex' => 'Host terminal hanya boleh huruf, angka, @ . _ -',
             'judul.required' => 'Judul seksi wajib diisi.',
         ]);
 
@@ -63,8 +66,7 @@ class OrganisasiMahasiswaController extends Controller
 
     public function store(OrganisasiMahasiswaRequest $request): RedirectResponse
     {
-        $data = $request->validated();
-        $data['is_active'] = $request->has('is_active');
+        $data = $this->cleanData($request);
 
         // Generate unique slug
         $base = ! empty($data['singkatan']) ? $data['singkatan'] : $data['nama_organisasi'];
@@ -85,7 +87,8 @@ class OrganisasiMahasiswaController extends Controller
             $data['foto_kegiatan'] = $request->file('foto_kegiatan')->store('organisasi/kegiatan', 'public');
         }
 
-        OrganisasiMahasiswa::create($data);
+        $organisasi = OrganisasiMahasiswa::create($data);
+        $this->syncGallery($request, $organisasi);
 
         return redirect()
             ->route('organisasi-mahasiswa.index')
@@ -94,13 +97,13 @@ class OrganisasiMahasiswaController extends Controller
 
     public function edit(OrganisasiMahasiswa $organisasiMahasiswa): View
     {
+        $organisasiMahasiswa->load('images');
         return view('pages.organisasi-mahasiswa.edit', compact('organisasiMahasiswa'));
     }
 
     public function update(OrganisasiMahasiswaRequest $request, OrganisasiMahasiswa $organisasiMahasiswa): RedirectResponse
     {
-        $data = $request->validated();
-        $data['is_active'] = $request->has('is_active');
+        $data = $this->cleanData($request);
 
         if ($request->hasFile('logo')) {
             if ($organisasiMahasiswa->logo && Storage::disk('public')->exists($organisasiMahasiswa->logo)) {
@@ -117,9 +120,10 @@ class OrganisasiMahasiswaController extends Controller
         }
 
         $organisasiMahasiswa->update($data);
+        $this->syncGallery($request, $organisasiMahasiswa);
 
         return redirect()
-            ->route('organisasi-mahasiswa.index')
+            ->route('organisasi-mahasiswa.edit', $organisasiMahasiswa)
             ->with('success', 'Data organisasi mahasiswa berhasil diperbarui.');
     }
 
@@ -133,10 +137,69 @@ class OrganisasiMahasiswaController extends Controller
             Storage::disk('public')->delete($organisasiMahasiswa->foto_kegiatan);
         }
 
+        foreach ($organisasiMahasiswa->images as $image) {
+            Storage::disk('public')->delete($image->path);
+        }
+
         $organisasiMahasiswa->delete();
 
         return redirect()
             ->route('organisasi-mahasiswa.index')
             ->with('success', 'Data organisasi mahasiswa berhasil dihapus.');
+    }
+
+    /** Data tervalidasi tanpa field galeri + normalisasi tech stack. */
+    private function cleanData(OrganisasiMahasiswaRequest $request): array
+    {
+        $data = collect($request->validated())
+            ->except(['images', 'new_captions', 'captions', 'image_order', 'delete_images', 'logo', 'foto_kegiatan'])
+            ->all();
+        $data['is_active'] = $request->has('is_active');
+
+        if (! empty($data['tech_stack'])) {
+            $tags = array_unique(array_filter(array_map('trim', explode(',', $data['tech_stack']))));
+            $data['tech_stack'] = implode(', ', $tags) ?: null;
+        }
+
+        return $data;
+    }
+
+    /** Hapus foto terpilih, perbarui caption & urutan, lalu simpan foto baru. */
+    private function syncGallery(OrganisasiMahasiswaRequest $request, OrganisasiMahasiswa $organisasi): void
+    {
+        $deleteIds = array_map('intval', (array) $request->input('delete_images', []));
+        if ($deleteIds) {
+            foreach ($organisasi->images()->whereIn('id', $deleteIds)->get() as $image) {
+                Storage::disk('public')->delete($image->path);
+                $image->delete();
+            }
+        }
+
+        $captions = (array) $request->input('captions', []);
+        $order = array_values(array_map('intval', (array) $request->input('image_order', [])));
+        foreach ($organisasi->images()->get() as $image) {
+            $data = [];
+            if (array_key_exists($image->id, $captions)) {
+                $data['caption'] = $captions[$image->id] ?: null;
+            }
+            $pos = array_search($image->id, $order, true);
+            if ($pos !== false) {
+                $data['urutan'] = $pos + 1;
+            }
+            if ($data) {
+                $image->update($data);
+            }
+        }
+
+        $files = $request->file('images', []);
+        $newCaptions = array_values((array) $request->input('new_captions', []));
+        $next = (int) $organisasi->images()->max('urutan');
+        foreach (array_values($files) as $i => $file) {
+            $organisasi->images()->create([
+                'path' => $file->store('organisasi/galeri', 'public'),
+                'caption' => ($newCaptions[$i] ?? null) ?: null,
+                'urutan' => ++$next,
+            ]);
+        }
     }
 }
