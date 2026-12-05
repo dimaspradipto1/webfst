@@ -88,7 +88,7 @@
     gap: 12px;
     padding: 16px 18px;
     border-radius: 12px;
-    background: var(--uis-purple, #823ca2);
+    background: var(--uis-purple, #9f1521);
     color: #ffffff;
     text-decoration: none;
     font-weight: 600;
@@ -118,7 +118,7 @@
     height: 195px;
     object-fit: cover;
     border-radius: 14px;
-    border: 3px solid var(--uis-purple, #823ca2);
+    border: 3px solid var(--uis-purple, #9f1521);
     box-shadow: 0 8px 20px rgba(0,0,0,0.1);
   }
   .vmt-tab-bar {
@@ -146,11 +146,11 @@
     box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
   }
   .vmt-tab-btn:not(.active):hover {
-    background: rgba(130, 60, 162, 0.1);
-    color: var(--uis-purple, #823ca2);
+    background: rgba(159, 21, 33, 0.1);
+    color: var(--uis-purple, #9f1521);
   }
   .prodi-strip-card {
-    background: var(--uis-purple, #823ca2);
+    background: var(--uis-purple, #9f1521);
     color: #ffffff;
     border-radius: 14px;
     padding: 24px 18px;
@@ -181,7 +181,7 @@
     width: 100%;
     text-align: left;
     border: none;
-    background: var(--uis-purple, #823ca2);
+    background: var(--uis-purple, #9f1521);
     color: rgba(255,255,255,0.88);
     padding: 13px 16px;
     font-weight: 600;
@@ -212,7 +212,7 @@
     border-radius: 10px;
     font-weight: 700;
     font-size: 13.5px;
-    background: var(--uis-purple, #823ca2);
+    background: var(--uis-purple, #9f1521);
     color: #ffffff;
     cursor: pointer;
     transition: all 0.2s ease;
@@ -237,7 +237,7 @@
   }
   .prodi-pengumuman-item:hover {
     background: #f5ecf9;
-    border-color: var(--uis-purple, #823ca2);
+    border-color: var(--uis-purple, #9f1521);
     transform: translateY(-2px);
   }
   .prodi-epedoman-list {
@@ -268,8 +268,8 @@
   }
   .prodi-epedoman-btn:hover,
   .prodi-epedoman-btn.active {
-    background: #faf5fc;
-    color: var(--uis-purple, #823ca2);
+    background: #fdf6f6;
+    color: var(--uis-purple, #9f1521);
   }
   .prodi-epedoman-body {
     background: #f8fafc;
@@ -339,7 +339,7 @@
     transition: background-color 0.2s ease, transform 0.2s ease;
   }
   .fas-slide-card:hover .fas-zoom-badge {
-    background: var(--uis-purple, #823ca2);
+    background: var(--uis-purple, #9f1521);
     transform: scale(1.08);
   }
   .fas-slider-btn {
@@ -352,7 +352,7 @@
     border-radius: 50%;
     border: none;
     background: rgba(255, 255, 255, 0.94);
-    color: var(--uis-purple, #823ca2);
+    color: var(--uis-purple, #9f1521);
     box-shadow: 0 6px 18px rgba(0, 0, 0, 0.18);
     display: flex;
     align-items: center;
@@ -362,7 +362,7 @@
     transition: all 0.2s ease;
   }
   .fas-slider-btn:hover {
-    background: var(--uis-purple, #823ca2);
+    background: var(--uis-purple, #9f1521);
     color: #ffffff;
     transform: translateY(-50%) scale(1.08);
   }
@@ -486,7 +486,7 @@
           @if(!empty($layanan->gambar_banner))
             <img src="{{ asset('storage/' . $layanan->gambar_banner) }}" alt="{{ $layanan->judul }}" class="prodi-intro-img">
           @else
-            <div class="d-flex flex-column align-items-center justify-content-center text-white rounded-4 p-4" style="min-height: 240px; background: linear-gradient(135deg, var(--uis-purple, #823ca2), var(--uis-purple-dark, #652c80));">
+            <div class="d-flex flex-column align-items-center justify-content-center text-white rounded-4 p-4" style="min-height: 240px; background: linear-gradient(135deg, var(--uis-purple, #9f1521), var(--uis-purple-dark, #652c80));">
               <i class="bi {{ $layanan->icon ?: 'bi-mortarboard-fill' }}" style="font-size: 56px; color: var(--uis-yellow, #ff9c00);"></i>
               <div class="fw-bold mt-3 text-center">{{ $layanan->judul }}</div>
               <small class="text-white-50">Fakultas Sains dan Teknologi</small>
@@ -495,7 +495,7 @@
         </div>
         <div class="col-lg-7">
           @if($layanan->dasar_hukum)
-            <span class="badge rounded-pill px-3 py-2 mb-2" style="background: rgba(130, 60, 162, 0.12); color: var(--uis-purple, #823ca2); font-size: 12px;">
+            <span class="badge rounded-pill px-3 py-2 mb-2" style="background: rgba(159, 21, 33, 0.12); color: var(--uis-purple, #9f1521); font-size: 12px;">
               <i class="bi bi-patch-check-fill me-1"></i>{{ $layanan->dasar_hukum }}
             </span>
           @endif
@@ -505,7 +505,7 @@
           </div>
           @if(!empty($layanan->link))
             <div class="mt-3">
-              <a href="{{ $layanan->link }}" target="_blank" rel="noopener noreferrer" class="btn btn-sm rounded-pill px-3 fw-semibold text-white" style="background: var(--uis-purple, #823ca2);">
+              <a href="{{ $layanan->link }}" target="_blank" rel="noopener noreferrer" class="btn btn-sm rounded-pill px-3 fw-semibold text-white" style="background: var(--uis-purple, #9f1521);">
                 <i class="bi bi-globe me-1"></i> Kunjungi Portal Prodi
               </a>
             </div>
@@ -553,7 +553,7 @@
               @if(!empty($layanan->foto_kaprodi))
                 <img src="{{ asset('storage/' . $layanan->foto_kaprodi) }}" alt="{{ $layanan->nama_kaprodi ?? 'Ketua Program Studi' }}" class="kaprodi-photo">
               @else
-                <div class="kaprodi-photo d-flex flex-column align-items-center justify-content-center mx-auto" style="background: #f5ecf9; color: var(--uis-purple, #823ca2);">
+                <div class="kaprodi-photo d-flex flex-column align-items-center justify-content-center mx-auto" style="background: #f5ecf9; color: var(--uis-purple, #9f1521);">
                   <i class="bi bi-person-badge-fill" style="font-size: 56px;"></i>
                   <small class="fw-semibold mt-1">Foto Kaprodi</small>
                 </div>
@@ -595,7 +595,7 @@
 
           <div class="p-3 rounded-3 bg-light border">
             <div id="vmt-visi" class="vmt-panel prodi-fade-in">
-              <h6 class="fw-bold text-dark mb-2"><i class="bi bi-eye-fill me-1" style="color: var(--uis-purple, #823ca2);"></i> Visi Program Studi</h6>
+              <h6 class="fw-bold text-dark mb-2"><i class="bi bi-eye-fill me-1" style="color: var(--uis-purple, #9f1521);"></i> Visi Program Studi</h6>
               <div class="mb-0 text-dark" style="line-height: 1.8; font-size: 14.5px; text-align: justify;">
                 @if(!empty($layanan->visi))
                   @if(str_contains($layanan->visi, '<') && str_contains($layanan->visi, '>'))
@@ -610,7 +610,7 @@
             </div>
 
             <div id="vmt-misi" class="vmt-panel d-none prodi-fade-in">
-              <h6 class="fw-bold text-dark mb-2"><i class="bi bi-rocket-takeoff-fill me-1" style="color: var(--uis-purple, #823ca2);"></i> Misi Program Studi</h6>
+              <h6 class="fw-bold text-dark mb-2"><i class="bi bi-rocket-takeoff-fill me-1" style="color: var(--uis-purple, #9f1521);"></i> Misi Program Studi</h6>
               @if(!empty($layanan->misi) && str_contains($layanan->misi, '<') && str_contains($layanan->misi, '>'))
                 <div class="text-dark" style="line-height: 1.8; font-size: 14px;">{!! $layanan->misi !!}</div>
               @else
@@ -623,7 +623,7 @@
             </div>
 
             <div id="vmt-tujuan" class="vmt-panel d-none prodi-fade-in">
-              <h6 class="fw-bold text-dark mb-2"><i class="bi bi-bullseye me-1" style="color: var(--uis-purple, #823ca2);"></i> Tujuan Program Studi</h6>
+              <h6 class="fw-bold text-dark mb-2"><i class="bi bi-bullseye me-1" style="color: var(--uis-purple, #9f1521);"></i> Tujuan Program Studi</h6>
               @if(!empty($layanan->tujuan) && str_contains($layanan->tujuan, '<') && str_contains($layanan->tujuan, '>'))
                 <div class="text-dark" style="line-height: 1.8; font-size: 14px;">{!! $layanan->tujuan !!}</div>
               @else
@@ -639,17 +639,17 @@
           <!-- Profil Lulusan & Capaian Pembelajaran -->
           <div class="mt-4 pt-3 border-top">
             <h6 class="fw-bold text-dark mb-3 d-flex align-items-center gap-2">
-              <i class="bi bi-mortarboard-fill" style="color: var(--uis-purple, #823ca2);"></i> Profil Lulusan & Capaian Pembelajaran
+              <i class="bi bi-mortarboard-fill" style="color: var(--uis-purple, #9f1521);"></i> Profil Lulusan & Capaian Pembelajaran
             </h6>
             @if(!empty($layanan->profil_lulusan) && str_contains($layanan->profil_lulusan, '<') && str_contains($layanan->profil_lulusan, '>'))
-              <div class="p-3 rounded-3 text-dark" style="background: #faf5fc; border: 1px solid rgba(130, 60, 162, 0.14); font-size: 14px; line-height: 1.75;">
+              <div class="p-3 rounded-3 text-dark" style="background: #fdf6f6; border: 1px solid rgba(159, 21, 33, 0.14); font-size: 14px; line-height: 1.75;">
                 {!! $layanan->profil_lulusan !!}
               </div>
             @else
               <div class="d-flex flex-column gap-2">
                 @foreach($profilLulusanItems as $pl)
-                  <div class="d-flex align-items-start gap-2 p-2 px-3 rounded-3" style="background: #faf5fc; border: 1px solid rgba(130, 60, 162, 0.14); font-size: 13.5px; line-height: 1.65;">
-                    <i class="bi bi-check2-circle mt-1 flex-shrink-0" style="color: var(--uis-purple, #823ca2);"></i>
+                  <div class="d-flex align-items-start gap-2 p-2 px-3 rounded-3" style="background: #fdf6f6; border: 1px solid rgba(159, 21, 33, 0.14); font-size: 13.5px; line-height: 1.65;">
+                    <i class="bi bi-check2-circle mt-1 flex-shrink-0" style="color: var(--uis-purple, #9f1521);"></i>
                     <span class="text-dark">{{ $pl }}</span>
                   </div>
                 @endforeach
@@ -666,7 +666,7 @@
           <!-- 1. Pengumuman -->
           <div>
             <h5 class="fw-bold text-dark mb-3 d-flex align-items-center gap-2" style="font-size: 18px;">
-              <i class="bi bi-file-earmark-text-fill" style="color: var(--uis-purple, #823ca2); font-size: 20px;"></i> Pengumuman
+              <i class="bi bi-file-earmark-text-fill" style="color: var(--uis-purple, #9f1521); font-size: 20px;"></i> Pengumuman
             </h5>
             <div class="d-flex flex-column gap-2">
               @foreach($pengumumanDisplay as $pg)
@@ -687,7 +687,7 @@
           <!-- 2. E-Pedoman dan Panduan -->
           <div>
             <h5 class="fw-bold text-dark mb-3 d-flex align-items-center gap-2" style="font-size: 18px;">
-              <i class="bi bi-file-earmark-richtext-fill" style="color: var(--uis-purple, #823ca2); font-size: 20px;"></i> E-Pedoman dan Panduan
+              <i class="bi bi-file-earmark-richtext-fill" style="color: var(--uis-purple, #9f1521); font-size: 20px;"></i> E-Pedoman dan Panduan
             </h5>
             <div class="prodi-epedoman-list">
               @foreach($epedomanItems as $ei => $ep)
@@ -705,7 +705,7 @@
                       <p class="mb-2" style="line-height: 1.6;">{{ $ep['deskripsi'] }}</p>
                     @endif
                     @if($epHasLink)
-                      <a href="{{ $epLink }}" target="_blank" rel="noopener noreferrer" class="btn btn-sm rounded-pill px-3 fw-semibold text-white" style="background: var(--uis-purple, #823ca2); font-size: 12px;">
+                      <a href="{{ $epLink }}" target="_blank" rel="noopener noreferrer" class="btn btn-sm rounded-pill px-3 fw-semibold text-white" style="background: var(--uis-purple, #9f1521); font-size: 12px;">
                         <i class="bi bi-download me-1"></i> Unduh / Buka Dokumen
                       </a>
                     @else
@@ -720,7 +720,7 @@
           <!-- 3. E-Surat -->
           <div class="mt-auto">
             <h5 class="fw-bold text-dark mb-2 d-flex align-items-center gap-2" style="font-size: 18px;">
-              <i class="bi bi-newspaper" style="color: var(--uis-purple, #823ca2); font-size: 20px;"></i> {{ $layanan->esurat_judul ?: 'E-Surat' }}
+              <i class="bi bi-newspaper" style="color: var(--uis-purple, #9f1521); font-size: 20px;"></i> {{ $layanan->esurat_judul ?: 'E-Surat' }}
             </h5>
             <p class="small text-muted mb-3" style="line-height: 1.7;">
               {{ $layanan->esurat_deskripsi ?: 'Bagi mahasiswa Fakultas Sains dan Teknologi yang ingin mengajukan surat izin penelitian untuk Kerja Praktek (KP) serta pengajuan Judul Skripsi, silakan mengklik tautan di bawah ini.' }}
@@ -729,7 +729,7 @@
               $esuratUrl = trim($layanan->esurat_url ?? '') ?: route('homepage.kontak');
               $esuratExt = str_starts_with($esuratUrl, 'http://') || str_starts_with($esuratUrl, 'https://');
             @endphp
-            <a href="{{ $esuratUrl }}" @if($esuratExt) target="_blank" rel="noopener noreferrer" @endif class="btn btn-sm rounded-2 px-4 py-2 fw-bold text-white" style="background: var(--uis-purple, #823ca2);">
+            <a href="{{ $esuratUrl }}" @if($esuratExt) target="_blank" rel="noopener noreferrer" @endif class="btn btn-sm rounded-2 px-4 py-2 fw-bold text-white" style="background: var(--uis-purple, #9f1521);">
               {{ $layanan->esurat_button_text ?: 'Klik Disini >' }}
             </a>
           </div>
@@ -759,7 +759,7 @@
             <div>
               <a href="{{ $layanan->cta_button_url ?: route('homepage.kontak') }}"
                  @if(!empty($layanan->cta_button_url) && str_starts_with($layanan->cta_button_url, 'http')) target="_blank" rel="noopener noreferrer" @endif
-                 class="btn btn-sm rounded-pill px-4 fw-bold text-white" style="background: var(--uis-purple, #823ca2);">
+                 class="btn btn-sm rounded-pill px-4 fw-bold text-white" style="background: var(--uis-purple, #9f1521);">
                 {{ $layanan->cta_button_text ?: 'Daftar Sekarang' }} <i class="bi bi-arrow-right ms-1"></i>
               </a>
             </div>
@@ -773,7 +773,7 @@
     <div id="fasilitas-prodi" class="mb-5" data-aos="fade-up">
       <div class="row g-3 align-items-end mb-4">
         <div class="col-lg-6">
-          <span class="badge rounded-pill px-3 py-1 mb-2" style="background: rgba(130, 60, 162, 0.12); color: var(--uis-purple, #823ca2); font-size: 12px;">
+          <span class="badge rounded-pill px-3 py-1 mb-2" style="background: rgba(159, 21, 33, 0.12); color: var(--uis-purple, #9f1521); font-size: 12px;">
             <i class="bi bi-building-check me-1"></i> Fasilitas & Laboratorium
           </span>
           <h3 class="fw-bold text-dark mb-0" style="font-size: 24px; line-height: 1.35;">
@@ -789,7 +789,7 @@
 
       <div class="prodi-panel-card overflow-hidden">
         <div class="row g-0">
-          <div class="col-md-4 col-lg-3" style="background: var(--uis-purple, #823ca2);">
+          <div class="col-md-4 col-lg-3" style="background: var(--uis-purple, #9f1521);">
             <div class="d-flex flex-column h-100">
               @foreach($fasilitasItems as $fi => $fas)
                 <button type="button" class="fasilitas-tab-btn {{ $fi === 0 ? 'active' : '' }}" data-fas-target="fas-panel-{{ $fi }}">
@@ -839,7 +839,7 @@
                 @else
                   <div class="row g-3 align-items-center">
                     <div class="col-lg-7">
-                      <div class="w-100 rounded-3 d-flex flex-column align-items-center justify-content-center text-white" style="height: 260px; background: linear-gradient(135deg, var(--uis-purple, #823ca2), var(--uis-purple-dark, #652c80));">
+                      <div class="w-100 rounded-3 d-flex flex-column align-items-center justify-content-center text-white" style="height: 260px; background: linear-gradient(135deg, var(--uis-purple, #9f1521), var(--uis-purple-dark, #652c80));">
                         <i class="bi bi-building-gear" style="font-size: 52px; color: var(--uis-yellow, #ff9c00);"></i>
                         <div class="fw-bold mt-2">{{ $fas['nama'] }}</div>
                       </div>
@@ -865,7 +865,7 @@
     <div id="kurikulum-prodi" class="mb-4" data-aos="fade-up">
       <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
         <div>
-          <span class="badge rounded-pill px-3 py-1 mb-1" style="background: rgba(130, 60, 162, 0.12); color: var(--uis-purple, #823ca2); font-size: 12px;">
+          <span class="badge rounded-pill px-3 py-1 mb-1" style="background: rgba(159, 21, 33, 0.12); color: var(--uis-purple, #9f1521); font-size: 12px;">
             <i class="bi bi-journal-bookmark-fill me-1"></i> Struktur Kurikulum
           </span>
           <h3 class="fw-bold text-dark mb-0" style="font-size: 22px;">Daftar Mata Kuliah {{ $layanan->judul }}</h3>

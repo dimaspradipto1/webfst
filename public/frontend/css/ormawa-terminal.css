@@ -10,7 +10,7 @@
     --ot-dim: #8b949e;
     --ot-green: #3fb950;
     --ot-blue: #79c0ff;
-    --ot-purple: #d2a8ff;
+    --ot-purple: #fed802;
     --ot-red: #ff7b72;
     --ot-accent: var(--uis-yellow, #fed802);
     --ot-brand: var(--uis-purple, #9f1521);
@@ -226,7 +226,7 @@
 .ot-sb { display: flex; flex-direction: column; padding: 20px 22px; font-family: var(--ot-mono); min-width: 0; }
 .ot-path { font-size: 11px; color: var(--ot-dim); margin-bottom: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .ot-path i { color: var(--ot-blue); }
-.ot-kat { align-self: flex-start; padding: 3px 10px; border-radius: 5px; font-size: 10.5px; font-weight: 600; color: var(--ot-purple); background: rgba(210,168,255,.1); border: 1px solid rgba(210,168,255,.28); margin-bottom: 10px; }
+.ot-kat { align-self: flex-start; padding: 3px 10px; border-radius: 5px; font-size: 10.5px; font-weight: 600; color: var(--ot-purple); background: rgba(254, 216, 2,.1); border: 1px solid rgba(254, 216, 2,.28); margin-bottom: 10px; }
 .ot-name { margin: 0; font: 800 22px/1.25 "Plus Jakarta Sans", Inter, sans-serif; color: #fff; }
 .ot-fullname { font: 600 12.5px/1.5 Inter, sans-serif; color: var(--ot-accent); margin-top: 5px; }
 .ot-text { margin: 12px 0 14px; font: 13.5px/1.7 Inter, sans-serif; color: #aeb7c2; display: -webkit-box; -webkit-line-clamp: 5; -webkit-box-orient: vertical; overflow: hidden; }

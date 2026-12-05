@@ -16,7 +16,7 @@
           <span>/</span>
           <span class="active">{{ $organisasi->singkatan ?: $organisasi->nama_organisasi }}</span>
         </div>
-        <span class="badge mb-2" style="background:#FED802; color:#1a0528; font-size:12px; font-weight:700; padding:6px 14px;">
+        <span class="badge mb-2" style="background:#FED802; color:#1a1a1a; font-size:12px; font-weight:700; padding:6px 14px;">
           {{ $organisasi->kategori }}
         </span>
         <h1 class="fw-bold text-white mb-2" style="font-size: clamp(24px, 3vw, 36px); line-height: 1.25;">
@@ -38,7 +38,7 @@
 </section>
 
 <!-- CONTENT SECTION -->
-<section class="py-5" style="background-color: #fbf9fc;">
+<section class="py-5" style="background-color: #f8f9fa;">
   <div class="container">
     <div class="row g-4">
       <!-- Main Column -->
@@ -324,7 +324,7 @@
   .og-code-body { padding: 14px 18px; }
   .og-code .in { padding-left: 20px; }
   .og-code .k { color: #ff7b72; }
-  .og-code .v { color: #d2a8ff; }
+  .og-code .v { color: #fed802; }
   .og-code .p { color: #79c0ff; }
   .og-code .c { color: #8b949e; font-style: italic; }
   .og-chip { display: inline-block; margin: 3px 4px; padding: 1px 10px; border-radius: 5px; font-size: 12px; color: #a5d6ff; background: rgba(56,139,253,.12); border: 1px solid rgba(56,139,253,.3); }

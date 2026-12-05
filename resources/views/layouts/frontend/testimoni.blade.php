@@ -144,7 +144,7 @@
           $initials = substr($initials, 0, 2);
         @endphp
         <div class="col-md-6 col-lg-4" data-aos="fade-up" data-aos-delay="{{ (($index % 3) + 1) * 80 }}">
-          <div class="testi-card h-100 shadow-sm" style="background: #ffffff; border: 1.5px solid #f0e6f5; border-radius: 20px; padding: 28px 24px; display: flex; flex-direction: column; justify-content: space-between; transition: all 0.3s ease;">
+          <div class="testi-card h-100 shadow-sm" style="background: #ffffff; border: 1.5px solid #f3e3e5; border-radius: 20px; padding: 28px 24px; display: flex; flex-direction: column; justify-content: space-between; transition: all 0.3s ease;">
             <div>
               <div class="d-flex align-items-center justify-content-between mb-3">
                 <div class="testi-stars m-0" style="color: #FED802; font-size: 15px; display: flex; gap: 3px;">
@@ -152,13 +152,13 @@
                     <i class="bi bi-star{{ $i <= $testi->bintang ? '-fill' : '' }}"></i>
                   @endfor
                 </div>
-                <span class="badge" style="background: #f5edf8; color: #046B26; font-size: 11px; font-weight: 600; padding: 5px 10px; border-radius: 8px;">
+                <span class="badge" style="background: #fbecee; color: #046B26; font-size: 11px; font-weight: 600; padding: 5px 10px; border-radius: 8px;">
                   {{ $testi->kategori ?? 'Alumni' }}
                 </span>
               </div>
               <p class="testi-text mb-4" style="font-size: 14px; line-height: 1.6; color: #333333; font-style: italic;">"{{ strip_tags(html_entity_decode($testi->pesan ?? '')) }}"</p>
             </div>
-            <div class="testi-author pt-3 border-top d-flex align-items-center gap-3" style="border-color: #f7effa !important;">
+            <div class="testi-author pt-3 border-top d-flex align-items-center gap-3" style="border-color: #f8eded !important;">
               <div class="testi-avatar flex-shrink-0" style="width: 44px; height: 44px; border-radius: 50%; background: #046B26; color: #ffffff; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 14px;">{{ $initials ?: 'AL' }}</div>
               <div>
                 <div class="testi-name text-dark fw-bold" style="font-size: 14px; line-height: 1.3;">{{ $testi->nama }}</div>

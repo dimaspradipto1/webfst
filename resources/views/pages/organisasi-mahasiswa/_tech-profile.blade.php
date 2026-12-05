@@ -99,7 +99,7 @@
     .tp-logo img { width: 100%; height: 100%; object-fit: contain; background: #fff; }
     .tp-code { padding: 30px 14px 14px; }
     .tp-code .k { color: #ff7b72; }
-    .tp-code .v { color: #d2a8ff; }
+    .tp-code .v { color: #fed802; }
     .tp-code .c { color: #8b949e; font-style: italic; padding-left: 14px; }
     .tp-stack { padding-left: 14px; }
     .tp-stack b { color: #79c0ff; font-weight: 400; }

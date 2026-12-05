@@ -32,7 +32,7 @@
 </section>
 
 <!-- MAIN CONTENT SECTION -->
-<section class="py-5" style="background-color: #fbf9fc; min-height: 500px;">
+<section class="py-5" style="background-color: #f8f9fa; min-height: 500px;">
   <div class="container">
     <!-- Filter & Search Toolbar -->
     <div class="bg-white p-3 p-md-4 rounded-4 shadow-sm border mb-4" data-aos="fade-up">

@@ -14,7 +14,7 @@
       <span class="active">{{ \Illuminate\Support\Str::limit($prestasi->judul_prestasi, 40) }}</span>
     </div>
     <div class="d-flex flex-wrap gap-2 mb-2" data-aos="fade-up">
-      <span class="badge" style="background:#FED802; color:#1a0528; font-size:12px; font-weight:700; padding:6px 14px;">{{ $prestasi->tingkat }}</span>
+      <span class="badge" style="background:#FED802; color:#1a1a1a; font-size:12px; font-weight:700; padding:6px 14px;">{{ $prestasi->tingkat }}</span>
       @if($prestasi->peringkat)
         <span class="badge" style="background:rgba(255,255,255,.14); color:#fff; font-size:12px; font-weight:700; padding:6px 14px;"><i class="bi bi-award-fill me-1"></i>{{ $prestasi->peringkat }}</span>
       @endif
@@ -24,7 +24,7 @@
   </div>
 </section>
 
-<section class="py-5" style="background-color: #fbf9fc;">
+<section class="py-5" style="background-color: #f8f9fa;">
   <div class="container">
     <div class="row g-4">
       <div class="col-lg-8" data-aos="fade-up">
@@ -57,7 +57,7 @@
             @if($prestasi->penyelenggara)
               <div class="col-sm-6">
                 <div class="info-badge-box">
-                  <div class="info-badge-icon" style="background:#FED802; color:#1a0528;"><i class="bi bi-building"></i></div>
+                  <div class="info-badge-icon" style="background:#FED802; color:#1a1a1a;"><i class="bi bi-building"></i></div>
                   <div><small class="text-muted d-block">Penyelenggara</small><strong class="text-dark">{{ $prestasi->penyelenggara }}</strong></div>
                 </div>
               </div>

@@ -26,7 +26,7 @@ class UnduhanDataTable extends DataTable
                     'image' => '<span class="badge" style="background:#047857; color:#fff"><i class="bi bi-image me-1"></i>Image</span>',
                     'video' => '<span class="badge bg-primary"><i class="bi bi-camera-video me-1"></i>Video</span>',
                     'audio' => '<span class="badge bg-warning text-dark"><i class="bi bi-music-note-beamed me-1"></i>Audio</span>',
-                    'template' => '<span class="badge" style="background:#7c3aed; color:#fff"><i class="bi bi-brush me-1"></i>Template</span>',
+                    'template' => '<span class="badge" style="background:#9f1521; color:#fff"><i class="bi bi-brush me-1"></i>Template</span>',
                     default => '<span class="badge bg-secondary">'.e(ucfirst($u->kategori)).'</span>',
                 };
             })

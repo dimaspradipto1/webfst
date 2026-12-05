@@ -48,7 +48,7 @@ class DosenExcelService
             ],
             'fill' => [
                 'fillType' => Fill::FILL_SOLID,
-                'startColor' => ['rgb' => '823CA2'],
+                'startColor' => ['rgb' => '9F1521'],
             ],
             'alignment' => [
                 'horizontal' => Alignment::HORIZONTAL_CENTER,

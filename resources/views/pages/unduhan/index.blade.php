@@ -28,7 +28,7 @@
             <span class="badge" style="background:#047857; color:#fff"><i class="bi bi-image me-1"></i>Image</span>, 
             <span class="badge bg-primary"><i class="bi bi-camera-video me-1"></i>Video</span>, 
             <span class="badge bg-warning text-dark"><i class="bi bi-music-note-beamed me-1"></i>Audio</span>, dan 
-            <span class="badge" style="background:#7c3aed; color:#fff"><i class="bi bi-brush me-1"></i>Template</span>. 
+            <span class="badge" style="background:#9f1521; color:#fff"><i class="bi bi-brush me-1"></i>Template</span>. 
             Semua item yang aktif otomatis tampil di halaman portal publik <a href="{{ route('homepage.unduhan') }}" target="_blank" class="fw-bold text-decoration-underline">/unduhan</a>.
             <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
         </div>

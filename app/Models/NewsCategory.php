@@ -64,7 +64,7 @@ class NewsCategory extends Model
             ['name' => 'K3 & Lingkungan Industri', 'icon' => 'bi-shield-fill-check', 'color' => '#0d9488', 'description' => 'Keselamatan dan Kesehatan Kerja (K3) serta Kesehatan Lingkungan'],
             ['name' => 'Penelitian & Riset', 'icon' => 'bi-lightbulb-fill', 'color' => '#059669', 'description' => 'Publikasi ilmiah, riset dosen, dan mahasiswa'],
             ['name' => 'Pengabdian Masyarakat', 'icon' => 'bi-people-fill', 'color' => '#d63384', 'description' => 'Kegiatan pengabdian kepada masyarakat'],
-            ['name' => 'Kerjasama Industri', 'icon' => 'bi-building-fill-check', 'color' => '#6f42c1', 'description' => 'MoU, kemitraan strategis, dan kolaborasi institusi'],
+            ['name' => 'Kerjasama Industri', 'icon' => 'bi-building-fill-check', 'color' => '#9f1521', 'description' => 'MoU, kemitraan strategis, dan kolaborasi institusi'],
             ['name' => 'Pengumuman & Agenda', 'icon' => 'bi-calendar-event-fill', 'color' => '#d97706', 'description' => 'Pengumuman resmi dan jadwal agenda akademik'],
         ];
     }
