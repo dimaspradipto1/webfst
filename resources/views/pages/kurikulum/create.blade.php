@@ -21,6 +21,9 @@
     <div class="card-body pt-4">
         <form action="{{ route('kurikulum.store') }}" method="POST" enctype="multipart/form-data">
             @csrf
+            @if(old('return_to', request('return_to')))
+                <input type="hidden" name="return_to" value="{{ old('return_to', request('return_to')) }}">
+            @endif
 
             <div class="row g-3">
                 {{-- Baris 1: Informasi Akademik --}}
@@ -29,7 +32,7 @@
                     <select name="layanan_id" id="layanan_id" class="form-select @error('layanan_id') is-invalid @enderror" required>
                         <option value="">-- Pilih Program Studi --</option>
                         @foreach($prodis as $prodi)
-                            <option value="{{ $prodi->id }}" {{ old('layanan_id') == $prodi->id ? 'selected' : '' }}>
+                            <option value="{{ $prodi->id }}" {{ old('layanan_id', request('layanan_id')) == $prodi->id ? 'selected' : '' }}>
                                 {{ $prodi->judul }}
                             </option>
                         @endforeach
@@ -147,7 +150,7 @@
                 <button type="submit" class="btn btn-primary px-4">
                     <i class="bi bi-save me-1"></i> Simpan Matakuliah
                 </button>
-                <a href="{{ route('kurikulum.index') }}" class="btn btn-secondary px-4">
+                <a href="{{ old('return_to', request('return_to')) ?: route('kurikulum.index') }}" class="btn btn-secondary px-4">
                     Batal
                 </a>
             </div>

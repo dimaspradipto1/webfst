@@ -111,23 +111,15 @@
             @if(isset($navProdis) && $navProdis->count() > 0)
               @foreach($navProdis as $navProdi)
                 @php
-                  $rawLink = trim($navProdi->link ?? '');
-                  if (!empty($rawLink) && !str_starts_with($rawLink, 'http://') && !str_starts_with($rawLink, 'https://') && !str_starts_with($rawLink, '/') && !str_starts_with($rawLink, '#')) {
-                      $rawLink = 'https://' . $rawLink;
-                  }
-                  $hasLink = !empty($rawLink);
-                  $prodiHref = $hasLink ? $rawLink : '#';
-                  $isExternal = $hasLink && (str_starts_with($rawLink, 'http://') || str_starts_with($rawLink, 'https://'));
+                  $prodiSlugOrId = $navProdi->slug ?: $navProdi->id;
+                  $prodiHref = route('homepage.layanan.detail', $prodiSlugOrId);
+                  $isCurrentProdi = request()->routeIs('homepage.layanan.detail') && (request()->route('slug') === $navProdi->slug || (string) request()->route('slug') === (string) $navProdi->id);
                 @endphp
                 <li>
-                  <a class="dropdown-item dropdown-item-custom"
-                     href="{{ $prodiHref }}"
-                     @if($isExternal) target="_blank" rel="noopener noreferrer" @endif>
+                  <a class="dropdown-item dropdown-item-custom {{ $isCurrentProdi ? 'active' : '' }}"
+                     href="{{ $prodiHref }}">
                     <i class="bi {{ $navProdi->icon ?: 'bi-mortarboard-fill' }}" style="color: var(--uis-green);"></i>
                     <span>{{ $navProdi->judul }}</span>
-                    @if($isExternal)
-                      <i class="bi bi-box-arrow-up-right ms-auto text-muted" style="font-size: 10px;" title="Buka website prodi"></i>
-                    @endif
                   </a>
                 </li>
               @endforeach

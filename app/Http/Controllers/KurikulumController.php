@@ -7,11 +7,28 @@ use App\Http\Requests\KurikulumRequest;
 use App\Models\Kurikulum;
 use App\Models\Layanan;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\View\View;
 
 class KurikulumController extends Controller
 {
+    private function resolveReturnUrl(?string $returnTo): ?string
+    {
+        if (empty($returnTo)) {
+            return null;
+        }
+        $returnTo = trim($returnTo);
+        if (str_starts_with($returnTo, '/') && ! str_starts_with($returnTo, '//')) {
+            return $returnTo;
+        }
+        $appUrl = rtrim(url('/'), '/');
+        if (str_starts_with($returnTo, $appUrl . '/') || $returnTo === $appUrl) {
+            return $returnTo;
+        }
+
+        return null;
+    }
     public function index(KurikulumDataTable $dataTable)
     {
         $prodis = Layanan::where('aktif', true)->orderBy('urutan')->get();
@@ -41,6 +58,10 @@ class KurikulumController extends Controller
         }
 
         Kurikulum::create($data);
+
+        if ($returnUrl = $this->resolveReturnUrl($request->input('return_to'))) {
+            return redirect()->to($returnUrl)->with('success', 'Matakuliah kurikulum berhasil ditambahkan.');
+        }
 
         return redirect()
             ->route('kurikulum.index')
@@ -73,18 +94,26 @@ class KurikulumController extends Controller
 
         $kurikulum->update($data);
 
+        if ($returnUrl = $this->resolveReturnUrl($request->input('return_to'))) {
+            return redirect()->to($returnUrl)->with('success', 'Matakuliah kurikulum berhasil diperbarui.');
+        }
+
         return redirect()
             ->route('kurikulum.index')
             ->with('success', 'Matakuliah kurikulum berhasil diperbarui.');
     }
 
-    public function destroy(Kurikulum $kurikulum): RedirectResponse
+    public function destroy(Request $request, Kurikulum $kurikulum): RedirectResponse
     {
         if ($kurikulum->file_rps && Storage::disk('public')->exists($kurikulum->file_rps)) {
             Storage::disk('public')->delete($kurikulum->file_rps);
         }
 
         $kurikulum->delete();
+
+        if ($returnUrl = $this->resolveReturnUrl($request->input('return_to'))) {
+            return redirect()->to($returnUrl)->with('success', 'Matakuliah kurikulum berhasil dihapus.');
+        }
 
         return redirect()
             ->route('kurikulum.index')

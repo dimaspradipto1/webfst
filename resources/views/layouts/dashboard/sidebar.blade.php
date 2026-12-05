@@ -134,11 +134,22 @@
           </li>
 
 
-          <!-- 4. Fakultas (Sesuai Urutan Header) -->
+          <!-- 4. Fakultas (Dropdown Masing-Masing Program Studi) -->
           <li class="nav-item">
-            <a class="nav-link {{ Route::is('layanan.*') ? '' : 'collapsed' }}" href="{{ route('layanan.index') }}">
-              <i class="bi bi-mortarboard"></i><span>Fakultas</span>
+            <a class="nav-link {{ Route::is('layanan.*') ? '' : 'collapsed' }}" data-bs-target="#fakultas-nav" data-bs-toggle="collapse" href="#">
+              <i class="bi bi-mortarboard"></i><span>Fakultas</span><i class="bi bi-chevron-down ms-auto"></i>
             </a>
+            <ul id="fakultas-nav" class="nav-content collapse {{ Route::is('layanan.*') ? 'show' : '' }}" data-bs-parent="#sidebar-nav">
+              @if(isset($navProdis) && $navProdis->count() > 0)
+                @foreach($navProdis as $sideProdi)
+                  <li>
+                    <a href="{{ route('layanan.edit-detail', $sideProdi->id) }}" class="{{ Route::is('layanan.edit-detail') && (int) request()->route('layanan')?->id === (int) $sideProdi->id ? 'active' : '' }}">
+                      <i class="bi bi-circle"></i><span>{{ $sideProdi->judul }}</span>
+                    </a>
+                  </li>
+                @endforeach
+              @endif
+            </ul>
           </li>
 
           <!-- 5. Kemahasiswaan (Sesuai Urutan Header) -->

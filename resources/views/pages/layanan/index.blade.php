@@ -69,9 +69,17 @@
                                             {{ $prodi->judul }}
                                         </span>
                                     </div>
-                                    <button type="button" class="btn btn-sm btn-link text-danger p-0 text-decoration-none btn-remove-prodi" title="Hapus menu prodi ini">
-                                        <i class="bi bi-trash3-fill me-1"></i> Hapus
-                                    </button>
+                                    <div class="d-flex align-items-center gap-2">
+                                        <a href="{{ route('layanan.edit-detail', $prodi->id) }}" class="btn btn-sm btn-primary py-1 px-2" style="font-size: 12px;">
+                                            <i class="bi bi-layout-text-window-reverse me-1"></i> Kelola Halaman Prodi
+                                        </a>
+                                        <a href="{{ route('homepage.layanan.detail', $prodi->slug ?: $prodi->id) }}" target="_blank" class="btn btn-sm btn-outline-secondary py-1 px-2" style="font-size: 12px;">
+                                            <i class="bi bi-box-arrow-up-right"></i>
+                                        </a>
+                                        <button type="button" class="btn btn-sm btn-link text-danger p-0 ms-1 text-decoration-none btn-remove-prodi" title="Hapus menu prodi ini">
+                                            <i class="bi bi-trash3-fill me-1"></i> Hapus
+                                        </button>
+                                    </div>
                                 </div>
 
                                 <div class="card-body pt-3 pb-3">
@@ -87,7 +95,7 @@
                                                    name="prodis[{{ $index }}][judul]"
                                                    class="form-control prodi-judul-input"
                                                    value="{{ old("prodis.{$index}.judul", $prodi->judul) }}"
-                                                   placeholder="Contoh: Fakultas Teknik & Teknologi / S1 K3"
+                                                   placeholder="Contoh: Fakultas Teknik & Teknologi / S1 Teknik Informatika"
                                                    required>
                                         </div>
 
@@ -107,7 +115,7 @@
                                                        name="prodis[{{ $index }}][link]"
                                                        class="form-control font-monospace"
                                                        value="{{ old("prodis.{$index}.link", $prodi->link) }}"
-                                                       placeholder="Contoh: https://ft.uis.ac.id atau https://kesmas.uis.ac.id">
+                                                       placeholder="Contoh: https://ft.uis.ac.id atau https://informatika.uis.ac.id">
                                             </div>
                                         </div>
 

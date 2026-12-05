@@ -206,6 +206,8 @@ Route::middleware(['auth', 'checkrole'])->group(function () {
         ->names('organisasi-mahasiswa');
     Route::get('admin-program-studi', [LayananController::class, 'index'])->name('layanan.index');
     Route::post('admin-program-studi', [LayananController::class, 'updateAll'])->name('layanan.update-all');
+    Route::get('admin-program-studi/{layanan}/kelola', [LayananController::class, 'editDetail'])->name('layanan.edit-detail');
+    Route::put('admin-program-studi/{layanan}/kelola', [LayananController::class, 'updateDetail'])->name('layanan.update-detail');
     Route::get('admin-publikasi', [PublikasiController::class, 'index'])->name('publikasi.index');
     Route::post('admin-publikasi', [PublikasiController::class, 'updateAll'])->name('publikasi.update-all');
 

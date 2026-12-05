@@ -22,6 +22,9 @@
         <form action="{{ route('kurikulum.update', $kurikulum->id) }}" method="POST" enctype="multipart/form-data">
             @csrf
             @method('PUT')
+            @if(old('return_to', request('return_to')))
+                <input type="hidden" name="return_to" value="{{ old('return_to', request('return_to')) }}">
+            @endif
 
             <div class="row g-3">
                 {{-- Baris 1: Informasi Akademik --}}
@@ -156,7 +159,7 @@
                 <button type="submit" class="btn btn-primary px-4">
                     <i class="bi bi-save me-1"></i> Perbarui Matakuliah
                 </button>
-                <a href="{{ route('kurikulum.index') }}" class="btn btn-secondary px-4">
+                <a href="{{ old('return_to', request('return_to')) ?: route('kurikulum.index') }}" class="btn btn-secondary px-4">
                     Batal
                 </a>
             </div>

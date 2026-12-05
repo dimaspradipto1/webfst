@@ -316,7 +316,36 @@ class FrontendController extends Controller
 
         $layanans = Layanan::where('aktif', true)->orderBy('urutan')->get();
 
-        return view('layouts.frontend.layanan-detail', compact('layanan', 'layanans'));
+        $courses = Kurikulum::where('is_active', true)
+            ->where('layanan_id', $layanan->id)
+            ->orderBy('semester')
+            ->orderBy('urutan')
+            ->orderBy('id')
+            ->get();
+
+        $coursesBySemester = $courses->groupBy('semester');
+        $totalSks = $courses->sum('sks');
+        $totalMatakuliah = $courses->count();
+
+        $fallbackAnnouncements = News::where('status', 'published')
+            ->where(function ($q) {
+                $q->where('category', 'like', '%Pengumuman%')
+                    ->orWhere('title', 'like', '%Pengumuman%');
+            })
+            ->latest('published_at')
+            ->latest('id')
+            ->take(4)
+            ->get();
+
+        return view('layouts.frontend.layanan-detail', compact(
+            'layanan',
+            'layanans',
+            'courses',
+            'coursesBySemester',
+            'totalSks',
+            'totalMatakuliah',
+            'fallbackAnnouncements'
+        ));
     }
 
     public function galeri(Request $request, $kategori = null)
