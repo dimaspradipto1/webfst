@@ -198,7 +198,7 @@ class ThemeSetting extends Model
             'admin_sidebar_hover_bg_color'   => '#fdf4f5',
             'admin_sidebar_hover_text_color' => '#9f1521',
             'sections_order'                 => self::defaultSections(),
-            'hero_slider_effect'             => 'fade',
+            'hero_slider_effect'             => 'slide',
             'hero_slider_interval'           => 5000,
             'hero_slider_speed'              => 900,
         ];

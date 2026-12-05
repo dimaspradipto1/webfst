@@ -4,7 +4,7 @@
 --}}
 @php
   $sliderId = $sliderId ?? 'fstHero';
-  $effect   = $effect   ?? ($themeSetting->hero_slider_effect ?? 'fade');
+  $effect   = $effect   ?? ($themeSetting->hero_slider_effect ?? 'slide');
   $interval = $interval ?? ($themeSetting->hero_slider_interval ?? 5000);
   $speed    = $speed    ?? ($themeSetting->hero_slider_speed ?? 900);
   $slides   = collect($slides ?? [])->filter(fn ($b) => !empty($b->url) || !empty($b->gambar))->values();

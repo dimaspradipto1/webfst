@@ -25,7 +25,7 @@
                     <div class="hero-fx-grid">
                         @foreach($effects as $key => $fx)
                             <label class="hero-fx-card">
-                                <input type="radio" name="hero_slider_effect" value="{{ $key }}" {{ old('hero_slider_effect', $theme->hero_slider_effect ?? 'fade') === $key ? 'checked' : '' }}>
+                                <input type="radio" name="hero_slider_effect" value="{{ $key }}" {{ old('hero_slider_effect', $theme->hero_slider_effect ?? 'slide') === $key ? 'checked' : '' }}>
                                 <span class="hero-fx-body">
                                     <i class="bi {{ $fx['icon'] }}"></i>
                                     <strong>{{ $fx['label'] }}</strong>
@@ -72,7 +72,7 @@
                         @include('layouts.frontend.partials.hero-slider', [
                             'slides' => $previewBanners,
                             'sliderId' => 'heroFxPreview',
-                            'effect' => $theme->hero_slider_effect ?? 'fade',
+                            'effect' => $theme->hero_slider_effect ?? 'slide',
                             'interval' => $theme->hero_slider_interval ?? 5000,
                             'speed' => $theme->hero_slider_speed ?? 900,
                         ])
