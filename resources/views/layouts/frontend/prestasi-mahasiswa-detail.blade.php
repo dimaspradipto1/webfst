@@ -31,7 +31,7 @@
         <div class="detail-card">
           @if($prestasi->foto)
             <div class="mb-4 rounded-4 overflow-hidden shadow-sm">
-              <img src="{{ asset('storage/' . $prestasi->foto) }}" alt="{{ $prestasi->judul_prestasi }}" class="w-100" style="max-height: 460px; object-fit: cover;">
+              <img src="{{ asset('storage/' . $prestasi->foto) }}" alt="{{ $prestasi->judul_prestasi }}" class="w-100 d-block" style="height: auto;">
             </div>
           @endif
 

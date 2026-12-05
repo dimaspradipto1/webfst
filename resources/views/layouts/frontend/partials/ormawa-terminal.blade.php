@@ -191,16 +191,6 @@
               @endforeach
             </div>
 
-            <div class="ot-files" id="otFiles">
-              @foreach($items as $i => $it)
-                <button type="button" class="ot-file {{ $i === 0 ? 'is-active' : '' }}" data-i="{{ $i }}" data-type="{{ $it['type'] }}" title="{{ $it['cmd'] }}">
-                  <span class="ot-file-th">
-                    @if($it['img'])<img src="{{ $it['img'] }}" alt="" loading="lazy">@else<i class="bi {{ $it['icon'] }}"></i>@endif
-                  </span>
-                  <span class="ot-file-nm">{{ \Illuminate\Support\Str::limit($it['title'], 22) }}</span>
-                </button>
-              @endforeach
-            </div>
           @else
             <div class="ot-empty">
               <code><span class="ot-pr">{{ $host }}<b>:~$</b></span> ls ./ormawa ./prestasi</code>
@@ -230,7 +220,7 @@
           </a>
           <a href="{{ route('homepage.prestasi') }}" class="ot-btn ot-btn-ghost"><i class="bi bi-trophy"></i> Prestasi</a>
         </div>
-        <span class="ot-hint"><i class="bi bi-cursor"></i> {{ $os?->hint_teks ?: 'Klik nama file di panel kanan untuk menjalankan perintahnya' }}</span>
+        <span class="ot-hint"><i class="bi bi-cursor"></i> {{ $os?->hint_teks ?: 'Klik panel kanan untuk melihat detail prestasi' }}</span>
       </div>
     </div>
   </div>
@@ -260,7 +250,7 @@
 
   var order = slides.map(function (_, i) { return i; });
   var pos = 0, gen = 0, paused = false, hover = false, started = false;
-  var TYPE_MIN = reduce ? 8 : 38, TYPE_RND = reduce ? 0 : 45;
+  var TYPE_MIN = reduce ? 4 : 14, TYPE_RND = reduce ? 0 : 16;
 
   function sleep(ms, g) { return new Promise(function (r) { setTimeout(function () { r(g === gen); }, ms); }); }
   async function dwell(ms, g) {
@@ -298,7 +288,7 @@
 
     if (log.children.length) {
       log.classList.add('is-clearing');
-      if (!(await sleep(300, g))) return false;
+      if (!(await sleep(180, g))) return false;
       log.innerHTML = '';
       log.classList.remove('is-clearing');
     }
@@ -309,11 +299,11 @@
       live.textContent = cmd.slice(0, k);
       if (!(await sleep(TYPE_MIN + Math.random() * TYPE_RND, g))) return false;
     }
-    if (!(await sleep(reduce ? 100 : 450, g))) return false;
+    if (!(await sleep(reduce ? 60 : 180, g))) return false;
 
     // Enter
     liveLine.classList.add('is-enter');
-    if (!(await sleep(160, g))) return false;
+    if (!(await sleep(110, g))) return false;
     liveLine.classList.remove('is-enter');
     liveLine.hidden = true;
     live.textContent = '';
@@ -332,7 +322,7 @@
     for (var p = 0; p <= 10; p++) {
       prog.textContent = 'fetching [' + '#'.repeat(p) + '.'.repeat(10 - p) + '] ' + (p * 10) + '%';
       scrollLog();
-      if (!(await sleep(reduce ? 0 : 55, g))) return false;
+      if (!(await sleep(reduce ? 0 : 25, g))) return false;
     }
 
     // data baris per baris
@@ -342,7 +332,7 @@
       row.appendChild(el('span', 'ot-v', lines[n][1]));
       entry.appendChild(row);
       scrollLog();
-      if (!(await sleep(reduce ? 0 : 140, g))) return false;
+      if (!(await sleep(reduce ? 0 : 70, g))) return false;
     }
 
     var ok = el('div', 'ot-res');
@@ -361,7 +351,7 @@
       var ok = false;
       try { ok = await run(order[pos], g); } catch (e) { ok = (g === gen); }
       if (!ok) return;
-      if (!(await dwell(6000, g))) return;
+      if (!(await dwell(4500, g))) return;
       pos = (pos + 1) % order.length;
     }
   }
@@ -381,11 +371,11 @@
       var node = steps[i];
       node.classList.add('is-shown');
       var c = node.classList.contains('ot-line') && node.querySelector('.ot-cmd');
-      if (!c) { await new Promise(function (r) { setTimeout(r, 220); }); continue; }
+      if (!c) { await new Promise(function (r) { setTimeout(r, 120); }); continue; }
       var text = c.dataset.text || c.textContent;
       c.dataset.text = text;
       c.textContent = '';
-      for (var k = 1; k <= text.length; k++) { c.textContent = text.slice(0, k); await new Promise(function (r) { setTimeout(r, 45); }); }
+      for (var k = 1; k <= text.length; k++) { c.textContent = text.slice(0, k); await new Promise(function (r) { setTimeout(r, 20); }); }
       await new Promise(function (r) { setTimeout(r, 200); });
     }
   }

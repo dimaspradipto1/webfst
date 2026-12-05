@@ -186,8 +186,8 @@
 <style>
   .hof-card { display: flex; flex-direction: column; height: 100%; border-radius: 18px; overflow: hidden; background: #fff; border: 1px solid #eee; text-decoration: none; color: inherit; box-shadow: 0 6px 20px rgba(15,15,22,.06); transition: transform .3s, box-shadow .3s; }
   .hof-card:hover { color: inherit; transform: translateY(-6px); box-shadow: 0 18px 40px rgba(159,21,33,.14); }
-  .hof-media { position: relative; aspect-ratio: 16/10; background: linear-gradient(135deg, var(--uis-purple, #9f1521), #16161f); overflow: hidden; }
-  .hof-media img { width: 100%; height: 100%; object-fit: cover; transition: transform .6s; }
+  .hof-media { position: relative; min-height: 180px; background: linear-gradient(135deg, var(--uis-purple, #9f1521), #16161f); overflow: hidden; }
+  .hof-media img { display: block; width: 100%; height: auto; transition: transform .6s; }
   .hof-card:hover .hof-media img { transform: scale(1.06); }
   .hof-empty { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 54px; color: var(--uis-yellow, #fed802); opacity: .8; }
   .hof-tingkat, .hof-rank { position: absolute; top: 12px; padding: 4px 11px; border-radius: 20px; font-size: 11.5px; font-weight: 700; }
