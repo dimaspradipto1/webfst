@@ -207,7 +207,7 @@
 
   var order = slides.map(function (_, i) { return i; });
   var pos = 0, gen = 0, paused = false, hover = false, started = false;
-  var TYPE_MIN = reduce ? 4 : 14, TYPE_RND = reduce ? 0 : 16;
+  var TYPE_MIN = reduce ? 4 : 8, TYPE_RND = reduce ? 0 : 8;
 
   function sleep(ms, g) { return new Promise(function (r) { setTimeout(function () { r(g === gen); }, ms); }); }
   async function dwell(ms, g) {
@@ -245,7 +245,7 @@
 
     if (log.children.length) {
       log.classList.add('is-clearing');
-      if (!(await sleep(180, g))) return false;
+      if (!(await sleep(120, g))) return false;
       log.innerHTML = '';
       log.classList.remove('is-clearing');
     }
@@ -256,11 +256,11 @@
       live.textContent = cmd.slice(0, k);
       if (!(await sleep(TYPE_MIN + Math.random() * TYPE_RND, g))) return false;
     }
-    if (!(await sleep(reduce ? 60 : 180, g))) return false;
+    if (!(await sleep(reduce ? 60 : 120, g))) return false;
 
     // Enter
     liveLine.classList.add('is-enter');
-    if (!(await sleep(110, g))) return false;
+    if (!(await sleep(90, g))) return false;
     liveLine.classList.remove('is-enter');
     liveLine.hidden = true;
     live.textContent = '';
@@ -279,7 +279,7 @@
     for (var p = 0; p <= 10; p++) {
       prog.textContent = 'fetching [' + '#'.repeat(p) + '.'.repeat(10 - p) + '] ' + (p * 10) + '%';
       scrollLog();
-      if (!(await sleep(reduce ? 0 : 25, g))) return false;
+      if (!(await sleep(reduce ? 0 : 15, g))) return false;
     }
 
     // data baris per baris
@@ -289,7 +289,7 @@
       row.appendChild(el('span', 'ot-v', lines[n][1]));
       entry.appendChild(row);
       scrollLog();
-      if (!(await sleep(reduce ? 0 : 70, g))) return false;
+      if (!(await sleep(reduce ? 0 : 45, g))) return false;
     }
 
     var ok = el('div', 'ot-res');
@@ -308,7 +308,7 @@
       var ok = false;
       try { ok = await run(order[pos], g); } catch (e) { ok = (g === gen); }
       if (!ok) return;
-      if (!(await dwell(4500, g))) return;
+      if (!(await dwell(2600, g))) return;
       pos = (pos + 1) % order.length;
     }
   }
