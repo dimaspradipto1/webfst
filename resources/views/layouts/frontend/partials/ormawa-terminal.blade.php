@@ -57,7 +57,7 @@
   $desc = 'Capaian mahasiswa FST di kompetisi regional, nasional, dan internasional — diketik, dijalankan, lalu ditampilkan di panel kanan.';
 @endphp
 
-<section class="ot-section" id="prestasi-mahasiswa">
+<section class="ot-section" id="prestasi-mahasiswa" data-layout="prestasi">
   <span id="prestasi" class="ot-anchor" aria-hidden="true"></span>
   <div class="ot-bg" aria-hidden="true"></div>
   <div class="container position-relative">

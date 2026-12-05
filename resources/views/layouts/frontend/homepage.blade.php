@@ -11,7 +11,7 @@
   #uisHomeLayout { display: flex; flex-direction: column; }
   #uisHomeLayout > section { width: 100%; }
 @foreach($homeLayoutSections as $sectionKey => $sectionRow)
-  #uisHomeLayout > section#{{ $sectionKey }} { order: {{ (int) ($sectionRow['order'] ?? 1) }};{{ empty($sectionRow['visible']) ? ' display: none !important;' : '' }} }
+  #uisHomeLayout > section#{{ $sectionKey }}, #uisHomeLayout > section[data-layout="{{ $sectionKey }}"] { order: {{ (int) ($sectionRow['order'] ?? 1) }};{{ empty($sectionRow['visible']) ? ' display: none !important;' : '' }} }
 @endforeach
 </style>
 <div id="uisHomeLayout">
@@ -899,7 +899,7 @@
      8. PRESTASI MAHASISWA & STUDENT LIFE
 ═══════════════════════════════════════════════ -->
 @if(isset($prestasis) && $prestasis->count() > 0)
-<section class="section-bg-white" id="kabar-prestasi">
+<section class="section-bg-white" id="kabar-prestasi" data-layout="prestasi">
   <div class="container">
     <div class="text-center mb-5" data-aos="fade-up">
       <div class="section-label mx-auto">Kabar Prestasi</div>
