@@ -159,7 +159,7 @@
                     <div class="input-group">
                         <input type="text" id="terminal_host" name="terminal_host" maxlength="40"
                                class="form-control font-monospace @error('terminal_host') is-invalid @enderror"
-                               value="{{ old('terminal_host', $setting->terminal_host ?? 'ormawa@fst-uis') }}" placeholder="ormawa@fst-uis">
+                               value="{{ old('terminal_host', $setting->terminal_host ?? 'prestasi@fst-uis') }}" placeholder="prestasi@fst-uis">
                         <span class="input-group-text font-monospace">:~$</span>
                     </div>
                     <div class="form-text text-muted" style="font-size: 12px;">Nama host di jendela terminal beranda (huruf, angka, @ . _ -).</div>

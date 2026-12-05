@@ -26,7 +26,7 @@ class OrganisasiMahasiswaController extends Controller
                 'tombol_teks' => 'Jelajahi Semua Organisasi',
                 'tombol_url' => null,
                 'hint_teks' => 'Klik kartu untuk melihat profil & galeri kegiatan',
-                'terminal_host' => 'ormawa@fst-uis',
+                'terminal_host' => 'prestasi@fst-uis',
             ]
         );
 

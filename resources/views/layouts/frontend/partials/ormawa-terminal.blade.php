@@ -1,7 +1,7 @@
 {{-- Section Kemahasiswaan — terminal (kiri) mengetik perintah, viewer (kanan) menampilkan hasilnya --}}
 @php
   $os = $organisasiSetting ?? null;
-  $host = $os?->terminal_host ?: 'ormawa@fst-uis';
+  $host = $os?->terminal_host ?: 'prestasi@fst-uis';
   $orgs = $organisasis ?? collect();
   $prestasiItems = $prestasiMahasiswas ?? collect();
   // Tag HTML diganti spasi agar kata dari paragraf/baris berbeda tidak menempel
@@ -111,7 +111,7 @@
         <div class="ot-term" id="otTerm">
           <div class="ot-bar">
             <span class="ot-dots"><i></i><i></i><i></i></span>
-            <span class="ot-bar-title"><i class="bi bi-terminal"></i> {{ $host }}: ~/kemahasiswaan — bash</span>
+            <span class="ot-bar-title"><i class="bi bi-terminal"></i> {{ $host }}: ~/prestasi-mahasiswa — bash</span>
           </div>
           <div class="ot-term-body">
             <div class="ot-intro">
