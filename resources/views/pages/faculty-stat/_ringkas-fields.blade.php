@@ -20,7 +20,7 @@
                     <input type="radio" name="display_mode" value="ringkas" {{ $mode === 'ringkas' ? 'checked' : '' }}>
                     <span class="stat-mode-body">
                         <strong><i class="bi bi-grid-1x2-fill me-1"></i> Ringkas — 4 Angka</strong>
-                        <small>Foto kampus + lapisan warna tema, menampilkan Program Studi, Mahasiswa, Dosen & Alumni.</small>
+                        <small>Judul di kiri + 4 kartu angka modern (Program Studi, Mahasiswa, Dosen & Alumni) di atas foto kampus.</small>
                     </span>
                 </label>
             </div>
@@ -36,6 +36,11 @@
         </div>
 
         <div id="ringkasFields" class="{{ $mode === 'ringkas' ? '' : 'd-none' }}">
+            <div class="mb-3">
+                <label class="form-label small fw-bold mb-1"><i class="bi bi-text-paragraph me-1 text-primary"></i> Deskripsi Singkat (di bawah judul)</label>
+                <textarea name="subtitle" rows="2" maxlength="300" class="form-control @error('subtitle') is-invalid @enderror" placeholder="Pertumbuhan civitas akademika yang terus meningkat menjadi bukti komitmen FST mencetak teknokrat unggul, profesional, dan berdaya saing.">{{ old('subtitle', $stat->subtitle ?? '') }}</textarea>
+                <small class="text-muted">Kosongkan untuk memakai teks bawaan. Kata <strong>"Dalam Angka"</strong> pada judul otomatis disorot warna kuning.</small>
+            </div>
             <p class="small text-muted mb-2">Angka & label untuk model <strong>Ringkas</strong>:</p>
             <div class="row g-3">
                 @foreach($ringkas as $f)
@@ -53,7 +58,7 @@
             @php $ov = (int) old('overlay_opacity', $stat->overlay_opacity ?? 75); @endphp
             <div class="mt-3 p-3 border rounded-3">
                 <label class="form-label small fw-bold mb-1 d-flex justify-content-between">
-                    <span><i class="bi bi-layers-half me-1 text-primary"></i> Ketebalan Lapisan Warna di Atas Foto</span>
+                    <span><i class="bi bi-layers-half me-1 text-primary"></i> Ketebalan Warna Tema di Atas Foto</span>
                     <span><span id="ovValue">{{ $ov }}</span>%</span>
                 </label>
                 <input type="range" class="form-range" name="overlay_opacity" id="ovRange" min="0" max="100" step="5" value="{{ $ov }}">

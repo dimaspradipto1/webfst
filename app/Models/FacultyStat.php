@@ -20,6 +20,7 @@ class FacultyStat extends Model
 
         // Model tampilan & label ringkas
         'display_mode',
+        'subtitle',
         'overlay_opacity',
         'prodi_label',
         'mahasiswa_label',

@@ -128,22 +128,25 @@
 @if(($facultyStat->display_mode ?? 'ringkas') === 'ringkas')
 @php
   $ringkasStats = [
-    ['val' => $facultyStat->jumlah_prodi ?? 0,    'label' => $facultyStat->prodi_label ?? 'Program Studi'],
-    ['val' => $facultyStat->total_mahasiswa ?? 0, 'label' => $facultyStat->mahasiswa_label ?? 'Total Mahasiswa'],
-    ['val' => $facultyStat->total_dosen ?? 0,     'label' => $facultyStat->dosen_label ?? 'Dosen'],
-    ['val' => $facultyStat->total_alumni ?? 0,    'label' => $facultyStat->alumni_label ?? 'Alumni'],
+    ['val' => $facultyStat->jumlah_prodi ?? 0,    'label' => $facultyStat->prodi_label ?? 'Program Studi',     'icon' => 'bi-mortarboard-fill'],
+    ['val' => $facultyStat->total_mahasiswa ?? 0, 'label' => $facultyStat->mahasiswa_label ?? 'Total Mahasiswa', 'icon' => 'bi-people-fill'],
+    ['val' => $facultyStat->total_dosen ?? 0,     'label' => $facultyStat->dosen_label ?? 'Dosen',               'icon' => 'bi-person-workspace'],
+    ['val' => $facultyStat->total_alumni ?? 0,    'label' => $facultyStat->alumni_label ?? 'Alumni',             'icon' => 'bi-award-fill'],
   ];
+  $angkaTitle = $facultyStat->title ?: 'Fakultas Sains dan Teknologi UIS Dalam Angka';
+  $angkaSubtitle = $facultyStat->subtitle ?: 'Pertumbuhan civitas akademika yang terus meningkat menjadi bukti komitmen FST mencetak teknokrat unggul, profesional, dan berdaya saing.';
 @endphp
 <style>
   .fst-angka {
     position: relative;
     overflow: hidden;
-    padding: 70px 0 64px;
-    background: var(--uis-purple, #9f1521);
+    padding: 96px 0;
     color: #fff;
+    background: #111;
     perspective: 1200px;
+    isolation: isolate;
   }
-  .fst-angka-scene { position: absolute; inset: -30px; overflow: hidden; pointer-events: none; z-index: 0; }
+  .fst-angka-scene { position: absolute; inset: -30px; overflow: hidden; pointer-events: none; z-index: -3; }
   .fst-angka-bg {
     position: absolute;
     inset: -60px;
@@ -152,76 +155,114 @@
     transform: scale(1.12);
     will-change: transform;
   }
-  .fst-angka-bg.ambient-float { animation: fstAngkaFloat 18s ease-in-out infinite alternate; }
+  .fst-angka-bg.ambient-float { animation: fstAngkaFloat 20s ease-in-out infinite alternate; }
   @keyframes fstAngkaFloat {
     0%   { transform: scale(1.12) translate3d(-12px, -8px, 0); }
     50%  { transform: scale(1.16) translate3d(10px, 8px, 0); }
     100% { transform: scale(1.12) translate3d(-8px, -5px, 0); }
   }
-  /* Lapisan warna tema di atas foto (ketebalan diatur dari admin) */
-  .fst-angka-overlay {
-    position: absolute;
-    inset: 0;
-    z-index: 1;
-    pointer-events: none;
-    background: var(--uis-purple, #9f1521);
-    opacity: var(--ov, .75);
+  /* Lapisan gelap tetap (keterbacaan) + warna tema (ketebalan dari admin) */
+  .fst-angka-scrim {
+    position: absolute; inset: 0; z-index: -2; pointer-events: none;
+    background:
+      linear-gradient(90deg, rgba(8,8,10,.88) 0%, rgba(8,8,10,.62) 45%, rgba(8,8,10,.35) 100%),
+      linear-gradient(0deg, rgba(8,8,10,.55) 0%, transparent 40%);
   }
-  .fst-angka-overlay::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    background: linear-gradient(135deg, transparent 30%, var(--uis-purple-dark, #7a1019) 100%);
+  .fst-angka-tint {
+    position: absolute; inset: 0; z-index: -1; pointer-events: none;
+    background: linear-gradient(120deg, var(--uis-purple, #9f1521) 0%, var(--uis-purple-dark, #7a1019) 100%);
+    opacity: calc(var(--ov, .75) * .7);
+    mix-blend-mode: multiply;
   }
-  .fst-angka .container { position: relative; z-index: 2; will-change: transform; }
-  .fst-angka-title, .fst-angka-num, .fst-angka-label { text-shadow: 0 2px 10px rgba(0,0,0,.35); }
+  .fst-angka::after { /* garis aksen bawah */
+    content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 4px; z-index: 1;
+    background: linear-gradient(90deg, var(--uis-purple, #9f1521), var(--uis-yellow, #fed802), var(--uis-purple, #9f1521));
+  }
+  .fst-angka .container { position: relative; will-change: transform; }
+
+  .fst-angka-eyebrow {
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 6px 14px; margin-bottom: 18px;
+    font-size: 12px; font-weight: 700; letter-spacing: 1.6px; text-transform: uppercase;
+    color: var(--uis-yellow, #fed802);
+    background: rgba(255,255,255,.08);
+    border: 1px solid rgba(255,255,255,.18);
+    border-radius: 50px;
+    backdrop-filter: blur(6px);
+  }
+  .fst-angka-eyebrow::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: currentColor; box-shadow: 0 0 0 4px rgba(254,216,2,.2); }
   .fst-angka-title {
-    max-width: 640px;
-    margin: 0 auto 34px;
-    text-wrap: balance;
-    font-size: clamp(1.45rem, 2.8vw, 2rem);
+    font-size: clamp(1.9rem, 3.4vw, 2.75rem);
     font-weight: 800;
-    line-height: 1.3;
-    text-align: center;
+    line-height: 1.15;
+    letter-spacing: -.8px;
     color: #fff;
+    margin-bottom: 16px;
+    text-wrap: balance;
   }
-  .fst-angka-grid {
-    display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    max-width: 920px;
-    margin: 0 auto;
+  .fst-angka-title .hl { color: var(--uis-yellow, #fed802); }
+  .fst-angka-sub {
+    font-size: 15.5px; line-height: 1.75; color: rgba(255,255,255,.78);
+    max-width: 440px; margin-bottom: 0;
   }
-  .fst-angka-item {
-    text-align: center;
-    padding: 6px 12px;
+
+  .fst-angka-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+  .fst-angka-card {
+    position: relative;
+    display: flex; align-items: center; gap: 18px;
+    padding: 24px 22px;
+    border-radius: 18px;
+    background: linear-gradient(145deg, rgba(255,255,255,.14), rgba(255,255,255,.05));
+    border: 1px solid rgba(255,255,255,.18);
+    backdrop-filter: blur(14px) saturate(140%);
+    -webkit-backdrop-filter: blur(14px) saturate(140%);
+    box-shadow: 0 10px 30px rgba(0,0,0,.25), inset 0 1px 0 rgba(255,255,255,.15);
+    overflow: hidden;
+    transition: transform .35s cubic-bezier(.2,.8,.2,1), border-color .35s, box-shadow .35s;
   }
-  .fst-angka-item + .fst-angka-item { border-left: 1px solid rgba(255,255,255,.18); }
+  .fst-angka-card::before { /* kilau saat hover */
+    content: ""; position: absolute; top: 0; left: -120%; width: 60%; height: 100%;
+    background: linear-gradient(100deg, transparent, rgba(255,255,255,.18), transparent);
+    transform: skewX(-20deg);
+    transition: left .7s ease;
+  }
+  .fst-angka-card:hover { transform: translateY(-6px); border-color: rgba(254,216,2,.55); box-shadow: 0 18px 40px rgba(0,0,0,.35); }
+  .fst-angka-card:hover::before { left: 140%; }
+  .fst-angka-icon {
+    flex: 0 0 56px; width: 56px; height: 56px;
+    display: flex; align-items: center; justify-content: center;
+    border-radius: 16px;
+    font-size: 24px;
+    color: var(--uis-purple, #9f1521);
+    background: var(--uis-yellow, #fed802);
+    box-shadow: 0 8px 20px rgba(254,216,2,.3);
+  }
   .fst-angka-num {
-    font-size: clamp(2.2rem, 4.6vw, 3.4rem);
+    font-size: clamp(2rem, 3.2vw, 2.6rem);
     font-weight: 800;
-    line-height: 1.1;
-    letter-spacing: -.5px;
+    line-height: 1;
+    letter-spacing: -1px;
     font-variant-numeric: tabular-nums;
+    color: #fff;
   }
   .fst-angka-label {
     margin-top: 6px;
-    font-size: clamp(.9rem, 1.4vw, 1.05rem);
-    font-weight: 500;
-    color: rgba(255,255,255,.9);
+    font-size: 13.5px; font-weight: 600;
+    letter-spacing: .3px;
+    color: rgba(255,255,255,.75);
   }
-  .fst-angka-bar {
-    display: block;
-    width: 34px;
-    height: 3px;
-    margin: 10px auto 0;
-    border-radius: 3px;
-    background: var(--uis-yellow, #fed802);
+
+  @media (max-width: 991.98px) {
+    .fst-angka { padding: 72px 0; }
+    .fst-angka-head { text-align: center; margin-bottom: 34px; }
+    .fst-angka-sub { margin: 0 auto; }
+    .fst-angka-scrim { background: rgba(8,8,10,.7); }
   }
-  @media (max-width: 767.98px) {
-    .fst-angka { padding: 44px 0 40px; }
-    .fst-angka-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 26px; }
-    .fst-angka-item + .fst-angka-item { border-left: 0; }
-    .fst-angka-item:nth-child(even) { border-left: 1px solid rgba(255,255,255,.18); }
+  @media (max-width: 575.98px) {
+    .fst-angka { padding: 56px 0; }
+    .fst-angka-grid { gap: 12px; }
+    .fst-angka-card { flex-direction: column; align-items: flex-start; gap: 12px; padding: 18px 16px; border-radius: 14px; }
+    .fst-angka-icon { width: 44px; height: 44px; flex-basis: 44px; font-size: 19px; border-radius: 12px; }
   }
 </style>
 
@@ -229,17 +270,29 @@
   <div class="fst-angka-scene">
     <div class="fst-angka-bg ambient-float" id="uis3dStatBg" style="background-image: url('{{ $facultyStat->bg_image_url }}');"></div>
   </div>
-  <div class="fst-angka-overlay"></div>
+  <div class="fst-angka-scrim"></div>
+  <div class="fst-angka-tint"></div>
+
   <div class="container" id="uis3dStatContent">
-    <h2 class="fst-angka-title" data-aos="fade-up">{{ $facultyStat->title ?: 'Fakultas Sains dan Teknologi UIS Dalam Angka' }}</h2>
-    <div class="fst-angka-grid" data-aos="fade-up" data-aos-delay="100">
-      @foreach($ringkasStats as $stat)
-        <div class="fst-angka-item">
-          <div class="fst-angka-num stat-count" data-target="{{ (int) $stat['val'] }}">{{ number_format((int) $stat['val'], 0, ',', '.') }}</div>
-          <div class="fst-angka-label">{{ $stat['label'] }}</div>
-          <span class="fst-angka-bar"></span>
+    <div class="row align-items-center g-4 g-lg-5">
+      <div class="col-lg-5 fst-angka-head" data-aos="fade-right">
+        <span class="fst-angka-eyebrow">FST Dalam Angka</span>
+        <h2 class="fst-angka-title">{!! preg_replace('/(Dalam Angka)/i', '<span class="hl">$1</span>', e($angkaTitle)) !!}</h2>
+        <p class="fst-angka-sub">{{ $angkaSubtitle }}</p>
+      </div>
+      <div class="col-lg-7">
+        <div class="fst-angka-grid">
+          @foreach($ringkasStats as $stat)
+            <div class="fst-angka-card" data-aos="fade-up" data-aos-delay="{{ 100 + $loop->index * 100 }}">
+              <div class="fst-angka-icon"><i class="bi {{ $stat['icon'] }}"></i></div>
+              <div>
+                <div class="fst-angka-num stat-count" data-target="{{ (int) $stat['val'] }}">{{ number_format((int) $stat['val'], 0, ',', '.') }}</div>
+                <div class="fst-angka-label">{{ $stat['label'] }}</div>
+              </div>
+            </div>
+          @endforeach
         </div>
-      @endforeach
+      </div>
     </div>
   </div>
 </section>

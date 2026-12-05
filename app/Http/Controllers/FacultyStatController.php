@@ -68,6 +68,7 @@ class FacultyStatController extends Controller
 
             'display_mode' => ['nullable', 'in:ringkas,tab'],
             'overlay_opacity' => ['nullable', 'integer', 'min:0', 'max:100'],
+            'subtitle' => ['nullable', 'string', 'max:300'],
             'jumlah_prodi' => ['nullable', 'integer', 'min:0'],
             'total_mahasiswa' => ['nullable', 'integer', 'min:0'],
             'total_dosen' => ['nullable', 'integer', 'min:0'],
@@ -86,6 +87,7 @@ class FacultyStatController extends Controller
             // Model tampilan Ringkas (4 angka)
             'display_mode' => $validated['display_mode'] ?? 'ringkas',
             'overlay_opacity' => $validated['overlay_opacity'] ?? 75,
+            'subtitle' => $validated['subtitle'] ?? null,
             'jumlah_prodi' => $validated['jumlah_prodi'] ?? 0,
             'total_mahasiswa' => $validated['total_mahasiswa'] ?? 0,
             'total_dosen' => $validated['total_dosen'] ?? 0,
@@ -189,6 +191,7 @@ class FacultyStatController extends Controller
 
             'display_mode' => ['nullable', 'in:ringkas,tab'],
             'overlay_opacity' => ['nullable', 'integer', 'min:0', 'max:100'],
+            'subtitle' => ['nullable', 'string', 'max:300'],
             'jumlah_prodi' => ['nullable', 'integer', 'min:0'],
             'total_mahasiswa' => ['nullable', 'integer', 'min:0'],
             'total_dosen' => ['nullable', 'integer', 'min:0'],
@@ -207,6 +210,7 @@ class FacultyStatController extends Controller
             // Model tampilan Ringkas (4 angka)
             'display_mode' => $validated['display_mode'] ?? $facultyStat->display_mode ?? 'ringkas',
             'overlay_opacity' => $validated['overlay_opacity'] ?? $facultyStat->overlay_opacity ?? 75,
+            'subtitle' => $validated['subtitle'] ?? null,
             'jumlah_prodi' => $validated['jumlah_prodi'] ?? $facultyStat->jumlah_prodi,
             'total_mahasiswa' => $validated['total_mahasiswa'] ?? $facultyStat->total_mahasiswa,
             'total_dosen' => $validated['total_dosen'] ?? $facultyStat->total_dosen,
