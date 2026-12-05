@@ -107,14 +107,23 @@
 /* ── Log loop (kiri) ── */
 .ot-term { display: flex; flex-direction: column; }
 .ot-term-body { flex: 1; display: flex; flex-direction: column; }
-.ot-log { margin-top: 6px; min-height: 150px; display: flex; flex-direction: column; justify-content: flex-end; }
-.ot-entry { margin-bottom: 10px; animation: otIn .3s ease both; }
-.ot-entry:first-child:not(:only-child):not(:nth-last-child(2)) { opacity: .45; }
-.ot-entry .ot-line { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ot-log { margin-top: 6px; height: 272px; overflow: hidden; transition: opacity .3s; }
+@media (max-width: 575.98px) { .ot-log { height: 300px; } }
+.ot-log.is-clearing { opacity: 0; }
+.ot-entry { animation: otIn .25s ease both; }
+.ot-entry .ot-line { white-space: normal; word-break: break-word; margin-bottom: 4px; }
+.ot-enter { margin-left: 8px; padding: 0 6px; border-radius: 4px; font-size: 11px; color: #111; background: var(--ot-green); }
 .ot-res { font-size: 12.5px; color: var(--ot-dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ot-res:last-child { margin-top: 4px; color: #c9d1d9; white-space: normal; }
 .ot-ok { color: var(--ot-green); font-weight: 700; }
-.ot-live { margin-top: 2px; }
-.ot-live .ot-cmd { color: #fff; }
+.ot-kv { display: flex; gap: 10px; font-size: 12.5px; line-height: 1.65; animation: otIn .2s ease both; }
+.ot-k { flex: 0 0 82px; color: var(--ot-purple); }
+.ot-k::after { content: ":"; color: var(--ot-dim); }
+.ot-v { color: #fff; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ot-live { margin-top: 8px; border-radius: 4px; transition: background .15s; }
+.ot-live[hidden] { display: none; }
+.ot-live.is-enter { background: rgba(63,185,80,.18); }
+.ot-live .ot-cmd { color: #fff; word-break: break-word; }
 
 /* ── Actions ── */
 .ot-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 22px; }

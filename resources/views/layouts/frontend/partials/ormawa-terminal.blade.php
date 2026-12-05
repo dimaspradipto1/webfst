@@ -4,13 +4,22 @@
   $host = $os?->terminal_host ?: 'ormawa@fst-uis';
   $orgs = $organisasis ?? collect();
   $prestasiItems = $prestasiMahasiswas ?? collect();
-  $plain = fn ($html) => trim(preg_replace('/\s+/', ' ', strip_tags(html_entity_decode((string) $html))));
+  // Tag HTML diganti spasi agar kata dari paragraf/baris berbeda tidak menempel
+  $plain = fn ($html) => trim(preg_replace('/\s+/', ' ', html_entity_decode(strip_tags(preg_replace('/<[^>]+>/', ' $0 ', (string) $html)))));
+  $q = fn ($t) => '"' . \Illuminate\Support\Str::limit(str_replace('"', "'", $t), 44) . '"';
 
-  $orgItems = $orgs->map(function ($org) use ($plain) {
+  $orgItems = $orgs->map(function ($org) use ($plain, $q) {
       $name = $org->singkatan ?: $org->nama_organisasi;
       return [
           'type' => 'ormawa',
-          'cmd' => 'cat ormawa/' . $org->handle . '.md',
+          'cmd' => './ormawa --open ' . $q($org->nama_organisasi),
+          'lines' => array_values(array_filter([
+              ['nama', $org->nama_organisasi],
+              ['kategori', $org->kategori ?: 'Ormawa'],
+              $org->nama_ketua ? ['ketua', $org->nama_ketua] : null,
+              $org->jumlah_anggota ? ['anggota', $org->jumlah_anggota . ' mahasiswa'] : null,
+              count($org->tech_list) ? ['stack', implode(', ', array_slice($org->tech_list, 0, 4))] : null,
+          ])),
           'out' => 'rendered ' . $name . ' — ' . ($org->kategori ?: 'Ormawa'),
           'path' => '~/ormawa/' . $org->handle . '.md',
           'title' => $name,
@@ -33,11 +42,19 @@
       ];
   });
 
-  $presItems = $prestasiItems->map(function ($p) use ($plain) {
+  $presItems = $prestasiItems->map(function ($p) use ($plain, $q) {
       $slug = \Illuminate\Support\Str::limit(\Illuminate\Support\Str::slug($p->judul_prestasi), 30, '');
       return [
           'type' => 'prestasi',
-          'cmd' => './prestasi --show ' . $slug,
+          'cmd' => './prestasi --show ' . $q($p->judul_prestasi),
+          'lines' => array_values(array_filter([
+              ['prestasi', $p->judul_prestasi],
+              ['mahasiswa', $p->nama_mahasiswa],
+              $p->prodi ? ['prodi', $p->prodi] : null,
+              ['tingkat', trim($p->tingkat . ($p->peringkat ? ' · ' . $p->peringkat : ''))],
+              $p->penyelenggara ? ['event', trim($p->penyelenggara, ' .')] : null,
+              $p->tahun ? ['tahun', $p->tahun] : null,
+          ])),
           'out' => 'achievement unlocked — ' . trim(($p->peringkat ? $p->peringkat . ' · ' : '') . $p->tingkat),
           'path' => '~/prestasi/' . $slug . '.json',
           'title' => $p->judul_prestasi,
@@ -137,7 +154,7 @@
           @if($items->count())
             <div class="ot-view" id="otView">
               @foreach($items as $i => $it)
-                <article class="ot-slide {{ $i === 0 ? 'is-active' : '' }}" data-type="{{ $it['type'] }}" data-cmd="{{ $it['cmd'] }}" data-out="{{ $it['out'] }}">
+                <article class="ot-slide {{ $i === 0 ? 'is-active' : '' }}" data-type="{{ $it['type'] }}" data-cmd="{{ $it['cmd'] }}" data-out="{{ $it['out'] }}" data-lines='@json($it['lines'])'>
                   <div class="ot-media">
                     @if($it['img'])
                       <img class="ot-media-img" src="{{ $it['img'] }}" alt="{{ $it['title'] }}" loading="lazy">
@@ -216,11 +233,12 @@
   var root = document.getElementById('organisasi-mahasiswa');
   if (!root) return;
   var term = document.getElementById('otTerm');
-  var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var slides = [].slice.call(root.querySelectorAll('.ot-slide'));
   var files = [].slice.call(root.querySelectorAll('.ot-file'));
   var log = document.getElementById('otLog');
   var live = document.getElementById('otLive');
+  var liveLine = live.parentNode;
   var stripEl = document.getElementById('otFiles');
   var posEl = document.getElementById('otPos');
   var pauseBtn = document.getElementById('otPause');
@@ -228,6 +246,7 @@
 
   var order = slides.map(function (_, i) { return i; });
   var pos = 0, gen = 0, paused = false, hover = false, started = false;
+  var TYPE_MIN = reduce ? 8 : 38, TYPE_RND = reduce ? 0 : 45;
 
   function sleep(ms, g) { return new Promise(function (r) { setTimeout(function () { r(g === gen); }, ms); }); }
   async function dwell(ms, g) {
@@ -238,6 +257,13 @@
     }
     return true;
   }
+  function el(tag, cls, text) {
+    var e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text != null) e.textContent = text;
+    return e;
+  }
+  function scrollLog() { log.scrollTop = log.scrollHeight; }
 
   function activate(i) {
     slides.forEach(function (s, k) { if (k !== i) s.classList.remove('is-active'); });
@@ -249,36 +275,79 @@
     if (f && stripEl) stripEl.scrollTo({ left: f.offsetLeft - stripEl.clientWidth / 2 + f.clientWidth / 2, behavior: reduce ? 'auto' : 'smooth' });
   }
 
-  function pushLog(cmd, out) {
-    var e = document.createElement('div');
-    e.className = 'ot-entry';
-    e.innerHTML = '<div class="ot-line">' + promptHtml + ' <span class="ot-cmd"></span></div><div class="ot-res"><span class="ot-ok">✔</span> <span></span></div>';
-    e.querySelector('.ot-cmd').textContent = cmd;
-    e.querySelector('.ot-res span:last-child').textContent = out;
-    log.appendChild(e);
-    while (log.children.length > 3) log.removeChild(log.firstChild);
-  }
-
+  // 1 siklus: clear → ketik perintah → Enter → output data baris per baris → panel kanan render
   async function run(i, g) {
-    var s = slides[i], cmd = s.dataset.cmd;
-    live.textContent = '';
-    if (!reduce) {
-      for (var k = 1; k <= cmd.length; k++) {
-        live.textContent = cmd.slice(0, k);
-        if (!(await sleep(28 + Math.random() * 42, g))) return false;
-      }
-      if (!(await sleep(260, g))) return false;
+    var s = slides[i];
+    var cmd = s.dataset.cmd;
+    var lines = [];
+    try { lines = JSON.parse(s.dataset.lines || '[]'); } catch (e) {}
+
+    if (log.children.length) {
+      log.classList.add('is-clearing');
+      if (!(await sleep(300, g))) return false;
+      log.innerHTML = '';
+      log.classList.remove('is-clearing');
     }
+
+    liveLine.hidden = false;
     live.textContent = '';
-    pushLog(cmd, s.dataset.out);
+    for (var k = 1; k <= cmd.length; k++) {
+      live.textContent = cmd.slice(0, k);
+      if (!(await sleep(TYPE_MIN + Math.random() * TYPE_RND, g))) return false;
+    }
+    if (!(await sleep(reduce ? 100 : 450, g))) return false;
+
+    // Enter
+    liveLine.classList.add('is-enter');
+    if (!(await sleep(160, g))) return false;
+    liveLine.classList.remove('is-enter');
+    liveLine.hidden = true;
+    live.textContent = '';
+
+    var entry = el('div', 'ot-entry');
+    var cl = el('div', 'ot-line');
+    cl.innerHTML = promptHtml + ' ';
+    cl.appendChild(el('span', 'ot-cmd', cmd));
+    cl.appendChild(el('span', 'ot-enter', '↵'));
+    entry.appendChild(cl);
+    log.appendChild(entry);
+
+    // progress bar
+    var prog = el('div', 'ot-res');
+    entry.appendChild(prog);
+    for (var p = 0; p <= 10; p++) {
+      prog.textContent = 'fetching [' + '#'.repeat(p) + '.'.repeat(10 - p) + '] ' + (p * 10) + '%';
+      scrollLog();
+      if (!(await sleep(reduce ? 0 : 55, g))) return false;
+    }
+
+    // data baris per baris
+    for (var n = 0; n < lines.length; n++) {
+      var row = el('div', 'ot-kv');
+      row.appendChild(el('span', 'ot-k', lines[n][0]));
+      row.appendChild(el('span', 'ot-v', lines[n][1]));
+      entry.appendChild(row);
+      scrollLog();
+      if (!(await sleep(reduce ? 0 : 140, g))) return false;
+    }
+
+    var ok = el('div', 'ot-res');
+    ok.appendChild(el('span', 'ot-ok', '✔ '));
+    ok.appendChild(document.createTextNode(s.dataset.out + '  →  panel kanan'));
+    entry.appendChild(ok);
+    scrollLog();
     activate(i);
+
+    liveLine.hidden = false;
     return true;
   }
 
   async function loop(g) {
     while (g === gen && order.length) {
-      if (!(await run(order[pos], g))) return;
-      if (!(await dwell(reduce ? 7000 : 5200, g))) return;
+      var ok = false;
+      try { ok = await run(order[pos], g); } catch (e) { ok = (g === gen); }
+      if (!ok) return;
+      if (!(await dwell(6000, g))) return;
       pos = (pos + 1) % order.length;
     }
   }
@@ -286,31 +355,32 @@
   function restart(p) {
     gen++;
     pos = ((p % order.length) + order.length) % order.length;
+    liveLine.hidden = false;
     loop(gen);
   }
 
   // Intro: whoami + README diketik sekali
   async function intro() {
-    var steps = [].slice.call(term.querySelectorAll('.ot-intro > *'));
     if (reduce) return;
-    term.classList.add('ot-anim');
+    var steps = [].slice.call(term.querySelectorAll('.ot-intro > *'));
     for (var i = 0; i < steps.length; i++) {
-      var el = steps[i];
-      el.classList.add('is-shown');
-      var cmd = el.classList.contains('ot-line') && el.querySelector('.ot-cmd');
-      if (!cmd) { await sleep(240, gen); continue; }
-      var text = cmd.textContent;
-      cmd.textContent = '';
-      for (var k = 1; k <= text.length; k++) { cmd.textContent = text.slice(0, k); await sleep(40 + Math.random() * 40, gen); }
-      await sleep(200, gen);
+      var node = steps[i];
+      node.classList.add('is-shown');
+      var c = node.classList.contains('ot-line') && node.querySelector('.ot-cmd');
+      if (!c) { await new Promise(function (r) { setTimeout(r, 220); }); continue; }
+      var text = c.dataset.text || c.textContent;
+      c.dataset.text = text;
+      c.textContent = '';
+      for (var k = 1; k <= text.length; k++) { c.textContent = text.slice(0, k); await new Promise(function (r) { setTimeout(r, 45); }); }
+      await new Promise(function (r) { setTimeout(r, 200); });
     }
   }
 
   async function start() {
     if (started) return;
     started = true;
-    if (!reduce) term.querySelectorAll('.ot-intro > *').forEach(function (el) { el.classList.remove('is-shown'); });
-    await intro();
+    try { await intro(); } catch (e) {}
+    term.querySelectorAll('.ot-intro > *').forEach(function (n) { n.classList.add('is-shown'); });
     if (slides.length && gen === 0) restart(0);
   }
 
@@ -318,26 +388,29 @@
   if ('IntersectionObserver' in window) {
     var io = new IntersectionObserver(function (en) {
       if (en[0].isIntersecting) { io.disconnect(); start(); }
-    }, { threshold: 0.3 });
+    }, { threshold: 0.15 });
     io.observe(term);
-  } else {
-    start();
   }
+  // Cadangan: tetap jalan walau observer tidak terpicu
+  setTimeout(start, 4000);
 
   if (!slides.length) return;
 
+  function jump(p) {
+    paused = false;
+    pauseBtn.innerHTML = '<i class="bi bi-pause-fill"></i>';
+    started = true;
+    term.querySelectorAll('.ot-intro > *').forEach(function (n) { n.classList.add('is-shown'); });
+    restart(p);
+  }
   files.forEach(function (f) {
     f.addEventListener('click', function () {
-      var i = parseInt(this.dataset.i, 10);
-      var p = order.indexOf(i);
-      if (p < 0) return;
-      paused = false; pauseBtn.innerHTML = '<i class="bi bi-pause-fill"></i>';
-      started = true;
-      restart(p);
+      var p = order.indexOf(parseInt(this.dataset.i, 10));
+      if (p >= 0) jump(p);
     });
   });
-  document.getElementById('otPrev').addEventListener('click', function () { started = true; restart(pos - 1); });
-  document.getElementById('otNext').addEventListener('click', function () { started = true; restart(pos + 1); });
+  document.getElementById('otPrev').addEventListener('click', function () { jump(pos - 1); });
+  document.getElementById('otNext').addEventListener('click', function () { jump(pos + 1); });
   pauseBtn.addEventListener('click', function () {
     paused = !paused;
     this.innerHTML = paused ? '<i class="bi bi-play-fill"></i>' : '<i class="bi bi-pause-fill"></i>';
@@ -353,8 +426,7 @@
       var f = this.dataset.filter;
       order = slides.map(function (_, i) { return i; }).filter(function (i) { return f === '*' || slides[i].dataset.type === f; });
       files.forEach(function (b) { b.hidden = !(f === '*' || b.dataset.type === f); });
-      started = true;
-      restart(0);
+      jump(0);
     });
   });
 })();
