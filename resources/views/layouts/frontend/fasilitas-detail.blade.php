@@ -65,8 +65,6 @@
   .fd-other-ic { flex: 0 0 46px; height: 46px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 20px; color: #fff; background: linear-gradient(145deg, var(--uis-purple, #9f1521), var(--uis-purple-dark, #7a1019)); box-shadow: 3px 3px 0 color-mix(in srgb, var(--uis-purple, #9f1521) 50%, #000); }
   .fd-other strong { display: block; font-size: 14.5px; }
   .fd-other small { color: #64748b; font-size: 12px; }
-  .fd-cta { margin-top: 18px; padding: 24px; border-radius: 18px; color: #fff; background: radial-gradient(circle at 100% 0, color-mix(in srgb, var(--uis-yellow, #fed802) 25%, transparent), transparent 55%), linear-gradient(145deg, var(--uis-purple, #9f1521), var(--uis-purple-dark, #7a1019)); }
-  .fd-cta a { display: inline-flex; align-items: center; gap: 8px; margin-top: 12px; padding: 10px 18px; border-radius: 10px; font-weight: 700; font-size: 14px; text-decoration: none; color: #111; background: var(--uis-yellow, #fed802); }
 
   /* lightbox */
   .fd-lb { position: fixed; inset: 0; z-index: 2000; display: none; align-items: center; justify-content: center; background: rgba(5,5,10,.94); backdrop-filter: blur(6px); }
@@ -180,11 +178,6 @@
             @empty
               <p class="text-muted small mb-0">Belum ada fasilitas lain.</p>
             @endforelse
-          </div>
-          <div class="fd-cta">
-            <h3 class="h5 fw-bold mb-1">Tertarik belajar di FST?</h3>
-            <p class="mb-0" style="opacity: .85; font-size: 14px;">Rasakan langsung fasilitas laboratorium modern bersama dosen ahli dan praktisi.</p>
-            <a href="{{ route('homepage') }}#pmb"><i class="bi bi-pencil-square"></i> Info Pendaftaran</a>
           </div>
         </aside>
       </div>
