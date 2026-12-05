@@ -18,6 +18,13 @@ class FacultyStat extends Model
         'total_alumni',
         'is_active',
 
+        // Model tampilan & label ringkas
+        'display_mode',
+        'prodi_label',
+        'mahasiswa_label',
+        'dosen_label',
+        'alumni_label',
+
         // Tab 1: Mahasiswa
         'tab_1_label',
         'mhs_total',

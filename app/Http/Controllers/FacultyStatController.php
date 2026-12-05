@@ -66,6 +66,15 @@ class FacultyStatController extends Controller
             'kerjasama_sekolah' => ['required', 'integer', 'min:0'],
             'kerjasama_sekolah_label' => ['required', 'string', 'max:100'],
 
+            'display_mode' => ['nullable', 'in:ringkas,tab'],
+            'jumlah_prodi' => ['nullable', 'integer', 'min:0'],
+            'total_mahasiswa' => ['nullable', 'integer', 'min:0'],
+            'total_dosen' => ['nullable', 'integer', 'min:0'],
+            'total_alumni' => ['nullable', 'integer', 'min:0'],
+            'prodi_label' => ['nullable', 'string', 'max:100'],
+            'mahasiswa_label' => ['nullable', 'string', 'max:100'],
+            'dosen_label' => ['nullable', 'string', 'max:100'],
+            'alumni_label' => ['nullable', 'string', 'max:100'],
             'is_active' => ['nullable', 'boolean'],
         ]);
 
@@ -73,11 +82,16 @@ class FacultyStatController extends Controller
             'title' => $validated['title'],
             'is_active' => $request->has('is_active') ? true : false,
 
-            // Legacy backward-compat
-            'jumlah_prodi' => 12,
-            'total_mahasiswa' => $validated['mhs_total'],
-            'total_dosen' => 0,
-            'total_alumni' => $validated['mhs_alumni'],
+            // Model tampilan Ringkas (4 angka)
+            'display_mode' => $validated['display_mode'] ?? 'ringkas',
+            'jumlah_prodi' => $validated['jumlah_prodi'] ?? 0,
+            'total_mahasiswa' => $validated['total_mahasiswa'] ?? 0,
+            'total_dosen' => $validated['total_dosen'] ?? 0,
+            'total_alumni' => $validated['total_alumni'] ?? 0,
+            'prodi_label' => $validated['prodi_label'] ?? 'Program Studi',
+            'mahasiswa_label' => $validated['mahasiswa_label'] ?? 'Total Mahasiswa',
+            'dosen_label' => $validated['dosen_label'] ?? 'Dosen',
+            'alumni_label' => $validated['alumni_label'] ?? 'Alumni',
 
             // Tab 1: Mahasiswa
             'tab_1_label' => $validated['tab_1_label'],
@@ -171,7 +185,15 @@ class FacultyStatController extends Controller
             'kerjasama_sekolah' => ['required', 'integer', 'min:0'],
             'kerjasama_sekolah_label' => ['required', 'string', 'max:100'],
 
+            'display_mode' => ['nullable', 'in:ringkas,tab'],
             'jumlah_prodi' => ['nullable', 'integer', 'min:0'],
+            'total_mahasiswa' => ['nullable', 'integer', 'min:0'],
+            'total_dosen' => ['nullable', 'integer', 'min:0'],
+            'total_alumni' => ['nullable', 'integer', 'min:0'],
+            'prodi_label' => ['nullable', 'string', 'max:100'],
+            'mahasiswa_label' => ['nullable', 'string', 'max:100'],
+            'dosen_label' => ['nullable', 'string', 'max:100'],
+            'alumni_label' => ['nullable', 'string', 'max:100'],
             'is_active' => ['nullable', 'boolean'],
         ]);
 
@@ -179,10 +201,16 @@ class FacultyStatController extends Controller
             'title' => $validated['title'],
             'is_active' => $request->has('is_active') ? true : false,
 
-            // Legacy backward-compat
+            // Model tampilan Ringkas (4 angka)
+            'display_mode' => $validated['display_mode'] ?? $facultyStat->display_mode ?? 'ringkas',
             'jumlah_prodi' => $validated['jumlah_prodi'] ?? $facultyStat->jumlah_prodi,
-            'total_mahasiswa' => $validated['mhs_total'],
-            'total_alumni' => $validated['mhs_alumni'],
+            'total_mahasiswa' => $validated['total_mahasiswa'] ?? $facultyStat->total_mahasiswa,
+            'total_dosen' => $validated['total_dosen'] ?? $facultyStat->total_dosen,
+            'total_alumni' => $validated['total_alumni'] ?? $facultyStat->total_alumni,
+            'prodi_label' => $validated['prodi_label'] ?? $facultyStat->prodi_label,
+            'mahasiswa_label' => $validated['mahasiswa_label'] ?? $facultyStat->mahasiswa_label,
+            'dosen_label' => $validated['dosen_label'] ?? $facultyStat->dosen_label,
+            'alumni_label' => $validated['alumni_label'] ?? $facultyStat->alumni_label,
 
             // Tab 1: Mahasiswa
             'tab_1_label' => $validated['tab_1_label'],

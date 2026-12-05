@@ -62,6 +62,8 @@
                         @enderror
                     </div>
 
+                    @include('pages.faculty-stat._ringkas-fields', ['stat' => null])
+
                     {{-- 2. Background Image Banner --}}
                     <div class="card border border-success-subtle bg-light p-3 mb-4 rounded-3">
                         <label for="background_image" class="form-label fw-bold text-dark mb-1">

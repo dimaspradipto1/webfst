@@ -31,6 +31,12 @@
 <section class="hero-slider-section p-0" id="hero-banner">
   @include('layouts.frontend.partials.hero-slider', ['slides' => $banners ?? collect(), 'sliderId' => 'heroCarousel'])
 </section>
+@push('styles')
+<link rel="stylesheet" href="{{ asset('frontend/css/hero-slider.css') }}?v={{ filemtime(public_path('frontend/css/hero-slider.css')) }}">
+@endpush
+@push('scripts')
+<script src="{{ asset('frontend/js/hero-slider.js') }}?v={{ filemtime(public_path('frontend/js/hero-slider.js')) }}"></script>
+@endpush
 
 <!-- ═══════════════════════════════════════════════
      3. PROFIL SINGKAT Fakultas Sains dan Teknologi & SAMBUTAN REKTOR
@@ -119,6 +125,98 @@
      3b. STATISTIK FAKULTAS SAINS DAN TEKNOLOGI — "UIS DALAM ANGKA"
 ═══════════════════════════════════════════════ -->
 @if(isset($facultyStat) && $facultyStat && $facultyStat->is_active)
+@if(($facultyStat->display_mode ?? 'ringkas') === 'ringkas')
+@php
+  $ringkasStats = [
+    ['val' => $facultyStat->jumlah_prodi ?? 0,    'label' => $facultyStat->prodi_label ?? 'Program Studi'],
+    ['val' => $facultyStat->total_mahasiswa ?? 0, 'label' => $facultyStat->mahasiswa_label ?? 'Total Mahasiswa'],
+    ['val' => $facultyStat->total_dosen ?? 0,     'label' => $facultyStat->dosen_label ?? 'Dosen'],
+    ['val' => $facultyStat->total_alumni ?? 0,    'label' => $facultyStat->alumni_label ?? 'Alumni'],
+  ];
+@endphp
+<style>
+  .fst-angka {
+    position: relative;
+    overflow: hidden;
+    padding: 56px 0 52px;
+    background: var(--uis-purple, #9f1521);
+    color: #fff;
+  }
+  .fst-angka::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(circle at 12% 20%, rgba(255,255,255,.08) 0, transparent 38%),
+      radial-gradient(circle at 88% 85%, rgba(0,0,0,.18) 0, transparent 45%);
+    pointer-events: none;
+  }
+  .fst-angka .container { position: relative; z-index: 1; }
+  .fst-angka-title {
+    max-width: 640px;
+    margin: 0 auto 34px;
+    text-wrap: balance;
+    font-size: clamp(1.45rem, 2.8vw, 2rem);
+    font-weight: 800;
+    line-height: 1.3;
+    text-align: center;
+    color: #fff;
+  }
+  .fst-angka-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    max-width: 920px;
+    margin: 0 auto;
+  }
+  .fst-angka-item {
+    text-align: center;
+    padding: 6px 12px;
+  }
+  .fst-angka-item + .fst-angka-item { border-left: 1px solid rgba(255,255,255,.18); }
+  .fst-angka-num {
+    font-size: clamp(2.2rem, 4.6vw, 3.4rem);
+    font-weight: 800;
+    line-height: 1.1;
+    letter-spacing: -.5px;
+    font-variant-numeric: tabular-nums;
+  }
+  .fst-angka-label {
+    margin-top: 6px;
+    font-size: clamp(.9rem, 1.4vw, 1.05rem);
+    font-weight: 500;
+    color: rgba(255,255,255,.9);
+  }
+  .fst-angka-bar {
+    display: block;
+    width: 34px;
+    height: 3px;
+    margin: 10px auto 0;
+    border-radius: 3px;
+    background: var(--uis-yellow, #fed802);
+  }
+  @media (max-width: 767.98px) {
+    .fst-angka { padding: 44px 0 40px; }
+    .fst-angka-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 26px; }
+    .fst-angka-item + .fst-angka-item { border-left: 0; }
+    .fst-angka-item:nth-child(even) { border-left: 1px solid rgba(255,255,255,.18); }
+  }
+</style>
+
+<section id="statistik-fakultas" class="fst-angka">
+  <div class="container">
+    <h2 class="fst-angka-title" data-aos="fade-up">{{ $facultyStat->title ?: 'Fakultas Sains dan Teknologi UIS Dalam Angka' }}</h2>
+    <div class="fst-angka-grid" data-aos="fade-up" data-aos-delay="100">
+      @foreach($ringkasStats as $stat)
+        <div class="fst-angka-item">
+          <div class="fst-angka-num stat-count" data-target="{{ (int) $stat['val'] }}">{{ number_format((int) $stat['val'], 0, ',', '.') }}</div>
+          <div class="fst-angka-label">{{ $stat['label'] }}</div>
+          <span class="fst-angka-bar"></span>
+        </div>
+      @endforeach
+    </div>
+  </div>
+</section>
+@else
 <style>
   .uis-stat-banner {
     position: relative;
@@ -368,14 +466,10 @@
     }
   }
 </script>
+@endif
 
 {{-- Counter animation script --}}
-@push('styles')
-<link rel="stylesheet" href="{{ asset('frontend/css/hero-slider.css') }}?v={{ filemtime(public_path('frontend/css/hero-slider.css')) }}">
-@endpush
-
 @push('scripts')
-<script src="{{ asset('frontend/js/hero-slider.js') }}?v={{ filemtime(public_path('frontend/js/hero-slider.js')) }}"></script>
 <script>
 (function () {
   function formatNum(n) {
