@@ -57,12 +57,37 @@ class ThemeSetting extends Model
         'admin_sidebar_hover_bg_color',
         'admin_sidebar_hover_text_color',
         'sections_order',
+
+        // Hero Slider Beranda
+        'hero_slider_effect',
+        'hero_slider_interval',
+        'hero_slider_speed',
     ];
 
     protected $casts = [
         'header_is_sticky' => 'boolean',
         'sections_order' => 'array',
+        'hero_slider_interval' => 'integer',
+        'hero_slider_speed' => 'integer',
     ];
+
+    /**
+     * Model transisi slider hero beranda: key => [label, icon, deskripsi].
+     */
+    public static function heroSliderEffects(): array
+    {
+        return [
+            'fade'       => ['label' => 'Fade Halus', 'icon' => 'bi-circle-half', 'desc' => 'Gambar memudar perlahan ke gambar berikutnya.'],
+            'slide'      => ['label' => 'Geser Horizontal', 'icon' => 'bi-arrow-left-right', 'desc' => 'Gambar bergeser dari kanan ke kiri.'],
+            'slide-up'   => ['label' => 'Geser Vertikal', 'icon' => 'bi-arrow-down-up', 'desc' => 'Gambar naik dari bawah ke atas.'],
+            'zoom'       => ['label' => 'Zoom Masuk', 'icon' => 'bi-zoom-in', 'desc' => 'Gambar baru muncul dengan efek zoom dari dekat.'],
+            'kenburns'   => ['label' => 'Ken Burns', 'icon' => 'bi-camera-reels', 'desc' => 'Fade + zoom pelan sinematik selama tampil.'],
+            'blur'       => ['label' => 'Blur Dissolve', 'icon' => 'bi-droplet-half', 'desc' => 'Transisi lembut dengan efek kabur (blur).'],
+            'flip'       => ['label' => 'Flip 3D', 'icon' => 'bi-symmetry-vertical', 'desc' => 'Gambar berputar seperti membalik kartu.'],
+            'curtain'    => ['label' => 'Tirai (Wipe)', 'icon' => 'bi-layout-sidebar-inset-reverse', 'desc' => 'Gambar baru terbuka seperti tirai.'],
+            'random'     => ['label' => 'Acak', 'icon' => 'bi-shuffle', 'desc' => 'Setiap pergantian memakai efek berbeda secara acak.'],
+        ];
+    }
 
     public static function sectionCatalog(): array
     {
@@ -173,6 +198,9 @@ class ThemeSetting extends Model
             'admin_sidebar_hover_bg_color'   => '#fdf4f5',
             'admin_sidebar_hover_text_color' => '#9f1521',
             'sections_order'                 => self::defaultSections(),
+            'hero_slider_effect'             => 'fade',
+            'hero_slider_interval'           => 5000,
+            'hero_slider_speed'              => 900,
         ];
     }
 

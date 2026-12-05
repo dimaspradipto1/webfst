@@ -29,57 +29,7 @@
      1. HERO BANNER (FULL IMAGE PROMOTION)
 ═══════════════════════════════════════════════ -->
 <section class="hero-slider-section p-0" id="hero-banner">
-  <div id="heroCarousel" class="carousel slide carousel-fade" data-bs-ride="carousel" data-bs-interval="4500" data-bs-pause="false" data-bs-wrap="true" data-bs-touch="true">
-    
-    @php
-      $activeBanners = isset($banners) ? $banners->filter(fn($b) => !empty($b->url) || !empty($b->gambar)) : collect();
-    @endphp
-
-    @if($activeBanners->count() > 1)
-      <div class="carousel-indicators">
-        @foreach($activeBanners as $index => $banner)
-          <button type="button" data-bs-target="#heroCarousel" data-bs-slide-to="{{ $loop->index }}" class="{{ $loop->first ? 'active' : '' }}" aria-current="{{ $loop->first ? 'true' : 'false' }}" aria-label="Slide {{ $loop->iteration }}"></button>
-        @endforeach
-      </div>
-    @endif
-
-    <div class="carousel-inner">
-      @if($activeBanners->count() > 0)
-        @foreach($activeBanners as $index => $banner)
-          @php $imgPath = $banner->url ?? $banner->gambar; @endphp
-          <div class="carousel-item {{ $loop->first ? 'active' : '' }}">
-            <img src="{{ asset('storage/' . $imgPath) }}" alt="{{ $banner->judul ?? 'Banner Promosi Fakultas Sains dan Teknologi' }}" class="hero-banner-img">
-          </div>
-        @endforeach
-      @else
-        <div class="carousel-item active">
-          <div class="hero-banner-img d-flex align-items-center justify-content-center" style="background: #032e12; min-height: 360px; color: #ffffff;">
-            <div class="text-center p-4">
-              <div class="mb-3">
-                <i class="bi bi-megaphone fs-1" style="color: var(--uis-orange);"></i>
-              </div>
-              <h2 class="fw-bold mb-2" style="color: #ffffff; letter-spacing: -0.5px;">FAKULTAS SAINS DAN TEKNOLOGI</h2>
-              <p class="text-white-50 small mb-0" style="max-width: 540px; margin: 0 auto;">
-                Banner Promosi & Iklan Fakultas dapat diunggah melalui menu Admin (<strong>Profil & Konten UIS ➔ Banner Hero</strong>).
-              </p>
-            </div>
-          </div>
-        </div>
-      @endif
-    </div>
-
-    @if($activeBanners->count() > 1)
-      <button class="carousel-control-prev" type="button" data-bs-target="#heroCarousel" data-bs-slide="prev">
-        <span class="carousel-control-prev-icon" aria-hidden="true"></span>
-        <span class="visually-hidden">Sebelumnya</span>
-      </button>
-      <button class="carousel-control-next" type="button" data-bs-target="#heroCarousel" data-bs-slide="next">
-        <span class="carousel-control-next-icon" aria-hidden="true"></span>
-        <span class="visually-hidden">Selanjutnya</span>
-      </button>
-    @endif
-
-  </div>
+  @include('layouts.frontend.partials.hero-slider', ['slides' => $banners ?? collect(), 'sliderId' => 'heroCarousel'])
 </section>
 
 <!-- ═══════════════════════════════════════════════
@@ -420,7 +370,12 @@
 </script>
 
 {{-- Counter animation script --}}
+@push('styles')
+<link rel="stylesheet" href="{{ asset('frontend/css/hero-slider.css') }}?v={{ filemtime(public_path('frontend/css/hero-slider.css')) }}">
+@endpush
+
 @push('scripts')
+<script src="{{ asset('frontend/js/hero-slider.js') }}?v={{ filemtime(public_path('frontend/js/hero-slider.js')) }}"></script>
 <script>
 (function () {
   function formatNum(n) {
@@ -1652,93 +1607,7 @@
 @push('scripts')
 <script>
   document.addEventListener('DOMContentLoaded', function () {
-    // ── Hero Banner Carousel Auto Slide & Click / Swipe Interaction ───────────
-    const heroCarouselEl = document.getElementById('heroCarousel');
-    if (heroCarouselEl && typeof bootstrap !== 'undefined' && bootstrap.Carousel) {
-      const carouselInstance = bootstrap.Carousel.getOrCreateInstance(heroCarouselEl, {
-        interval: 4500,
-        ride: 'carousel',
-        pause: false,
-        wrap: true,
-        touch: true
-      });
-
-      // Mulai auto slide langsung saat DOM selesai dimuat
-      carouselInstance.cycle();
-
-      // Tombol Navigasi Prev / Next (Manual Click Fallback)
-      const prevBtn = heroCarouselEl.querySelector('.carousel-control-prev');
-      const nextBtn = heroCarouselEl.querySelector('.carousel-control-next');
-      if (prevBtn) {
-        prevBtn.addEventListener('click', function (e) {
-          e.preventDefault();
-          carouselInstance.prev();
-        });
-      }
-      if (nextBtn) {
-        nextBtn.addEventListener('click', function (e) {
-          e.preventDefault();
-          carouselInstance.next();
-        });
-      }
-
-      // Indikator Titik / Kapsul
-      const indicatorBtns = heroCarouselEl.querySelectorAll('.carousel-indicators [data-bs-slide-to]');
-      indicatorBtns.forEach((btn) => {
-        btn.addEventListener('click', function (e) {
-          e.preventDefault();
-          const targetIndex = parseInt(this.getAttribute('data-bs-slide-to'), 10);
-          if (!isNaN(targetIndex)) {
-            carouselInstance.to(targetIndex);
-          }
-        });
-      });
-
-      // Geser / Swipe Banner (Touch & Mouse Drag)
-      let touchStartX = 0;
-      let touchEndX = 0;
-      let mouseStartX = 0;
-      let isMouseDown = false;
-
-      heroCarouselEl.addEventListener('touchstart', function (e) {
-        touchStartX = e.touches[0].clientX;
-      }, { passive: true });
-
-      heroCarouselEl.addEventListener('touchend', function (e) {
-        touchEndX = e.changedTouches[0].clientX;
-        const diff = touchStartX - touchEndX;
-        if (Math.abs(diff) > 40) {
-          if (diff > 0) {
-            carouselInstance.next();
-          } else {
-            carouselInstance.prev();
-          }
-        }
-      }, { passive: true });
-
-      heroCarouselEl.addEventListener('mousedown', function (e) {
-        if (e.target.closest('.carousel-control-prev') || e.target.closest('.carousel-control-next') || e.target.closest('.carousel-indicators')) {
-          return;
-        }
-        isMouseDown = true;
-        mouseStartX = e.clientX;
-        heroCarouselEl.classList.add('is-dragging');
-      });
-
-      window.addEventListener('mouseup', function (e) {
-        if (!isMouseDown) return;
-        isMouseDown = false;
-        heroCarouselEl.classList.remove('is-dragging');
-        const diff = mouseStartX - e.clientX;
-        if (Math.abs(diff) > 40) {
-          if (diff > 0) {
-            carouselInstance.next();
-          } else {
-            carouselInstance.prev();
-          }
-        }
-      });
-    }
+    // Hero banner: lihat public/frontend/js/hero-slider.js
 
     if (document.querySelector('.alumniSwiper')) {
       new Swiper('.alumniSwiper', {

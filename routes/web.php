@@ -188,6 +188,7 @@ Route::middleware(['auth', 'checkrole'])->group(function () {
     Route::resource('admin-kurikulum', KurikulumController::class)
         ->parameters(['admin-kurikulum' => 'kurikulum'])
         ->names('kurikulum');
+    Route::put('banner-slider-setting', [BannerController::class, 'updateSlider'])->name('banner.slider-setting');
     Route::resource('banner', BannerController::class);
     Route::post('layanan-terkait/setting', [LayananTerkaitController::class, 'updateSetting'])->name('layanan-terkait.update-setting');
     Route::resource('layanan-terkait', LayananTerkaitController::class);

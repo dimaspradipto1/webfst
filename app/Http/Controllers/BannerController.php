@@ -5,6 +5,9 @@ namespace App\Http\Controllers;
 use App\DataTables\BannerDataTable;
 use App\Http\Requests\BannerRequest;
 use App\Models\Banner;
+use App\Models\ThemeSetting;
+use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\View\View;
@@ -16,7 +19,29 @@ class BannerController extends Controller
      */
     public function index(BannerDataTable $dataTables)
     {
-        return $dataTables->render('pages.banner.index');
+        $theme = ThemeSetting::current();
+        $effects = ThemeSetting::heroSliderEffects();
+        $previewBanners = Banner::where('aktif', true)->orderBy('urutan')->get();
+
+        return $dataTables->render('pages.banner.index', compact('theme', 'effects', 'previewBanners'));
+    }
+
+    /**
+     * Simpan pengaturan model transisi slider hero beranda.
+     */
+    public function updateSlider(Request $request): RedirectResponse
+    {
+        $validated = $request->validate([
+            'hero_slider_effect' => ['required', Rule::in(array_keys(ThemeSetting::heroSliderEffects()))],
+            'hero_slider_interval' => ['required', 'integer', 'min:2000', 'max:20000'],
+            'hero_slider_speed' => ['required', 'integer', 'min:200', 'max:3000'],
+        ]);
+
+        ThemeSetting::current()->update($validated);
+
+        alert()->success('Berhasil!', 'Model transisi slider berhasil disimpan.');
+
+        return redirect()->route('banner.index');
     }
 
     /**

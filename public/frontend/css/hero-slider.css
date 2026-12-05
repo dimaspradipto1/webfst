@@ -1,0 +1,212 @@
+/* =======================================================
+   HERO SLIDER FST — multi transisi (fade, slide, zoom, dll)
+   Dipakai di beranda & pratinjau admin (Banner).
+======================================================= */
+.fst-hero {
+    --hero-ratio: 1920 / 780;
+    --hero-speed: 900ms;
+    --hero-interval: 5000ms;
+    --hero-d: 1; /* 1 = maju, -1 = mundur */
+    position: relative;
+    width: 100%;
+    overflow: hidden;
+    background: #000;
+    user-select: none;
+    -webkit-user-select: none;
+}
+
+.fst-hero-stage {
+    position: relative;
+    width: 100%;
+    aspect-ratio: var(--hero-ratio);
+    max-height: calc(100vh - 60px);
+    min-height: 180px;
+    overflow: hidden;
+    perspective: 1600px;
+    touch-action: pan-y;
+    cursor: grab;
+}
+.fst-hero.is-dragging .fst-hero-stage { cursor: grabbing; }
+
+.fst-hero-slide {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    visibility: hidden;
+    z-index: 0;
+    overflow: hidden;
+    backface-visibility: hidden;
+    will-change: transform, opacity, filter, clip-path;
+}
+.fst-hero-slide.is-active { opacity: 1; visibility: visible; z-index: 2; }
+.fst-hero-slide.is-leaving { visibility: visible; z-index: 1; }
+
+/* Latar blur dari gambar yang sama: mengisi sisa ruang tanpa memotong isi banner */
+.fst-hero-backdrop {
+    position: absolute;
+    inset: -40px;
+    background-size: cover;
+    background-position: center;
+    filter: blur(28px) brightness(0.55) saturate(1.2);
+    transform: scale(1.1);
+}
+.fst-hero-img {
+    position: relative;
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    pointer-events: none;
+    -webkit-user-drag: none;
+}
+.fst-hero-slide > a { display: block; width: 100%; height: 100%; position: relative; }
+
+/* ── Kontrol ─────────────────────────────────────────── */
+.fst-hero-nav {
+    position: absolute;
+    top: 50%;
+    z-index: 5;
+    width: 46px;
+    height: 46px;
+    margin-top: -23px;
+    border: 0;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 20px;
+    color: #fff;
+    background: rgba(0, 0, 0, 0.35);
+    backdrop-filter: blur(6px);
+    opacity: 0;
+    transition: opacity .3s, background .3s, transform .3s;
+    cursor: pointer;
+}
+.fst-hero-nav.prev { left: 18px; }
+.fst-hero-nav.next { right: 18px; }
+.fst-hero:hover .fst-hero-nav,
+.fst-hero:focus-within .fst-hero-nav { opacity: 1; }
+.fst-hero-nav:hover { background: var(--uis-purple, #9f1521); transform: scale(1.08); }
+
+.fst-hero-dots {
+    position: absolute;
+    left: 50%;
+    bottom: 6px;
+    transform: translateX(-50%);
+    z-index: 5;
+    display: flex;
+    gap: 6px;
+    padding: 4px 8px;
+    border-radius: 30px;
+    background: transparent;
+    opacity: .75;
+    transition: opacity .3s, background .3s;
+}
+.fst-hero:hover .fst-hero-dots { opacity: 1; background: rgba(0, 0, 0, 0.3); backdrop-filter: blur(6px); }
+.fst-hero-dot {
+    position: relative;
+    width: 8px;
+    height: 8px;
+    padding: 0;
+    border: 0;
+    border-radius: 10px;
+    background: rgba(255, 255, 255, 0.7);
+    box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.25);
+    overflow: hidden;
+    cursor: pointer;
+    transition: width .35s ease, background .3s;
+}
+.fst-hero-dot.is-active { width: 34px; background: rgba(255, 255, 255, 0.35); }
+.fst-hero-dot.is-active::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: var(--uis-yellow, #fed802);
+    transform-origin: left center;
+    animation: fstHeroProgress var(--hero-interval) linear forwards;
+}
+.fst-hero.is-paused .fst-hero-dot.is-active::after { animation-play-state: paused; }
+@keyframes fstHeroProgress { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+
+@media (max-width: 767.98px) {
+    .fst-hero-nav { width: 36px; height: 36px; margin-top: -18px; font-size: 16px; opacity: .85; }
+    .fst-hero-nav.prev { left: 8px; }
+    .fst-hero-nav.next { right: 8px; }
+    .fst-hero-dots { bottom: 8px; }
+}
+
+/* ── Animasi transisi ────────────────────────────────── */
+.fst-hero-slide.is-entering,
+.fst-hero-slide.is-leaving {
+    animation-duration: var(--hero-speed);
+    animation-timing-function: cubic-bezier(.65, .05, .25, 1);
+    animation-fill-mode: both;
+}
+
+/* Fade */
+[data-fx="fade"] .is-entering { animation-name: fstFadeIn; }
+[data-fx="fade"] .is-leaving  { animation-name: fstFadeOut; }
+@keyframes fstFadeIn  { from { opacity: 0; } to { opacity: 1; } }
+@keyframes fstFadeOut { from { opacity: 1; } to { opacity: 0; } }
+
+/* Geser horizontal */
+[data-fx="slide"] .is-entering { animation-name: fstSlideIn; }
+[data-fx="slide"] .is-leaving  { animation-name: fstSlideOut; }
+@keyframes fstSlideIn  { from { opacity: 1; transform: translateX(calc(var(--hero-d) * 100%)); } to { opacity: 1; transform: translateX(0); } }
+@keyframes fstSlideOut { from { opacity: 1; transform: translateX(0); } to { opacity: 1; transform: translateX(calc(var(--hero-d) * -100%)); } }
+
+/* Geser vertikal */
+[data-fx="slide-up"] .is-entering { animation-name: fstSlideUpIn; }
+[data-fx="slide-up"] .is-leaving  { animation-name: fstSlideUpOut; }
+@keyframes fstSlideUpIn  { from { opacity: 1; transform: translateY(calc(var(--hero-d) * 100%)); } to { opacity: 1; transform: translateY(0); } }
+@keyframes fstSlideUpOut { from { opacity: 1; transform: translateY(0); } to { opacity: 1; transform: translateY(calc(var(--hero-d) * -100%)); } }
+
+/* Zoom masuk */
+[data-fx="zoom"] .is-entering { animation-name: fstZoomIn; }
+[data-fx="zoom"] .is-leaving  { animation-name: fstZoomOut; }
+@keyframes fstZoomIn  { from { opacity: 0; transform: scale(1.35); } to { opacity: 1; transform: scale(1); } }
+@keyframes fstZoomOut { from { opacity: 1; transform: scale(1); } to { opacity: 0; transform: scale(.85); } }
+
+/* Ken Burns: fade + zoom pelan selama slide aktif */
+[data-fx="kenburns"] .is-entering { animation-name: fstFadeIn; }
+[data-fx="kenburns"] .is-leaving  { animation-name: fstFadeOut; }
+[data-fx="kenburns"] .fst-hero-slide.is-active .fst-hero-img,
+[data-fx="kenburns"] .fst-hero-slide.is-leaving .fst-hero-img {
+    animation: fstKenBurns calc(var(--hero-interval) + var(--hero-speed)) ease-out both;
+}
+@keyframes fstKenBurns { from { transform: scale(1); } to { transform: scale(1.08); } }
+
+/* Blur dissolve */
+[data-fx="blur"] .is-entering { animation-name: fstBlurIn; }
+[data-fx="blur"] .is-leaving  { animation-name: fstBlurOut; }
+@keyframes fstBlurIn  { from { opacity: 0; filter: blur(24px); transform: scale(1.04); } to { opacity: 1; filter: blur(0); transform: scale(1); } }
+@keyframes fstBlurOut { from { opacity: 1; filter: blur(0); } to { opacity: 0; filter: blur(24px); } }
+
+/* Flip 3D */
+[data-fx="flip"] .is-entering { animation-name: fstFlipIn; }
+[data-fx="flip"] .is-leaving  { animation-name: fstFlipOut; }
+@keyframes fstFlipIn {
+    0%, 50% { opacity: 0; transform: rotateY(calc(var(--hero-d) * 90deg)); }
+    51%     { opacity: 1; }
+    100%    { opacity: 1; transform: rotateY(0); }
+}
+@keyframes fstFlipOut {
+    0%   { opacity: 1; transform: rotateY(0); }
+    50%  { opacity: 1; transform: rotateY(calc(var(--hero-d) * -90deg)); }
+    51%, 100% { opacity: 0; transform: rotateY(calc(var(--hero-d) * -90deg)); }
+}
+
+/* Tirai / wipe */
+[data-fx="curtain"] .is-entering { animation-name: fstCurtainIn; }
+[data-fx="curtain"] .is-leaving  { animation-name: fstCurtainOut; }
+[data-fx="curtain"].dir-prev .is-entering { animation-name: fstCurtainInPrev; }
+@keyframes fstCurtainIn     { from { opacity: 1; clip-path: inset(0 0 0 100%); } to { opacity: 1; clip-path: inset(0 0 0 0); } }
+@keyframes fstCurtainInPrev { from { opacity: 1; clip-path: inset(0 100% 0 0); } to { opacity: 1; clip-path: inset(0 0 0 0); } }
+@keyframes fstCurtainOut    { from { opacity: 1; transform: scale(1); } to { opacity: 1; transform: scale(.94); filter: brightness(.5); } }
+
+@media (prefers-reduced-motion: reduce) {
+    .fst-hero-slide.is-entering,
+    .fst-hero-slide.is-leaving { animation-name: fstFadeIn !important; animation-duration: 1ms !important; }
+    .fst-hero-slide.is-leaving { animation-name: fstFadeOut !important; }
+    [data-fx="kenburns"] .fst-hero-img { animation: none !important; }
+}
