@@ -209,3 +209,22 @@
 @media (max-width: 991.98px) {
     .lp-out { border-left: 0; border-top: 1px solid #e5eaf0; min-height: 0; }
 }
+
+/* ── Ringkas: muat satu layar di desktop ───────── */
+@media (min-width: 992px) {
+    .pl-section { padding-bottom: 44px; }
+    .pl-tape { margin-bottom: 30px; }
+    .pl-title { margin: 10px 0 6px; font-size: clamp(26px, 2.6vw, 34px); }
+    .pl-desc { font-size: 14px; line-height: 1.6; }
+    .pl-kpi > div { padding: 10px 12px 9px; }
+    .lp-scene { padding-top: 10px; display: flex; flex-direction: column; justify-content: center; }
+    .lp-out { min-height: 400px; }
+    .lp-item-media { height: 140px; }
+    .lp-item-body { padding: 10px 14px 12px; }
+    .lp-item-body p { margin: 6px 0 8px; -webkit-line-clamp: 2; }
+    .lp-spec { margin-bottom: 10px; }
+    .lp-btn { padding: 8px 12px; }
+    .lp-proc { padding: 16px 20px; }
+    .pl-hmibar { margin-top: 12px; padding: 8px 14px; }
+    .pl-cta { padding: 9px 18px; }
+}
