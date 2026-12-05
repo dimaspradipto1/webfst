@@ -1,4 +1,4 @@
-{{-- Section Kemahasiswaan — terminal (kiri) mengetik perintah, viewer (kanan) menampilkan hasilnya --}}
+{{-- Section Prestasi Mahasiswa — terminal (kiri) mengetik perintah, viewer (kanan) menampilkan hasilnya --}}
 @php
   $os = $organisasiSetting ?? null;
   $host = $os?->terminal_host ?: 'prestasi@fst-uis';
@@ -8,39 +8,8 @@
   $plain = fn ($html) => trim(preg_replace('/\s+/', ' ', html_entity_decode(strip_tags(preg_replace('/<[^>]+>/', ' $0 ', (string) $html)))));
   $q = fn ($t) => '"' . \Illuminate\Support\Str::limit(str_replace('"', "'", $t), 44) . '"';
 
-  $orgItems = $orgs->map(function ($org) use ($plain, $q) {
-      $name = $org->singkatan ?: $org->nama_organisasi;
-      return [
-          'type' => 'ormawa',
-          'cmd' => './ormawa --open ' . $q($org->nama_organisasi),
-          'lines' => array_values(array_filter([
-              ['nama', $org->nama_organisasi],
-              ['kategori', $org->kategori ?: 'Ormawa'],
-              $org->nama_ketua ? ['ketua', $org->nama_ketua] : null,
-              $org->jumlah_anggota ? ['anggota', $org->jumlah_anggota . ' mahasiswa'] : null,
-              count($org->tech_list) ? ['stack', implode(', ', array_slice($org->tech_list, 0, 4))] : null,
-          ])),
-          'out' => 'rendered ' . $name . ' — ' . ($org->kategori ?: 'Ormawa'),
-          'path' => '~/ormawa/' . $org->handle . '.md',
-          'title' => $name,
-          'sub' => $org->singkatan ? $org->nama_organisasi : null,
-          'badge' => $org->kategori ?: 'Organisasi Mahasiswa',
-          'rank' => null,
-          'img' => $org->cover_url,
-          'logo' => $org->logo_url,
-          'initial' => strtoupper(mb_substr($name, 0, 2)),
-          'icon' => 'bi-people-fill',
-          'desc' => \Illuminate\Support\Str::limit($plain($org->tagline ? rtrim($org->tagline, '.!? ') . '. ' . $org->deskripsi : ($org->deskripsi ?: $org->visi)) ?: 'Organisasi mahasiswa Fakultas Sains dan Teknologi.', 230),
-          'tags' => array_slice($org->tech_list, 0, 5),
-          'meta' => array_values(array_filter([
-              $org->nama_ketua ? ['bi-person-badge', 'Ketua: ' . $org->nama_ketua] : null,
-              $org->jumlah_anggota ? ['bi-people', $org->jumlah_anggota . ' anggota'] : null,
-              $org->images->count() ? ['bi-images', $org->images->count() . ' foto kegiatan'] : null,
-          ])),
-          'url' => route('homepage.organisasi.detail', $org->slug ?: $org->id),
-          'cta' => 'Lihat profil',
-      ];
-  });
+  // Ormawa kini punya section sendiri (lini produksi); terminal khusus prestasi
+  $orgItems = collect();
 
   $presItems = $prestasiItems->map(function ($p) use ($plain, $q) {
       $slug = \Illuminate\Support\Str::limit(\Illuminate\Support\Str::slug($p->judul_prestasi), 30, '');
@@ -84,16 +53,11 @@
       if (isset($presItems[$i])) $items->push($presItems[$i]);
   }
 
-  $rawJudul = $os?->judul ?: 'Komunitas, Himpunan & Inovator Muda FST';
-  $highlight = $os?->judul_highlight ?: (!$os?->judul ? 'Inovator Muda' : null);
-  $judulHtml = (!empty($highlight) && str_contains($rawJudul, $highlight))
-      ? str_replace(e($highlight), '<span class="ot-hl">' . e($highlight) . '</span>', e($rawJudul))
-      : e($rawJudul);
-  $desc = strip_tags($os?->deskripsi ?: 'Himpunan program studi, badan eksekutif, dan komunitas teknologi tempat mahasiswa FST belajar, berkompetisi, dan membangun proyek nyata.');
-  $ctaUrl = !empty($os?->tombol_url) ? $os->tombol_url : route('homepage.organisasi');
+  $judulHtml = 'Jejak Juara <span class="ot-hl">Mahasiswa FST</span>';
+  $desc = 'Capaian mahasiswa FST di kompetisi regional, nasional, dan internasional — diketik, dijalankan, lalu ditampilkan di panel kanan.';
 @endphp
 
-<section class="ot-section" id="organisasi-mahasiswa">
+<section class="ot-section" id="prestasi-mahasiswa">
   <span id="prestasi" class="ot-anchor" aria-hidden="true"></span>
   <div class="ot-bg" aria-hidden="true"></div>
   <div class="container position-relative">
@@ -101,7 +65,7 @@
       <span class="ot-head-label"><i class="bi bi-trophy-fill"></i> Kebanggaan Kampus</span>
       <h2 class="ot-head-title">Prestasi Gemilang <em>Mahasiswa FST</em></h2>
       <span class="ot-head-line"></span>
-      <p class="ot-head-desc">Bukti dedikasi, keunggulan riset, dan daya saing mahasiswa Fakultas Sains dan Teknologi (FST) di berbagai kompetisi ilmiah, kejuaraan, dan kegiatan organisasi.</p>
+      <p class="ot-head-desc">Bukti dedikasi, keunggulan riset, dan daya saing mahasiswa Fakultas Sains dan Teknologi (FST) di berbagai kompetisi ilmiah, dan kejuaraan.</p>
     </div>
     <div class="row g-4 g-xl-5 align-items-stretch">
 
@@ -116,7 +80,7 @@
           <div class="ot-term-body">
             <div class="ot-intro">
               <div class="ot-line"><span class="ot-pr">{{ $host }}<b>:~$</b></span> <span class="ot-cmd">whoami</span></div>
-              <div class="ot-out"><span class="ot-badge"><span class="ot-pulse"></span>{{ $os?->badge_teks ?: 'ORGANISASI MAHASISWA · FST UIS' }}</span></div>
+              <div class="ot-out"><span class="ot-badge"><span class="ot-pulse"></span>HALL OF FAME · FST UIS</span></div>
 
               <div class="ot-line"><span class="ot-pr">{{ $host }}<b>:~$</b></span> <span class="ot-cmd">cat README.md</span></div>
               <div class="ot-out">
@@ -128,7 +92,7 @@
             <div class="ot-log" id="otLog" aria-live="polite">
               @if($items->isEmpty())
                 <div class="ot-entry">
-                  <div class="ot-line"><span class="ot-pr">{{ $host }}<b>:~$</b></span> <span class="ot-cmd">ls ./ormawa ./prestasi</span></div>
+                  <div class="ot-line"><span class="ot-pr">{{ $host }}<b>:~$</b></span> <span class="ot-cmd">ls ./prestasi</span></div>
                   <div class="ot-res ot-dim">total 0</div>
                 </div>
               @endif
@@ -146,9 +110,6 @@
         <div class="ot-ide" id="otIde">
           <div class="ot-tabs" role="tablist">
             <button type="button" class="ot-tab is-active" data-filter="*"><i class="bi bi-folder2-open"></i> all</button>
-            @if($orgItems->count())
-              <button type="button" class="ot-tab" data-filter="ormawa"><i class="bi bi-people"></i> ormawa <small>{{ $orgItems->count() }}</small></button>
-            @endif
             @if($presItems->count())
               <button type="button" class="ot-tab" data-filter="prestasi"><i class="bi bi-trophy"></i> prestasi <small>{{ $presItems->count() }}</small></button>
             @endif
@@ -193,14 +154,13 @@
 
           @else
             <div class="ot-empty">
-              <code><span class="ot-pr">{{ $host }}<b>:~$</b></span> ls ./ormawa ./prestasi</code>
-              <code class="ot-dim">total 0 — data organisasi & prestasi belum ditambahkan.</code>
+              <code><span class="ot-pr">{{ $host }}<b>:~$</b></span> ls ./prestasi</code>
+              <code class="ot-dim">total 0 — data prestasi belum ditambahkan.</code>
             </div>
           @endif
 
           <div class="ot-status">
             <span class="ot-st-main"><i class="bi bi-git"></i> main</span>
-            <span><i class="bi bi-people"></i> {{ $orgItems->count() }} ormawa</span>
             <span><i class="bi bi-trophy"></i> {{ $presItems->count() }} prestasi</span>
             <span class="ms-auto ot-nav">
               <button type="button" id="otPrev" aria-label="Sebelumnya"><i class="bi bi-chevron-left"></i></button>
@@ -215,12 +175,11 @@
 
       <div class="col-12 text-center" data-aos="fade-up">
         <div class="ot-actions justify-content-center">
-          <a href="{{ $ctaUrl }}" class="ot-btn">
-            <span class="ot-btn-pr">$</span> {{ $os?->tombol_teks ?: 'Jelajahi Semua Organisasi' }} <i class="bi bi-arrow-right"></i>
+          <a href="{{ route('homepage.prestasi') }}" class="ot-btn">
+            <span class="ot-btn-pr">$</span> Lihat Semua Prestasi <i class="bi bi-arrow-right"></i>
           </a>
-          <a href="{{ route('homepage.prestasi') }}" class="ot-btn ot-btn-ghost"><i class="bi bi-trophy"></i> Prestasi</a>
         </div>
-        <span class="ot-hint"><i class="bi bi-cursor"></i> {{ $os?->hint_teks ?: 'Klik panel kanan untuk melihat detail prestasi' }}</span>
+        <span class="ot-hint"><i class="bi bi-cursor"></i> Klik tombol di panel kanan untuk melihat detail prestasi</span>
       </div>
     </div>
   </div>
@@ -234,7 +193,7 @@
 @push('scripts')
 <script>
 (function () {
-  var root = document.getElementById('organisasi-mahasiswa');
+  var root = document.getElementById('prestasi-mahasiswa');
   if (!root) return;
   var term = document.getElementById('otTerm');
   var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;

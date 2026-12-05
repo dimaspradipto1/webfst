@@ -977,9 +977,14 @@
 @endif
 
 <!-- ═══════════════════════════════════════════════
-     9.3 ORGANISASI MAHASISWA — TERMINAL / IDE SHOWCASE
+     9.3 PRESTASI MAHASISWA — TERMINAL / IDE SHOWCASE
 ═══════════════════════════════════════════════ -->
 @include('layouts.frontend.partials.ormawa-terminal')
+
+<!-- ═══════════════════════════════════════════════
+     9.4 ORGANISASI MAHASISWA — LINI PRODUKSI (TEKNIK INDUSTRI)
+═══════════════════════════════════════════════ -->
+@include('layouts.frontend.partials.ormawa-lini-produksi')
 
 <!-- ═══════════════════════════════════════════════
      9.5 GALERI DOKUMENTASI & KEGIATAN KAMPUS
