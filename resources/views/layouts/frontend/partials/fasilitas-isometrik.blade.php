@@ -25,13 +25,13 @@
   $tree = function ($a, $b, $s = 1) use ($P) {
       [$x, $y] = $P($a, $b);
       $r = 7 * $s;
-      return '<g class="iso-tree"><ellipse cx="' . ($x + 3) . '" cy="' . $y . '" rx="' . (8 * $s) . '" ry="' . (3.2 * $s) . '" fill="#000" opacity=".35"/>'
-          . '<line x1="' . $x . '" y1="' . $y . '" x2="' . $x . '" y2="' . ($y - 9 * $s) . '" stroke="#4a3320" stroke-width="2"/>'
-          . '<circle cx="' . $x . '" cy="' . ($y - 14 * $s) . '" r="' . $r . '" fill="#1d5c35"/>'
-          . '<circle cx="' . ($x - 2 * $s) . '" cy="' . ($y - 16 * $s) . '" r="' . ($r * .5) . '" fill="#2f8a52" opacity=".8"/></g>';
+      return '<g class="iso-tree"><ellipse cx="' . ($x + 3) . '" cy="' . $y . '" rx="' . (8 * $s) . '" ry="' . (3.2 * $s) . '" fill="#64748b" opacity=".18"/>'
+          . '<line x1="' . $x . '" y1="' . $y . '" x2="' . $x . '" y2="' . ($y - 9 * $s) . '" stroke="#8b6a4a" stroke-width="2"/>'
+          . '<circle cx="' . $x . '" cy="' . ($y - 14 * $s) . '" r="' . $r . '" fill="#46a865"/>'
+          . '<circle cx="' . ($x - 2 * $s) . '" cy="' . ($y - 16 * $s) . '" r="' . ($r * .5) . '" fill="#7fd08f" opacity=".85"/></g>';
   };
 
-  $accents = ['#e0313f', '#fed802', '#22c55e', '#38bdf8', '#f97316', '#f43f5e'];
+  $accents = ['#2563eb', '#1d4ed8', '#3b82f6', '#2f6fed', '#1e40af', '#4f7cf7'];
   $heights = [78, 104, 64, 92, 116, 70, 86, 100, 60];
 
   // ── Bangun kavling & objek ──
@@ -71,7 +71,7 @@
           $ring = [$P($fa - .3, $fb - .3), $P($fa + $sw + .3, $fb - .3), $P($fa + $sw + .3, $fb + $sd + .3), $P($fa - .3, $fb + $sd + .3)];
           $g .= '<polygon class="iso-ring" points="' . $pl($ring) . '"/>';
           $shadow = [$P($fa + $sw, $fb), $P($fa + $sw + 1.1, $fb + .3), $P($fa + $sw + 1.1, $fb + $sd + .3), $P($fa + $sw, $fb + $sd)];
-          $g .= '<polygon points="' . $pl($shadow) . '" fill="#000" opacity=".28"/>';
+          $g .= '<polygon points="' . $pl($shadow) . '" fill="#64748b" opacity=".16"/>';
           // badan gedung
           $g .= '<polygon class="iso-f-r" points="' . $pl($bx['right']) . '"/>';
           $g .= '<polygon class="iso-f-l" points="' . $pl($bx['left']) . '"/>';
@@ -95,7 +95,13 @@
               }
           }
           // pintu masuk bercahaya
-          $g .= '<polygon class="iso-door" points="' . $pl([$P($fa + .85, $fb + $sd, 0), $P($fa + 1.35, $fb + $sd, 0), $P($fa + 1.35, $fb + $sd, 12), $P($fa + .85, $fb + $sd, 12)]) . '"/>';
+          $g .= '<polygon class="iso-door" points="' . $pl([$P($fa + .7, $fb + $sd, 0), $P($fa + 1.5, $fb + $sd, 0), $P($fa + 1.5, $fb + $sd, 17), $P($fa + .7, $fb + $sd, 17)]) . '"/>';
+          $g .= '<polygon class="iso-door-r" points="' . $pl([$P($fa + $sw, $fb + .7, 0), $P($fa + $sw, $fb + 1.5, 0), $P($fa + $sw, $fb + 1.5, 17), $P($fa + $sw, $fb + .7, 17)]) . '"/>';
+          // tumpukan kardus & palet di depan pintu
+          foreach ([[1.75, $sd + .25, 0, 9], [2.1, $sd + .25, 0, 9], [1.75, $sd + .25, 9, 8], [.15, $sd + .3, 0, 9]] as [$ca, $cb, $cz, $chh]) {
+              $cr = $box($fa + $ca, $fb + $cb, .32, .32, $cz, $chh);
+              $g .= '<polygon fill="#d98f45" points="' . $pl($cr['right']) . '"/><polygon fill="#eaa75e" points="' . $pl($cr['left']) . '"/><polygon fill="#f6c890" points="' . $pl($cr['top']) . '"/>';
+          }
           // garis neon tepi atap
           $g .= '<polyline class="iso-neon" points="' . $pl([$P($fa, $fb + $sd, $h), $P($fa + $sw, $fb + $sd, $h), $P($fa + $sw, $fb, $h)]) . '"/>';
 
@@ -112,13 +118,13 @@
               $g .= '<polygon class="iso-f-t" points="' . $pl($tw['top']) . '"/>';
               $g .= '<polyline class="iso-neon" points="' . $pl([$tw['left'][3], $tw['left'][2], $tw['right'][3]]) . '"/>';
               [$axx, $ayy] = $P($fa + 1.1, $fb + 1.1, $h + 26);
-              $g .= '<line x1="' . $axx . '" y1="' . $ayy . '" x2="' . $axx . '" y2="' . ($ayy - 24) . '" stroke="#9aa4b2" stroke-width="1.5"/>';
+              $g .= '<line x1="' . $axx . '" y1="' . $ayy . '" x2="' . $axx . '" y2="' . ($ayy - 24) . '" stroke="#94a3b8" stroke-width="1.5"/>';
               $g .= '<circle class="iso-beacon" cx="' . $axx . '" cy="' . ($ayy - 25) . '" r="2.6"/>';
               $topY = min($topY, $ayy - 28);
           } else {
               foreach ([[.4, .5], [1.2, .5], [.4, 1.3]] as [$pa, $pb]) {
                   $ac = $box($fa + $pa, $fb + $pb, .5, .5, $h, 7);
-                  $g .= '<polygon fill="#3a4152" points="' . $pl($ac['right']) . '"/><polygon fill="#2c3240" points="' . $pl($ac['left']) . '"/><polygon fill="#566074" points="' . $pl($ac['top']) . '"/>';
+                  $g .= '<polygon fill="#c3cede" points="' . $pl($ac['right']) . '"/><polygon fill="#dde5f0" points="' . $pl($ac['left']) . '"/><polygon fill="#eef2f8" points="' . $pl($ac['top']) . '"/>';
               }
               [$bxx, $byy] = $P($fa + 1.8, $fb + 1.8, $h);
               $g .= '<circle class="iso-beacon is-y" cx="' . $bxx . '" cy="' . ($byy - 3) . '" r="2.4"/>';
@@ -142,8 +148,8 @@
       for ($c = 0; $c <= $cols; $c++) {
           $a = $c * ($LOT + $RD) + .5; $b = $r * ($LOT + $RD) + .5;
           [$lx, $ly] = $P($a + .45, $b + .45);
-          $objects[] = [$a + $b + .9, '<g class="iso-lamp"><circle cx="' . $lx . '" cy="' . ($ly - 17) . '" r="13" fill="url(#isoLampGlow)"/>'
-              . '<line x1="' . $lx . '" y1="' . $ly . '" x2="' . $lx . '" y2="' . ($ly - 16) . '" stroke="#566074" stroke-width="1.6"/>'
+          $objects[] = [$a + $b + .9, '<g class="iso-lamp"><circle class="iso-glow" cx="' . $lx . '" cy="' . ($ly - 17) . '" r="13" fill="url(#isoLampGlow)"/>'
+              . '<line x1="' . $lx . '" y1="' . $ly . '" x2="' . $lx . '" y2="' . ($ly - 16) . '" stroke="#94a3b8" stroke-width="1.6"/>'
               . '<circle cx="' . $lx . '" cy="' . ($ly - 17) . '" r="2.2" fill="#ffe9a8"/></g>'];
       }
   }
@@ -165,14 +171,14 @@
       $roads[] = [$x1, $y1, $x2, $y2];
   }
   $vehicles = '';
-  $carColors = ['#fed802', '#e0313f', '#e5e7eb', '#38bdf8', '#22c55e', '#f97316'];
+  $carColors = ['#2563eb', '#ffffff', '#1e40af', '#f59e0b', '#ffffff', '#3b82f6'];
   foreach ([[1, false, 11], [count($roads) - 2, true, 14], [2, true, 9.5], [$cols + 1, false, 12.5], [0, false, 16], [$cols + 2, true, 10.5]] as $vi => [$ri, $rev, $dur]) {
       if (! isset($roads[$ri])) continue;
       [$x1, $y1, $x2, $y2] = $roads[$ri];
       $path = $rev ? "M{$x2},{$y2} L{$x1},{$y1}" : "M{$x1},{$y1} L{$x2},{$y2}";
       $col = $carColors[$vi % count($carColors)];
       $vehicles .= '<g class="iso-car"><g><rect x="-7" y="-3.4" width="14" height="6.8" rx="2" fill="' . $col . '"/><rect x="-3" y="-2.6" width="5" height="5.2" rx="1" fill="#0b1220" opacity=".75"/>'
-          . '<circle cx="7.5" cy="-2" r="1.3" fill="#fff7cc"/><circle cx="7.5" cy="2" r="1.3" fill="#fff7cc"/><circle cx="12" cy="0" r="6" fill="url(#isoLampGlow)" opacity=".55"/></g>'
+          . '<circle cx="7.5" cy="-2" r="1.3" fill="#fff7cc"/><circle cx="7.5" cy="2" r="1.3" fill="#fff7cc"/><circle class="iso-glow" cx="12" cy="0" r="6" fill="url(#isoLampGlow)" opacity=".55"/></g>'
           . '<animateMotion dur="' . $dur . 's" repeatCount="indefinite" rotate="auto" begin="-' . ($vi * 2.3) . 's" path="' . $path . '"/></g>';
   }
 
