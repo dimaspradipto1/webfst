@@ -31,6 +31,43 @@
           . '<circle cx="' . ($x - 2 * $s) . '" cy="' . ($y - 16 * $s) . '" r="' . ($r * .5) . '" fill="#7fd08f" opacity=".85"/></g>';
   };
 
+  // ── Kendaraan isometrik 3D (tanpa rotasi, digambar per arah jalan) ──
+  $shade = function ($hex, $f) {
+      $h = ltrim($hex, '#'); $o = '#';
+      for ($k = 0; $k < 3; $k++) {
+          $c = hexdec(substr($h, $k * 2, 2));
+          $c = $f >= 1 ? $c + (255 - $c) * ($f - 1) : $c * $f;
+          $o .= str_pad(dechex((int) max(0, min(255, round($c)))), 2, '0', STR_PAD_LEFT);
+      }
+      return $o;
+  };
+  $veh = function (array $parts, string $dir) use ($hw, $hh, $shade, $pl) {
+      $Q = fn ($a, $b, $z) => [round(($a - $b) * $hw, 2), round(($a + $b) * $hh - $z, 2)];
+      $map = function ($u, $v) use ($dir) {
+          return match ($dir) { 'a+' => [$u, $v], 'a-' => [-$u, -$v], 'b+' => [-$v, $u], default => [$v, -$u] };
+      };
+      $boxes = [];
+      foreach ($parts as [$u0, $u1, $v0, $v1, $z0, $z1, $col]) {
+          [$a0, $b0] = $map($u0, $v0); [$a1, $b1] = $map($u1, $v1);
+          $boxes[] = [min($a0, $a1), max($a0, $a1), min($b0, $b1), max($b0, $b1), $z0, $z1, $col];
+      }
+      usort($boxes, fn ($x, $y) => [round($x[1] + $x[3], 3), $x[4]] <=> [round($y[1] + $y[3], 3), $y[4]]);
+      // bayangan tapak
+      $am = min(array_column($boxes, 0)); $aM = max(array_column($boxes, 1)); $bm = min(array_column($boxes, 2)); $bM = max(array_column($boxes, 3));
+      $svg = '<polygon fill="#0f172a" opacity=".18" points="' . $pl([$Q($am + .06, $bm + .06, 0), $Q($aM + .06, $bm + .06, 0), $Q($aM + .06, $bM + .06, 0), $Q($am + .06, $bM + .06, 0)]) . '"/>';
+      foreach ($boxes as [$a0, $a1, $b0, $b1, $z0, $z1, $col]) {
+          $svg .= '<polygon fill="' . $shade($col, .78) . '" points="' . $pl([$Q($a1, $b0, $z0), $Q($a1, $b1, $z0), $Q($a1, $b1, $z1), $Q($a1, $b0, $z1)]) . '"/>'
+              . '<polygon fill="' . $col . '" points="' . $pl([$Q($a0, $b1, $z0), $Q($a1, $b1, $z0), $Q($a1, $b1, $z1), $Q($a0, $b1, $z1)]) . '"/>'
+              . '<polygon fill="' . $shade($col, 1.15) . '" points="' . $pl([$Q($a0, $b0, $z1), $Q($a1, $b0, $z1), $Q($a1, $b1, $z1), $Q($a0, $b1, $z1)]) . '"/>';
+      }
+      return $svg;
+  };
+  $carParts = fn ($col) => [
+      [-.21, .21, -.095, .095, 1, 5, $col],
+      [-.11, .07, -.08, .08, 5, 9, $col],
+      [.07, .09, -.07, .07, 5.3, 8.6, '#1e293b'],
+  ];
+
   $accents = ['#2563eb', '#1d4ed8', '#3b82f6', '#2f6fed', '#1e40af', '#4f7cf7'];
   $heights = [78, 104, 64, 92, 116, 70, 86, 100, 60];
 
@@ -151,29 +188,29 @@
           $nm = \Illuminate\Support\Str::lower($s->nama);
           $kind = \Illuminate\Support\Str::contains($nm, ['logistik', 'rantai', 'kapal', 'konstruksi', 'pelabuhan', 'gudang']) ? 'container'
               : (\Illuminate\Support\Str::contains($nm, ['produksi', 'ergonomi', 'industri', 'manufaktur', 'mesin', 'material']) ? 'flatbed' : 'box');
-          $dA = $la + 1.5;
-          [$s1x, $s1y] = $P($la + 4.6, $lb + 3.5); [$s2x, $s2y] = $P($dA, $lb + 3.5); [$s3x, $s3y] = $P($dA, $lb + 2.62); [$s4x, $s4y] = $P($la - 1.2, $lb + 3.5);
-          $L1 = 4.6 - 1.5 + .88; $L2 = .88 + 2.7;
-          $dk = round($L1 / ($L1 + $L2), 4);
+          $dA = $la + 1.5; $lane = $lb + 3.3;
+          [$s1x, $s1y] = $P($la + 4.6, $lane); [$s2x, $s2y] = $P($dA, $lane); [$s3x, $s3y] = $P($dA, $lb + 2.62); [$s4x, $s4y] = $P($la - 1.2, $lane);
+          $seg1 = 4.6 - 1.5; $seg2 = $lane - ($lb + 2.62); $seg4 = 1.5 + 1.2;
+          $dk = round(($seg1 + $seg2) / ($seg1 + 2 * $seg2 + $seg4), 4);
+          $t1 = round(.02 + .28 * $seg1 / ($seg1 + $seg2), 4);           // belok masuk basement
+          $t2 = round(.62 + .30 * $seg2 / ($seg2 + $seg4), 4);           // selesai mundur keluar ke jalan
           $tpath = "M{$s1x},{$s1y} L{$s2x},{$s2y} L{$s3x},{$s3y} L{$s2x},{$s2y} L{$s4x},{$s4y}";
-          $sh = '<rect x="-15" y="-3" width="31" height="9" rx="2" fill="#0f172a" opacity=".16"/>';
+          $glass = [.42, .44, -.11, .11, 8, 12, '#1e293b'];
           if ($kind === 'container') {
-              $body = $sh . '<rect x="-17" y="-4.6" width="23" height="9.2" rx="1" fill="' . $acc . '"/>'
-                  . '<path d="M-14 -4.6V4.6M-10 -4.6V4.6M-6 -4.6V4.6M-2 -4.6V4.6M2 -4.6V4.6" stroke="#fff" stroke-opacity=".35" stroke-width=".8"/>'
-                  . '<rect x="-17" y="-4.6" width="23" height="9.2" rx="1" fill="none" stroke="#0f172a" stroke-opacity=".25" stroke-width=".6"/>'
-                  . '<rect x="6.5" y="-1" width="1.5" height="2" fill="#475569"/>'
-                  . '<rect x="8" y="-4" width="7" height="8" rx="1.6" fill="#f8fafc" stroke="#94a3b8" stroke-width=".5"/><rect x="12.4" y="-3.2" width="2" height="6.4" rx=".6" fill="#1e293b"/>';
+              $tp = [[-.48, .42, -.13, .13, 1, 3, '#334155'], [-.48, .18, -.15, .15, 3, 16, $acc], [.21, .42, -.14, .14, 3, 13, '#f8fafc'], $glass];
           } elseif ($kind === 'flatbed') {
-              $body = $sh . '<rect x="-13" y="-4.2" width="18" height="8.4" rx="1" fill="#64748b"/>'
-                  . '<rect x="-11.5" y="-3.4" width="5.5" height="5.5" fill="#eaa75e" stroke="#c27a35" stroke-width=".6"/><rect x="-4.8" y="-2.4" width="5.5" height="5.5" fill="#f6c890" stroke="#c27a35" stroke-width=".6"/>'
-                  . '<rect x="6" y="-4" width="7" height="8" rx="1.6" fill="' . $acc . '"/><rect x="10.4" y="-3.2" width="2" height="6.4" rx=".6" fill="#0f172a" opacity=".8"/>';
+              $tp = [[-.38, .36, -.13, .13, 1, 3, '#334155'], [-.38, .12, -.14, .14, 3, 5, '#64748b'],
+                     [-.33, -.12, -.11, .09, 5, 12, '#eaa75e'], [-.08, .09, -.09, .11, 5, 11, '#f0b874'],
+                     [.15, .36, -.14, .14, 3, 12, $acc], [.36, .38, -.11, .11, 7.5, 11, '#1e293b']];
           } else {
-              $body = $sh . '<rect x="-11" y="-4.4" width="16" height="8.8" rx="1.2" fill="#ffffff" stroke="#cbd5e1" stroke-width=".6"/>'
-                  . '<rect x="-11" y="-.9" width="16" height="1.8" fill="' . $acc . '"/>'
-                  . '<rect x="5.5" y="-4" width="6.5" height="8" rx="1.8" fill="' . $acc . '"/><rect x="9.5" y="-3.2" width="2" height="6.4" rx=".6" fill="#0f172a" opacity=".8"/>';
+              $tp = [[-.38, .36, -.13, .13, 1, 3, '#334155'], [-.38, .12, -.15, .15, 3, 15, '#ffffff'],
+                     [.15, .36, -.14, .14, 3, 12, $acc], [.36, .38, -.11, .11, 7.5, 11, '#1e293b']];
           }
-          $truck = '<g class="iso-truck iso-truck-' . $kind . '" opacity="0"><g transform="scale(1.3)">' . $body . '<circle cx="15.5" cy="-2.6" r="1" fill="#fef3c7"/><circle cx="15.5" cy="2.6" r="1" fill="#fef3c7"/></g>'
-              . '<animateMotion dur="' . $T . 's" begin="' . $beg . '" repeatCount="indefinite" rotate="auto" calcMode="linear"'
+          $vis = fn ($vals) => '<animate attributeName="visibility" calcMode="discrete" dur="' . $T . 's" begin="' . $beg . '" repeatCount="indefinite" values="' . $vals . '" keyTimes="0;' . $t1 . ';' . $t2 . '"/>';
+          $truck = '<g class="iso-truck iso-truck-' . $kind . '" opacity="0">'
+              . '<g>' . $veh($tp, 'a-') . $vis('visible;hidden;visible') . '</g>'
+              . '<g visibility="hidden">' . $veh($tp, 'b-') . $vis('hidden;visible;hidden') . '</g>'
+              . '<animateMotion dur="' . $T . 's" begin="' . $beg . '" repeatCount="indefinite" calcMode="linear"'
               . ' keyPoints="0;0;' . $dk . ';' . $dk . ';1;1" keyTimes="0;.02;.30;.62;.92;1" path="' . $tpath . '"/>'
               . '<animate attributeName="opacity" dur="' . $T . 's" begin="' . $beg . '" repeatCount="indefinite"'
               . ' values="0;1;1;0;0;1;1;0;0" keyTimes="0;.04;.28;.31;.62;.65;.88;.92;1"/></g>';
@@ -205,29 +242,31 @@
 
   // garis tengah jalan + kendaraan
   $roadLines = '';
-  $roads = [];
+  $roads = [];   // [axis, posisi, panjang]
   for ($c = 0; $c <= $cols; $c++) {
       $a = $c * ($LOT + $RD) + .5;
       [$x1, $y1] = $P($a, 0); [$x2, $y2] = $P($a, $H);
       $roadLines .= '<line class="iso-dash" x1="' . $x1 . '" y1="' . $y1 . '" x2="' . $x2 . '" y2="' . $y2 . '"/>';
-      $roads[] = [$x1, $y1, $x2, $y2];
+      $roads[] = ['b', $a, $H];
   }
   for ($r = 0; $r <= $rows; $r++) {
       $b = $r * ($LOT + $RD) + .5;
       [$x1, $y1] = $P(0, $b); [$x2, $y2] = $P($W, $b);
       $roadLines .= '<line class="iso-dash" x1="' . $x1 . '" y1="' . $y1 . '" x2="' . $x2 . '" y2="' . $y2 . '"/>';
-      $roads[] = [$x1, $y1, $x2, $y2];
+      $roads[] = ['a', $b, $W];
   }
   $vehicles = '';
-  $carColors = ['#2563eb', '#ffffff', '#1e40af', '#f59e0b', '#ffffff', '#3b82f6'];
+  $carColors = ['#2563eb', '#f1f5f9', '#1e40af', '#f59e0b', '#e2e8f0', '#3b82f6'];
   foreach ([[1, false, 11], [count($roads) - 2, true, 14], [2, true, 9.5], [$cols + 1, false, 12.5], [0, false, 16], [$cols + 2, true, 10.5]] as $vi => [$ri, $rev, $dur]) {
       if (! isset($roads[$ri])) continue;
-      [$x1, $y1, $x2, $y2] = $roads[$ri];
-      $path = $rev ? "M{$x2},{$y2} L{$x1},{$y1}" : "M{$x1},{$y1} L{$x2},{$y2}";
+      [$ax, $pos, $len] = $roads[$ri];
+      $off = $rev ? .22 : -.22;                       // lajur kiri/kanan sesuai arah
+      $from = $rev ? $len : 0; $to = $rev ? 0 : $len;
+      if ($ax === 'b') { [$x1, $y1] = $P($pos + $off, $from); [$x2, $y2] = $P($pos + $off, $to); $dir = $rev ? 'b-' : 'b+'; }
+      else             { [$x1, $y1] = $P($from, $pos + $off); [$x2, $y2] = $P($to, $pos + $off); $dir = $rev ? 'a-' : 'a+'; }
       $col = $carColors[$vi % count($carColors)];
-      $vehicles .= '<g class="iso-car"><g><rect x="-7" y="-3.4" width="14" height="6.8" rx="2" fill="' . $col . '"/><rect x="-3" y="-2.6" width="5" height="5.2" rx="1" fill="#0b1220" opacity=".75"/>'
-          . '<circle cx="7.5" cy="-2" r="1.3" fill="#fff7cc"/><circle cx="7.5" cy="2" r="1.3" fill="#fff7cc"/><circle class="iso-glow" cx="12" cy="0" r="6" fill="url(#isoLampGlow)" opacity=".55"/></g>'
-          . '<animateMotion dur="' . $dur . 's" repeatCount="indefinite" rotate="auto" begin="-' . ($vi * 2.3) . 's" path="' . $path . '"/></g>';
+      $vehicles .= '<g class="iso-car">' . $veh($carParts($col), $dir)
+          . '<animateMotion dur="' . $dur . 's" repeatCount="indefinite" begin="-' . ($vi * 2.3) . 's" path="M' . $x1 . ',' . $y1 . ' L' . $x2 . ',' . $y2 . '"/></g>';
   }
 
   // papan dasar (diorama) + viewBox
