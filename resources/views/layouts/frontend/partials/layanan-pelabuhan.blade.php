@@ -35,7 +35,7 @@
 
   // ── Kontainer ──
   $CL = 1.6; $CW = .62; $CH = 30;
-  $palette = ['#9f1521', '#046b26', '#fed802', '#e5e7eb', '#9f1521', '#046b26', '#64748b', '#fed802'];
+  $palette = ['#9f1521', '#fed802', '#e5e7eb', '#5c0b13', '#9f1521', '#64748b', '#fed802', '#d97706'];
   $cont = function ($ac, $bc, $z0, $col, $item = null) use ($CL, $CW, $CH, $K, $blk, $faceB, $faceA) {
       $a0 = $ac - $CL / 2; $a1 = $ac + $CL / 2; $b0 = $bc - $CW / 2; $b1 = $bc + $CW / 2;
       $len = round($CL * $K, 1); $wid = round($CW * $K, 1);
@@ -98,7 +98,7 @@
 
   // ── Crane (2 unit) ──
   $park = [1.9, 16.1];
-  $B0 = 4.5; $Z0 = 92;
+  $B0 = 6.2; $Z0 = 70;
   $Y = '#fed802';
   $craneA = function ($ac) use ($blk, $Y) {
       $s = '';
@@ -115,18 +115,18 @@
       return $s;
   };
   $craneB = function ($ac) use ($blk, $P, $Y, $faceB) {
-      $s = $blk($ac - .35, $ac + .35, .3, 9.6, 103, 110, $Y);
+      $s = $blk($ac - .35, $ac + .35, .3, 9.6, 106, 113, $Y);
       // A-frame & kabel penahan
-      $s .= $blk($ac - .12, $ac + .12, 4.15, 4.4, 110, 142, $Y);
-      [$tx, $ty] = $P($ac, 4.27, 142); [$fx, $fy] = $P($ac, 9.5, 110); [$bx, $by] = $P($ac, .4, 110);
+      $s .= $blk($ac - .12, $ac + .12, 4.15, 4.4, 113, 145, $Y);
+      [$tx, $ty] = $P($ac, 4.27, 145); [$fx, $fy] = $P($ac, 9.5, 113); [$bx, $by] = $P($ac, .4, 113);
       $s .= '<path d="M' . $tx . ' ' . $ty . 'L' . $fx . ' ' . $fy . 'M' . $tx . ' ' . $ty . 'L' . $bx . ' ' . $by . '" stroke="#e5e7eb" stroke-width="1.1" opacity=".8"/>';
-      $s .= $blk($ac - .55, $ac + .55, 3.0, 4.1, 110, 124, '#f3f4f6');
-      $s .= '<g transform="' . $faceB($ac - .55, 4.1, 110) . '"><rect x="4" y="-11" width="12" height="6" fill="#1e293b"/><text x="34" y="-4.5" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-weight="900" font-size="7.5" fill="#9f1521">FST</text></g>';
-      [$lx, $ly] = $P($ac, 9.55, 110);
+      $s .= $blk($ac - .55, $ac + .55, 3.0, 4.1, 113, 127, '#f3f4f6');
+      $s .= '<g transform="' . $faceB($ac - .55, 4.1, 113) . '"><rect x="4" y="-11" width="12" height="6" fill="#1e293b"/><text x="34" y="-4.5" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-weight="900" font-size="7.5" fill="#9f1521">FST</text></g>';
+      [$lx, $ly] = $P($ac, 9.55, 113);
       $s .= '<circle class="pt-beacon" cx="' . $lx . '" cy="' . ($ly - 3) . '" r="2.4"/>';
       return $s;
   };
-  $trolley = fn ($ac) => $blk($ac - .38, $ac + .38, $B0 - .32, $B0 + .32, 96, 103, '#374151');
+  $trolley = fn ($ac) => $blk($ac - .38, $ac + .38, $B0 - .32, $B0 + .32, 101.5, 106, '#374151');
   $spreader = fn ($ac) => $blk($ac - .85, $ac + .85, $B0 - .33, $B0 + .33, $Z0, $Z0 + 3, '#f59e0b');
 
   // ── Kapal ──
@@ -223,12 +223,14 @@
               <g class="pt-bridge">{!! $bridge !!}</g>
             </g>
             @foreach([0, 1] as $c)
+              <g id="ptTrol{{ $c }}">{!! $trolley($park[$c]) !!}</g>
+            @endforeach
+            @foreach([0, 1] as $c)
               <g id="ptCraneB{{ $c }}">{!! $craneB($park[$c]) !!}</g>
             @endforeach
             <g id="ptCarry"></g>
             @foreach([0, 1] as $c)
               <line class="pt-cable" id="ptCab{{ $c }}a"/><line class="pt-cable" id="ptCab{{ $c }}b"/>
-              <g id="ptTrol{{ $c }}">{!! $trolley($park[$c]) !!}</g>
               <g id="ptSpr{{ $c }}">{!! $spreader($park[$c]) !!}</g>
             @endforeach
             <g class="pt-lamps">{!! $lamps !!}</g>
@@ -282,7 +284,7 @@
   if (!root) return;
   var HW = +root.dataset.hw, HH = +root.dataset.hh, N = +root.dataset.n;
   var data = JSON.parse(document.getElementById('ptData').textContent || '[]');
-  var CH = {{ $CH }}, DECK = {{ $DECK }}, B0 = {{ $B0 }}, Z0 = {{ $Z0 }}, TRAVEL = 94, PARK = [{{ $park[0] }}, {{ $park[1] }}];
+  var CH = {{ $CH }}, DECK = {{ $DECK }}, B0 = {{ $B0 }}, Z0 = {{ $Z0 }}, TRAVEL = 90, PARKZ = 70, PARK = [{{ $park[0] }}, {{ $park[1] }}];
   var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var SPEED = reduce ? 0.35 : 1;
   var $ = function (id) { return document.getElementById(id); };
@@ -300,7 +302,7 @@
 
   // ── crane ──
   var cranes = [0, 1].map(function (c) {
-    return { a0: PARK[c], a: PARK[c], tb: B0, hz: TRAVEL, load: null,
+    return { a0: PARK[c], a: PARK[c], tb: B0, hz: PARKZ, load: null,
       A: $('ptCraneA' + c), B: $('ptCraneB' + c), T: $('ptTrol' + c), Sp: $('ptSpr' + c), L1: $('ptCab' + c + 'a'), L2: $('ptCab' + c + 'b') };
   });
   function draw(cr) {
@@ -310,7 +312,7 @@
     cr.T.setAttribute('transform', D(da, cr.tb - B0, 0));
     cr.Sp.setAttribute('transform', D(da, cr.tb - B0, cr.hz - Z0));
     [[cr.L1, -.3], [cr.L2, .3]].forEach(function (p) {
-      var s = S(cr.a + p[1], cr.tb, 96), e = S(cr.a + p[1], cr.tb, cr.hz + 3);
+      var s = S(cr.a + p[1], cr.tb, 101.5), e = S(cr.a + p[1], cr.tb, cr.hz + 3);
       p[0].setAttribute('x1', s[0]); p[0].setAttribute('y1', s[1]); p[0].setAttribute('x2', e[0]); p[0].setAttribute('y2', e[1]);
     });
     if (cr.load) cr.load.el.setAttribute('transform', D(cr.a - cr.load.ha, cr.tb - cr.load.hb, cr.hz - CH));
@@ -410,7 +412,9 @@
       loaded++; ld.textContent = loaded + '/' + N; setBox(ct.k, 'done'); manCount.textContent = loaded + '/' + boxes.length;
       await hoist(cr, TRAVEL);
     }
+    await hoist(cr, TRAVEL);
     await moveTo(cr, PARK[c], B0);
+    await hoist(cr, PARKZ);
   }
 
   async function cycle() {

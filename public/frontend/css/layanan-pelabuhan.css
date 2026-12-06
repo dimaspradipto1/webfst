@@ -1,7 +1,11 @@
 /* =======================================================
    LAYANAN TERKAIT — Pelabuhan Layanan FST (isometrik)
 ======================================================= */
-.pt-section { padding-bottom: 46px; }
+.pt-section {
+    padding-bottom: 46px;
+    background: radial-gradient(circle at 50% 12%, #4a0910 0%, #2a0509 50%, #140205 100%) !important;
+}
+.pt-section::before { background-image: radial-gradient(rgba(254,216,2,.07) 1px, transparent 1px), radial-gradient(rgba(255,255,255,.04) 1px, transparent 1px) !important; }
 .pt-man-col { position: relative; }
 @media (min-width: 992px) { .pt-man-col .pt-man { position: absolute; inset: 0 calc(var(--bs-gutter-x) * .5); height: auto; min-height: 0; } }
 .pt-stage {
@@ -10,20 +14,20 @@
     overflow: hidden;
     border: 1px solid rgba(254,216,2,.22);
     background:
-        radial-gradient(ellipse 70% 60% at 30% 20%, rgba(4,107,38,.35), transparent 70%),
-        linear-gradient(180deg, #03230f 0%, #021a0b 100%);
+        radial-gradient(ellipse 70% 60% at 30% 20%, rgba(159,21,33,.35), transparent 70%),
+        linear-gradient(180deg, #24050a 0%, #160307 100%);
     box-shadow: 0 30px 70px rgba(0,0,0,.45), inset 0 0 0 1px rgba(255,255,255,.03);
 }
 .pt-svg { display: block; width: 100%; height: auto; overflow: hidden; }
 
 /* Darat & laut */
-.pt-sea { fill: #0b4a4a; }
-.pt-wave { stroke: #5eead4; stroke-width: 1.4; stroke-dasharray: 10 26; opacity: .35; animation: ptWave 7s linear infinite; }
+.pt-sea { fill: #0e3a52; }
+.pt-wave { stroke: #7dd3fc; stroke-width: 1.4; stroke-dasharray: 10 26; opacity: .35; animation: ptWave 7s linear infinite; }
 @keyframes ptWave { to { stroke-dashoffset: -144; } }
-.pt-land { fill: #2b3a31; }
-.pt-road { fill: #222b25; }
-.pt-wall-a { fill: #1b241e; }
-.pt-wall-b { fill: #37473d; }
+.pt-land { fill: #34302f; }
+.pt-road { fill: #262222; }
+.pt-wall-a { fill: #1d1a1a; }
+.pt-wall-b { fill: #3d3736; }
 .pt-rail { stroke: #9ca3af; stroke-width: 1.6; opacity: .75; }
 .pt-edge { stroke: #fed802; stroke-width: 2.4; stroke-dasharray: 10 8; opacity: .85; }
 .pt-slot { fill: none; stroke: #fed802; stroke-width: 1; opacity: .28; }
@@ -44,19 +48,19 @@
     display: inline-flex; align-items: center; gap: 7px;
     padding: 6px 12px; border-radius: 9px;
     font: 700 11px "JetBrains Mono", Consolas, monospace; letter-spacing: .06em;
-    color: #f3f4f6; background: rgba(2,20,9,.78); border: 1px solid rgba(254,216,2,.25);
+    color: #f3f4f6; background: rgba(26,4,8,.8); border: 1px solid rgba(254,216,2,.25);
     backdrop-filter: blur(6px);
 }
 .pt-hud b { color: #fed802; font-weight: 700; }
 .pt-hud i.bi { color: #fed802; }
-.pt-live { width: 8px; height: 8px; border-radius: 50%; background: #22c55e; box-shadow: 0 0 0 3px rgba(34,197,94,.25); animation: ptBlink 1.6s infinite; }
+.pt-live { width: 8px; height: 8px; border-radius: 50%; background: #fed802; box-shadow: 0 0 0 3px rgba(254,216,2,.25); animation: ptBlink 1.6s infinite; }
 .pt-hint { position: absolute; right: 16px; bottom: 14px; font: 11px "JetBrains Mono", Consolas, monospace; color: rgba(255,255,255,.55); pointer-events: none; }
 
 /* Manifest muatan (panel kanan) */
 .pt-man {
     height: 100%; min-height: 360px; display: flex; flex-direction: column;
     border-radius: 22px; overflow: hidden;
-    background: rgba(2,20,9,.82); border: 1px solid rgba(254,216,2,.22);
+    background: rgba(26,4,8,.85); border: 1px solid rgba(254,216,2,.22);
     box-shadow: 0 30px 70px rgba(0,0,0,.35);
 }
 .pt-man-head {
@@ -99,7 +103,7 @@
 .pt-box.is-wait .pt-box-st { color: #94a3b8; }
 .pt-box.is-load { opacity: 1; filter: none; box-shadow: 0 0 0 2px #fed802, 0 0 18px rgba(254,216,2,.45); animation: ptPulse 1s ease-in-out infinite; }
 .pt-box.is-load .pt-box-st { color: #b45309; }
-.pt-box.is-done .pt-box-st { color: #046b26; }
+.pt-box.is-done .pt-box-st { color: #9f1521; }
 .pt-box.is-new { animation: ptDrop .6s cubic-bezier(.2,.9,.25,1.2) both; }
 .pt-box.is-sel { box-shadow: 0 0 0 2px #fed802, 0 0 22px rgba(254,216,2,.55); }
 @keyframes ptPulse { 50% { box-shadow: 0 0 0 2px #fed802, 0 0 6px rgba(254,216,2,.2); } }
