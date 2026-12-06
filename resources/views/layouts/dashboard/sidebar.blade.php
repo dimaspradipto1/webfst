@@ -73,7 +73,7 @@
               </li>
               <li>
                 <a href="{{ route('visimisi.index') }}" class="{{ Route::is('visimisi.*') ? 'active' : '' }}">
-                  <i class="bi bi-circle"></i><span>Visi & Misi</span>
+                  <i class="bi bi-circle"></i><span>Visi, Misi &amp; Tujuan</span>
                 </a>
               </li>
               <li>

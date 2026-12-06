@@ -1,0 +1,104 @@
+/* ═══════════════════════════════════════════════
+   VISI • MISI • TUJUAN • SASARAN — FST (maroon & kuning)
+   Dipakai di frontend (/visi-misi) dan pratinjau admin.
+═══════════════════════════════════════════════ */
+.vmx-stage {
+  position: relative;
+  overflow: hidden;
+  padding: 64px 0 72px;
+  color: #fff;
+  background:
+    radial-gradient(ellipse 60% 45% at 15% 0%, rgba(254, 216, 2, .14), transparent 70%),
+    radial-gradient(ellipse 55% 50% at 100% 100%, rgba(0, 0, 0, .35), transparent 70%),
+    linear-gradient(160deg, #b81a28 0%, #9f1521 38%, #6d0d16 100%);
+}
+.vmx-stage::before {           /* garis-garis halus seperti konsep */
+  content: "";
+  position: absolute; inset: 0;
+  background:
+    repeating-linear-gradient(172deg, rgba(255,255,255,.05) 0 1px, transparent 1px 46px),
+    repeating-linear-gradient(8deg, rgba(255,255,255,.035) 0 1px, transparent 1px 70px);
+  pointer-events: none;
+}
+.vmx-stage::after {            /* sorot cahaya di bagian atas */
+  content: "";
+  position: absolute; left: 0; right: 0; top: 0; height: 160px;
+  background: linear-gradient(180deg, rgba(255,255,255,.10), transparent);
+  pointer-events: none;
+}
+.vmx-wrap { position: relative; z-index: 1; max-width: 860px; margin: 0 auto; padding: 0 16px; }
+
+.vmx-intro { text-align: center; margin-bottom: 34px; }
+.vmx-intro h2 { color: #fff; font-weight: 800; font-size: clamp(24px, 3.2vw, 34px); margin: 0 0 8px; }
+.vmx-intro h2 em { color: #FED802; font-style: normal; }
+.vmx-intro p { color: rgba(255,255,255,.78); max-width: 620px; margin: 0 auto; font-size: 15px; }
+
+.vmx-nav { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 18px; }
+.vmx-nav a {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 6px 14px; border-radius: 999px;
+  border: 1px solid rgba(255,255,255,.28); color: #fff; text-decoration: none;
+  font-size: 13px; font-weight: 600; background: rgba(0,0,0,.15);
+  transition: background .2s, color .2s, border-color .2s;
+}
+.vmx-nav a:hover { background: #FED802; color: #3b0a0f; border-color: #FED802; }
+
+.vmx-block { margin-bottom: 26px; scroll-margin-top: 110px; }
+.vmx-block:last-child { margin-bottom: 0; }
+.vmx-pill {
+  display: table; margin: 0 auto 14px;
+  padding: 8px 22px; border-radius: 999px;
+  background: #FED802; color: #3b0a0f;
+  font-weight: 800; font-size: 13px; letter-spacing: 1.2px; text-transform: uppercase;
+  box-shadow: 0 6px 18px rgba(0,0,0,.25), inset 0 -2px 0 rgba(0,0,0,.08);
+}
+.vmx-pill i { margin-right: 7px; }
+
+.vmx-box {
+  background: rgba(30, 4, 8, .42);
+  border: 1px solid rgba(255,255,255,.16);
+  border-radius: 16px;
+  padding: 22px 30px;
+  box-shadow: 0 14px 34px rgba(0,0,0,.22), inset 0 1px 0 rgba(255,255,255,.06);
+  backdrop-filter: blur(2px);
+}
+.vmx-visi {
+  text-align: center; font-style: italic; font-weight: 700;
+  font-size: clamp(17px, 2vw, 21px); line-height: 1.6; margin: 0;
+}
+.vmx-visi + .vmx-visi { margin-top: 10px; }
+
+.vmx-list { margin: 0; padding: 0; list-style: none; counter-reset: vmx; }
+.vmx-list li {
+  counter-increment: vmx;
+  position: relative;
+  padding: 6px 0 6px 40px;
+  font-size: 15px; line-height: 1.7; color: rgba(255,255,255,.95);
+}
+.vmx-list li + li { border-top: 1px dashed rgba(255,255,255,.12); }
+.vmx-list li::before {
+  content: counter(vmx);
+  position: absolute; left: 0; top: 8px;
+  width: 26px; height: 26px; border-radius: 8px;
+  display: grid; place-items: center;
+  background: rgba(254, 216, 2, .16); color: #FED802;
+  border: 1px solid rgba(254, 216, 2, .45);
+  font-size: 12.5px; font-weight: 800;
+}
+.vmx-empty { text-align: center; color: rgba(255,255,255,.55); font-style: italic; margin: 0; font-size: 14px; }
+
+@media (max-width: 575.98px) {
+  .vmx-stage { padding: 44px 0 52px; }
+  .vmx-box { padding: 18px 18px; }
+  .vmx-list li { padding-left: 36px; font-size: 14px; }
+}
+
+/* Versi ringkas untuk pratinjau admin */
+.vmx-stage.vmx-compact { padding: 26px 0 30px; border-radius: 14px; }
+.vmx-compact .vmx-wrap { padding: 0 14px; }
+.vmx-compact .vmx-block { margin-bottom: 16px; }
+.vmx-compact .vmx-pill { font-size: 10.5px; padding: 5px 14px; margin-bottom: 9px; }
+.vmx-compact .vmx-box { padding: 13px 16px; border-radius: 12px; }
+.vmx-compact .vmx-visi { font-size: 14px; }
+.vmx-compact .vmx-list li { font-size: 12px; line-height: 1.55; padding: 4px 0 4px 30px; }
+.vmx-compact .vmx-list li::before { width: 20px; height: 20px; font-size: 10.5px; border-radius: 6px; top: 5px; }

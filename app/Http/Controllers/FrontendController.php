@@ -452,10 +452,21 @@ class FrontendController extends Controller
     public function visiMisi()
     {
         $about = About::first();
-        $visiMisis = VisiMisi::orderBy('urutan')->get()->groupBy('tipe');
-        $nilaiPerusahaans = NilaiPerusahaan::orderBy('urutan')->get();
+        $grouped = VisiMisi::orderBy('urutan')->orderBy('id')->get()->groupBy('tipe');
+        $fallback = \Database\Seeders\VisiMisiSeeder::items();
 
-        return view('layouts.frontend.visi-misi', compact('about', 'visiMisis', 'nilaiPerusahaans'));
+        $sections = [];
+        foreach (VisiMisi::SECTIONS as $tipe => $meta) {
+            $items = ($grouped[$tipe] ?? collect())
+                ->map(fn ($v) => trim(strip_tags(html_entity_decode($v->isi ?? ''))))
+                ->filter()->values()->all();
+            if (! $items && in_array($tipe, ['visi', 'misi'], true)) {
+                $items = $fallback[$tipe];
+            }
+            $sections[$tipe] = $meta + ['items' => $items];
+        }
+
+        return view('layouts.frontend.visi-misi', compact('about', 'sections'));
     }
 
     public function sejarah()
