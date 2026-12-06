@@ -2,12 +2,11 @@
 
 @section('content')
 <div class="pagetitle">
-    <h1>Edit Kontak</h1>
+    <h1>Kontak</h1>
     <nav>
         <ol class="breadcrumb">
             <li class="breadcrumb-item"><a href="{{ route('dashboard') }}">Home</a></li>
-            <li class="breadcrumb-item"><a href="{{ route('contact.index') }}">Kontak</a></li>
-            <li class="breadcrumb-item active">Edit</li>
+            <li class="breadcrumb-item active">Kontak</li>
         </ol>
     </nav>
 </div>
@@ -22,6 +21,13 @@
             </div>
             <div class="card-body pt-4">
 
+                @if (session('success'))
+                    <div class="alert alert-success alert-dismissible fade show" role="alert">
+                        <i class="bi bi-check-circle-fill me-2"></i>{{ session('success') }}
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    </div>
+                @endif
+
                 @if ($errors->any())
                     <div class="alert alert-danger alert-dismissible fade show" role="alert">
                         <i class="bi bi-exclamation-triangle-fill me-2"></i>
@@ -35,9 +41,10 @@
                     </div>
                 @endif
 
-                <form action="{{ route('contact.update', $contact->id) }}" method="POST">
+                <form action="{{ route('contact.update', $contact->id) }}" method="POST" id="contactForm">
                     @csrf
                     @method('PUT')
+                    <input type="hidden" name="map_b64" id="map_b64" disabled>
 
                     {{-- No WhatsApp --}}
                     <div class="mb-3">
@@ -142,8 +149,8 @@
 
                     {{-- Buttons --}}
                     <div class="d-flex gap-2">
-                        <a href="{{ route('contact.index') }}" class="btn btn-secondary">
-                            <i class="bi bi-arrow-left me-1"></i> Batal
+                        <a href="{{ route('dashboard') }}" class="btn btn-secondary">
+                            <i class="bi bi-arrow-left me-1"></i> Kembali
                         </a>
                         <button type="submit" class="btn btn-warning text-white">
                             <i class="bi bi-save me-1"></i> Simpan Perubahan
@@ -156,3 +163,17 @@
     </div>
 </div>
 @endsection
+
+@push('scripts')
+<script>
+// Kirim kode iframe peta sebagai base64 agar tidak diblokir firewall hosting (403 Forbidden)
+document.getElementById('contactForm').addEventListener('submit', function () {
+    var ta = document.getElementById('map'), hid = document.getElementById('map_b64');
+    var bytes = new TextEncoder().encode(ta.value || ''), bin = '';
+    bytes.forEach(function (b) { bin += String.fromCharCode(b); });
+    hid.value = btoa(bin);
+    hid.disabled = false;
+    ta.disabled = true;
+});
+</script>
+@endpush

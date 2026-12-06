@@ -17,6 +17,7 @@ class ContactRequest extends FormRequest
             'latitude' => ['nullable', 'string', 'max:255'],
             'longitude' => ['nullable', 'string', 'max:255'],
             'map' => ['nullable', 'string'],
+            'map_b64' => ['nullable', 'string'],
             'no_wa' => ['nullable', 'string', 'max:20'],
             'email' => ['nullable', 'email', 'max:255'],
             'alamat' => ['nullable', 'string'],

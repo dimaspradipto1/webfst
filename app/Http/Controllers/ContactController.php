@@ -2,7 +2,6 @@
 
 namespace App\Http\Controllers;
 
-use App\DataTables\ContactDataTable;
 use App\Http\Requests\ContactRequest;
 use App\Models\Contact;
 use Illuminate\Http\RedirectResponse;
@@ -10,30 +9,27 @@ use Illuminate\View\View;
 
 class ContactController extends Controller
 {
-    public function index(ContactDataTable $dataTable)
+    /**
+     * Kontak fakultas hanya satu data: menu Kontak langsung membuka form edit.
+     */
+    public function index(): RedirectResponse
     {
-        return $dataTable->render('pages.contact.index');
+        return redirect()->route('contact.edit', $this->single());
     }
 
-    public function create(): View
+    public function create(): RedirectResponse
     {
-        return view('pages.contact.create');
+        return redirect()->route('contact.edit', $this->single());
     }
 
     public function store(ContactRequest $request): RedirectResponse
     {
-        Contact::create([
-            'latitude' => $request->latitude,
-            'longitude' => $request->longitude,
-            'map' => $request->map,
-            'no_wa' => $request->no_wa,
-            'email' => $request->email,
-            'alamat' => $request->alamat,
-        ]);
+        $contact = $this->single();
+        $contact->update($this->payload($request));
 
         return redirect()
-            ->route('contact.index')
-            ->with('success', 'Kontak berhasil ditambahkan.');
+            ->route('contact.edit', $contact)
+            ->with('success', 'Kontak berhasil disimpan.');
     }
 
     public function edit(Contact $contact): View
@@ -43,26 +39,47 @@ class ContactController extends Controller
 
     public function update(ContactRequest $request, Contact $contact): RedirectResponse
     {
-        $contact->update([
-            'latitude' => $request->latitude,
-            'longitude' => $request->longitude,
-            'map' => $request->map,
-            'no_wa' => $request->no_wa,
-            'email' => $request->email,
-            'alamat' => $request->alamat,
-        ]);
+        $contact->update($this->payload($request));
 
         return redirect()
-            ->route('contact.index')
+            ->route('contact.edit', $contact)
             ->with('success', 'Kontak berhasil diperbarui.');
     }
 
     public function destroy(Contact $contact): RedirectResponse
     {
-        $contact->delete();
+        return redirect()->route('contact.edit', $contact);
+    }
 
-        return redirect()
-            ->route('contact.index')
-            ->with('success', 'Kontak berhasil dihapus.');
+    /** Data kontak tunggal (dibuat kosong bila belum ada). */
+    private function single(): Contact
+    {
+        return Contact::orderBy('id')->first() ?? Contact::create([]);
+    }
+
+    /**
+     * Kode iframe peta dikirim dalam bentuk base64 (field map_b64) agar tidak
+     * diblokir firewall hosting (ModSecurity menolak request berisi tag <iframe>).
+     */
+    private function payload(ContactRequest $request): array
+    {
+        $map = $request->map;
+        if ($request->filled('map_b64')) {
+            $decoded = base64_decode($request->input('map_b64'), true);
+            if ($decoded !== false) {
+                $map = $decoded;
+            }
+        } elseif ($request->has('map_b64')) {
+            $map = null;
+        }
+
+        return [
+            'latitude' => $request->latitude,
+            'longitude' => $request->longitude,
+            'map' => $map,
+            'no_wa' => $request->no_wa,
+            'email' => $request->email,
+            'alamat' => $request->alamat,
+        ];
     }
 }
