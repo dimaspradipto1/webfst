@@ -44,7 +44,6 @@ use App\Models\TemplateDokumen;
 use App\Models\TemplateDokumenSetting;
 use App\Models\TenagaPendidik;
 use App\Models\Testimonial;
-use App\Models\TriDharma;
 use App\Models\Unduhan;
 use App\Models\VisiMisi;
 use Illuminate\Http\Request;
@@ -56,9 +55,7 @@ class FrontendController extends Controller
     public function homepage(Request $request)
     {
         $banners = Banner::where('aktif', true)->orderBy('urutan')->get();
-        $features = Feature::orderBy('urutan')->get();
         $saranas = Sarana::where('is_active', true)->withCount('images')->with('images')->orderBy('urutan')->get();
-        $triDharmas = TriDharma::where('is_active', true)->orderBy('urutan')->get();
         $tenagaPendidiks = TenagaPendidik::with('layanan')->where('is_active', true)->orderBy('urutan')->get();
         $layanans = Layanan::where('aktif', true)->orderBy('urutan')->get();
         $partners = Partner::where('aktif', true)->orderBy('urutan')->get();
@@ -153,9 +150,7 @@ class FrontendController extends Controller
 
         return view('layouts.frontend.homepage', compact(
             'banners',
-            'features',
             'saranas',
-            'triDharmas',
             'tenagaPendidiks',
             'layanans',
             'partners',
