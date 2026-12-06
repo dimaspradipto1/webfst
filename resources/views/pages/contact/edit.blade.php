@@ -12,7 +12,7 @@
 </div>
 
 <div class="row">
-    <div class="col-lg-7 col-md-9">
+    <div class="col-12">
         <div class="card shadow-sm">
             <div class="card-header py-3">
                 <h5 class="mb-0 fw-semibold">
@@ -46,8 +46,9 @@
                     @method('PUT')
                     <input type="hidden" name="map_b64" id="map_b64" disabled>
 
+                    <div class="row">
                     {{-- No WhatsApp --}}
-                    <div class="mb-3">
+                    <div class="col-md-6 mb-3">
                         <label for="no_wa" class="form-label fw-semibold">
                             Nomor WhatsApp
                             <span class="badge bg-secondary fw-normal ms-1" style="font-size:10px">Opsional</span>
@@ -64,7 +65,7 @@
                     </div>
 
                     {{-- Email --}}
-                    <div class="mb-3">
+                    <div class="col-md-6 mb-3">
                         <label for="email" class="form-label fw-semibold">
                             Email
                             <span class="badge bg-secondary fw-normal ms-1" style="font-size:10px">Opsional</span>
@@ -80,8 +81,11 @@
                         @enderror
                     </div>
 
+                    </div>
+
+                    <div class="row">
                     {{-- Alamat --}}
-                    <div class="mb-3">
+                    <div class="col-md-6 mb-3">
                         <label for="alamat" class="form-label fw-semibold">
                             Alamat
                             <span class="badge bg-secondary fw-normal ms-1" style="font-size:10px">Opsional</span>
@@ -94,6 +98,24 @@
                         @error('alamat')
                             <div class="invalid-feedback">{{ $message }}</div>
                         @enderror
+                    </div>
+
+                    {{-- Jam Operasional --}}
+                    <div class="col-md-6 mb-3">
+                        <label for="jam_operasional" class="form-label fw-semibold">
+                            Jam Operasional
+                            <span class="badge bg-secondary fw-normal ms-1" style="font-size:10px">Opsional</span>
+                        </label>
+                        <textarea id="jam_operasional"
+                                  name="jam_operasional"
+                                  class="form-control @error('jam_operasional') is-invalid @enderror"
+                                  rows="3"
+                                  placeholder="Contoh: Senin – Jumat: 08.00 – 16.00 WIB&#10;Sabtu: 08.00 – 13.00 WIB">{{ old('jam_operasional', $contact->jam_operasional) }}</textarea>
+                        <div class="form-text">Tampil di footer dan halaman Kontak. Gunakan baris baru untuk tiap jadwal.</div>
+                        @error('jam_operasional')
+                            <div class="invalid-feedback">{{ $message }}</div>
+                        @enderror
+                    </div>
                     </div>
 
                     {{-- Latitude & Longitude --}}

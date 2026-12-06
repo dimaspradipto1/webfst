@@ -80,6 +80,7 @@ class ContactController extends Controller
             'no_wa' => $request->no_wa,
             'email' => $request->email,
             'alamat' => $request->alamat,
+            'jam_operasional' => $request->jam_operasional,
         ];
     }
 }

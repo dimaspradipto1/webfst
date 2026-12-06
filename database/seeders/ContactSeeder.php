@@ -21,6 +21,7 @@ class ContactSeeder extends Seeder
             'no_wa' => '6281234567890',
             'email' => 'info@fst.ac.id',
             'alamat' => 'Gedung Fakultas Sains dan Teknologi (FST), Kampus Terpadu, Indonesia',
+            'jam_operasional' => 'Senin – Sabtu: 08.00 – 17.00 WIB',
         ]);
     }
 }

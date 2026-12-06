@@ -15,5 +15,6 @@ class Contact extends Model
         'no_wa',
         'email',
         'alamat',
+        'jam_operasional',
     ];
 }
