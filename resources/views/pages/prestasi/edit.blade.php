@@ -117,7 +117,7 @@
                                 <option value="Nasional" {{ old('tingkat', $prestasi->tingkat) === 'Nasional' ? 'selected' : '' }}>Nasional</option>
                                 <option value="Internasional" {{ old('tingkat', $prestasi->tingkat) === 'Internasional' ? 'selected' : '' }}>Internasional</option>
                                 <option value="Provinsi / Wilayah" {{ old('tingkat', $prestasi->tingkat) === 'Provinsi / Wilayah' ? 'selected' : '' }}>Provinsi / Wilayah</option>
-                                <option value="Universitas" {{ old('tingkat', $prestasi->tingkat) === 'Universitas' ? 'selected' : '' }}>FST / Lokal</option>
+                                <option value="Universitas" {{ old('tingkat', $prestasi->tingkat) === 'Universitas' ? 'selected' : '' }}>Lokal</option>
                             </select>
                             @error('tingkat')
                                 <div class="invalid-feedback">{{ $message }}</div>
