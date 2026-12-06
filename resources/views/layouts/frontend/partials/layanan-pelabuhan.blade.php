@@ -62,9 +62,9 @@
   // ── Slot lapangan penumpukan & dek kapal ──
   $yardCols = [[1.9, 3.8, 5.7, 7.6], [10.4, 12.3, 14.2, 16.1]];
   $yardRows = [2.45, 1.6];                 // depan, tengah (layanan); baris belakang .75 = dekorasi
-  $shipCols = [[3.3, 5.0, 6.7, 8.4], [10.5, 12.15, 13.8]];
+  $shipCols = [[3.5, 5.2, 6.9, 8.55], [10.5, 12.15, 13.8]];
   $shipRows = [6.76, 7.51, 8.26];
-  $DECK = 24;
+  $SHIPDECK = 34; $TIERS = 2; $DECK = $SHIPDECK + $TIERS * 30;   // kontainer layanan ditaruh di atas tumpukan
 
   $svc = [];  // data kontainer layanan
   $used = [];
@@ -98,7 +98,7 @@
 
   // ── Crane (2 unit) ──
   $park = [1.9, 16.1];
-  $B0 = 6.2; $Z0 = 110;
+  $B0 = 6.2; $Z0 = 130;
   $Y = '#fed802';
   // tinggi crane (gaya STS): kaki 140, portal 134–141, trolley 141.5–146, boom 146–153
   $craneA = function ($ac) use ($blk, $P, $Y) {
@@ -137,7 +137,7 @@
   $spreader = fn ($ac) => $blk($ac - .85, $ac + .85, $B0 - .33, $B0 + .33, $Z0, $Z0 + 3, '#f59e0b');
 
   // ── Kapal: lambung 3D (haluan runcing & naik, lambung melebar), anjungan di buritan ──
-  $bm = 7.575; $W0 = 1.375; $zB = 24; $zK = -2;
+  $bm = 7.575; $W0 = 1.375; $zB = $SHIPDECK; $zK = -2;
   $bowA = .7; $sternA = 16.6;
   $hwA = function ($a) use ($W0, $bowA, $sternA) {
       if ($a <= $bowA) return 0;
@@ -145,8 +145,8 @@
       if ($a > 16.2) return $W0 * (1 - ($a - 16.2) / ($sternA - 16.2) * .1);
       return $W0;
   };
-  $topZ = fn ($a) => $zB + ($a < 2.4 ? 12 * pow((2.4 - $a) / 1.7, 1.6) : 0);
-  $secs = [$bowA, .8, 1.0, 1.3, 1.7, 2.1, 2.5, 2.9, 3.2, 4.5, 6, 8, 10, 12, 14, 15.5, 16.2, $sternA];
+  $topZ = fn ($a) => $zB + ($a < 2.7 ? 10 + 6 * pow((2.7 - $a) / 2.0, 1.4) : 0);
+  $secs = [$bowA, .8, 1.0, 1.3, 1.7, 2.1, 2.5, 2.69, 2.71, 2.9, 3.2, 4.5, 6, 8, 10, 12, 14, 15.5, 16.2, $sternA];
   // titik sisi lambung pada parameter t (0 = dek, 1 = garis air), sisi s (+1 = +b, -1 = -b)
   $hp = function ($a, $t, $sd) use ($P, $bm, $hwA, $topZ, $zK) {
       $zt = $topZ($a); $w = $hwA($a);
@@ -154,7 +154,7 @@
       return $P($a, $bm + $sd * $ww, $z);
   };
   $tAt = fn ($a, $z) => max(0, min(1, ($topZ($a) - $z) / ($topZ($a) - $zK)));
-  $bands = [[null, 7, '#9f1521'], [7, 5, '#f8fafc'], [5, null, '#1f2937']];
+  $bands = [[null, 12, '#9f1521'], [12, 9.5, '#f8fafc'], [9.5, null, '#6b0f17']];
   $hull = '';
   // dek (dari tepi -b ke buritan lalu kembali di tepi +b)
   $deckPts = [];
@@ -191,17 +191,46 @@
   $hull .= '<polyline class="pt-foam" points="' . $pl($foam) . '" fill="none"/>';
   [$hx, $hy] = $hp(1.7, .3, 1);
   $hull .= '<ellipse cx="' . $hx . '" cy="' . $hy . '" rx="3.2" ry="2.2" fill="#1f0306"/><path d="M' . $hx . ' ' . ($hy + 2) . 'v7" stroke="#9ca3af" stroke-width="1.2"/>';
-  $hull .= '<g transform="' . $faceB(4.2, $bm + $W0, 9) . '"><text x="0" y="-2" font-family="Inter,Arial,sans-serif" font-weight="900" font-size="8.5" fill="#fed802" letter-spacing="1">KM. FST UIS</text></g>';
-  $hull .= '<g transform="' . $faceB(13.2, $bm + $W0, 9) . '"><text x="0" y="-2" font-family="Inter,Arial,sans-serif" font-weight="700" font-size="6.5" fill="#fff" opacity=".85">BATAM</text></g>';
+  $hull .= '<g transform="' . $faceB(4.4, $bm + $W0, 18) . '"><text x="0" y="-2" font-family="Inter,Arial,sans-serif" font-weight="900" font-size="8.5" fill="#fed802" letter-spacing="1">KM. FST UIS</text></g>';
+  $hull .= '<g transform="' . $faceB(13.0, $bm + $W0, 18) . '"><text x="0" y="-2" font-family="Inter,Arial,sans-serif" font-weight="700" font-size="6.5" fill="#fff" opacity=".85">BATAM</text></g>';
 
-  // anjungan (bridge) & cerobong
-  $bridge = $blk(14.8, 16.4, 6.5, 8.65, $zB, 52, '#f8fafc');
-  $bridge .= '<g transform="' . $faceB(14.8, 8.65, $zB) . '"><rect x="4" y="-33" width="63" height="5" fill="#1e293b"/><rect x="4" y="-24" width="63" height="3" fill="#1e293b" opacity=".6"/></g>';
-  $bridge .= '<g transform="' . $faceA(16.4, 6.5, $zB) . '"><rect x="6" y="-33" width="84" height="5" fill="#1e293b"/></g>';
-  $bridge .= $blk(14.65, 16.55, 6.3, 8.85, 52, 55, '#e5e7eb');
-  $bridge .= $blk(15.6, 16.2, 7.25, 7.85, 55, 72, '#9f1521') . $blk(15.6, 16.2, 7.25, 7.85, 64, 68, '#fed802');
-  [$mx, $my] = $P(15.3, 7.6, 55);
-  $bridge .= '<line x1="' . $mx . '" y1="' . $my . '" x2="' . $mx . '" y2="' . ($my - 22) . '" stroke="#e5e7eb" stroke-width="1.2"/><circle class="pt-beacon" cx="' . $mx . '" cy="' . ($my - 23) . '" r="2"/>';
+  // ── Haluan: dek depan (forecastle) naik, pemecah ombak, mesin jangkar, tiang depan ──
+  $fz = $zB + 10;
+  $hull .= '<polygon fill="#4a0a10" points="' . $pl([$hp(.95, 0, -1), $hp(2.7, 0, -1), $hp(2.7, 0, 1), $hp(.95, 0, 1)]) . '"/>';
+  // dinding depan forecastle (menghadap +a) dari dek utama ke dek depan
+  $hull .= '<polygon fill="' . $shade('#9f1521', .74) . '" points="' . $pl([$P(2.7, $bm - $W0, $zB), $P(2.7, $bm + $W0, $zB), $P(2.7, $bm + $W0, $fz), $P(2.7, $bm - $W0, $fz)]) . '"/>';
+  $hull .= $blk(2.45, 2.62, $bm - 1.15, $bm + 1.15, $fz, $fz + 9, '#e5e7eb');           // pemecah ombak
+  foreach ([[1.3, -.55], [1.3, .35], [1.9, -.55], [1.9, .35]] as [$wa, $wb]) $hull .= $blk($wa, $wa + .28, $bm + $wb, $bm + $wb + .22, $fz + 6, $fz + 11, '#334155');
+  [$fmx, $fmy] = $P(1.6, $bm, $fz + 6);
+  $hull .= '<line x1="' . $fmx . '" y1="' . $fmy . '" x2="' . $fmx . '" y2="' . ($fmy - 34) . '" stroke="#e5e7eb" stroke-width="1.6"/><line x1="' . ($fmx - 6) . '" y1="' . ($fmy - 26) . '" x2="' . ($fmx + 6) . '" y2="' . ($fmy - 26) . '" stroke="#e5e7eb" stroke-width="1.2"/><circle class="pt-beacon" cx="' . $fmx . '" cy="' . ($fmy - 35) . '" r="1.8"/>';
+
+  // ── Tumpukan kontainer muatan (warna-warni, 2 tingkat) di seluruh bay ──
+  $cargoPal = ['#9f1521', '#fed802', '#e5e7eb', '#64748b', '#d97706', '#5c0b13', '#1e3a8a', '#b91c1c', '#f59e0b', '#94a3b8'];
+  $cargo = [];
+  $ci = 0;
+  foreach (array_merge($shipCols[0], $shipCols[1]) as $sa) foreach ($shipRows as $sb) for ($tr = 0; $tr < $TIERS; $tr++) {
+      $cargo[] = [round($sa + $sb + $tr * .01, 3), $cont($sa, $sb, $SHIPDECK + $tr * $CH, $cargoPal[($ci * 7 + $tr * 3 + (int) ($sa * 3)) % count($cargoPal)])];
+      $ci++;
+  }
+  usort($cargo, fn ($x, $y) => $x[0] <=> $y[0]);
+
+  // ── Anjungan (accommodation) bertingkat di buritan + sayap anjungan + radar + cerobong ──
+  $sa0 = 14.75; $sa1 = 16.3; $sbA = 6.65; $sbB = 8.5;
+  $bridge = $blk($sa0, $sa1, $sbA, $sbB, $zB, 118, '#f8fafc');
+  $winB = ''; $winA = '';
+  for ($lv = 0; $lv < 6; $lv++) {
+      $y = -(10 + $lv * 13);
+      $winB .= '<rect x="4" y="' . ($y - 4) . '" width="' . round(($sa1 - $sa0) * $K - 8, 1) . '" height="3.2" fill="#1e293b" opacity=".75"/>';
+      $winA .= '<rect x="5" y="' . ($y - 4) . '" width="' . round(($sbB - $sbA) * $K - 10, 1) . '" height="3.2" fill="#1e293b" opacity=".75"/>';
+      $winB .= '<path d="M0 ' . ($y + 3) . 'H' . round(($sa1 - $sa0) * $K, 1) . '" stroke="#cbd5e1" stroke-width=".8"/>';
+  }
+  $bridge .= '<g transform="' . $faceB($sa0, $sbB, $zB) . '">' . $winB . '</g><g transform="' . $faceA($sa1, $sbA, $zB) . '">' . $winA . '</g>';
+  $bridge .= $blk($sa0 - .1, $sa1 - .25, 6.15, 9.0, 118, 124, '#e5e7eb');     // dek anjungan + sayap
+  $bridge .= '<g transform="' . $faceB($sa0 - .1, 9.0, 118) . '"><rect x="6" y="-5" width="' . round(($sa1 - .25 - $sa0 + .1) * $K - 12, 1) . '" height="3" fill="#0f172a"/></g>';
+  $bridge .= $blk($sa0 + .3, $sa1 - .5, 7.0, 8.15, 124, 130, '#f1f5f9');
+  [$rmx, $rmy] = $P($sa0 + .6, 7.55, 130);
+  $bridge .= '<line x1="' . $rmx . '" y1="' . $rmy . '" x2="' . $rmx . '" y2="' . ($rmy - 22) . '" stroke="#e5e7eb" stroke-width="1.6"/><rect x="' . ($rmx - 7) . '" y="' . ($rmy - 18) . '" width="14" height="2.2" fill="#e5e7eb"/><circle class="pt-beacon" cx="' . $rmx . '" cy="' . ($rmy - 23) . '" r="2"/>';
+  $bridge .= $blk(16.0, 16.5, 7.25, 7.9, 100, 138, '#9f1521') . $blk(16.0, 16.5, 7.25, 7.9, 124, 129, '#fed802') . $blk(16.0, 16.5, 7.25, 7.9, 138, 140, '#1f2937');
 
   // ── Darat, laut, rel, lampu ──
   $ground = '';
@@ -270,7 +299,7 @@
             @endforeach
             <g id="ptShip">
               <g class="pt-hull">{!! $hull !!}</g>
-              <g id="ptDeck"></g>
+              <g id="ptDeck">@foreach($cargo as [$ck, $csvg])<g class="pt-ct" data-key="{{ $ck }}">{!! $csvg !!}</g>@endforeach</g>
               <g class="pt-bridge">{!! $bridge !!}</g>
             </g>
             @foreach([0, 1] as $c)
@@ -335,7 +364,7 @@
   if (!root) return;
   var HW = +root.dataset.hw, HH = +root.dataset.hh, N = +root.dataset.n;
   var data = JSON.parse(document.getElementById('ptData').textContent || '[]');
-  var CH = {{ $CH }}, DECK = {{ $DECK }}, B0 = {{ $B0 }}, Z0 = {{ $Z0 }}, TRAVEL = 100, PARKZ = 110, PARK = [{{ $park[0] }}, {{ $park[1] }}];
+  var CH = {{ $CH }}, DECK = {{ $DECK }}, B0 = {{ $B0 }}, Z0 = {{ $Z0 }}, TRAVEL = 126, PARKZ = 130, PARK = [{{ $park[0] }}, {{ $park[1] }}];
   var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var SPEED = reduce ? 0.35 : 1;
   var $ = function (id) { return document.getElementById(id); };
@@ -459,7 +488,7 @@
       await hoist(cr, DECK + CH);
       cr.load = null; ct.state = 'ship';
       ct.el.setAttribute('transform', D(ct.sa - ct.ha, ct.sb - ct.hb, DECK));
-      insertSorted(deck, ct.el, ct.sa + ct.sb);
+      insertSorted(deck, ct.el, ct.sa + ct.sb + .05);
       loaded++; ld.textContent = loaded + '/' + N; setBox(ct.k, 'done'); manCount.textContent = loaded + '/' + boxes.length;
       await hoist(cr, TRAVEL);
     }
