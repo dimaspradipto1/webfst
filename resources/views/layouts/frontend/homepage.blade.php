@@ -1218,10 +1218,10 @@
   <div class="container">
     <div class="text-center mb-5" data-aos="fade-up">
       <div class="section-label mx-auto">Jejaring Mitra</div>
-      <h2 class="section-title">Mitra Kerjasama <em>Industri & Rumah Sakit</em></h2>
+      <h2 class="section-title">Mitra <em>Kerjasama</em></h2>
       <div class="divider-line centered"></div>
       <p class="section-desc mx-auto">
-        Fakultas Sains dan Teknologi bermitra dengan berbagai sektor industri terkemuka dalam penempatan magang klinis, riset, dan rekrutmen lulusan.
+        Fakultas Sains dan Teknologi bermitra dengan berbagai sektor industri terkemuka dalam penempatan magang, riset, dan rekrutmen lulusan.
       </p>
     </div>
   </div>
@@ -1256,7 +1256,7 @@
             @if($p->logo)
               <img src="{{ asset('storage/' . $p->logo) }}" alt="{{ $p->nama }}" class="partner-marquee-img" loading="lazy">
             @else
-              <span class="partner-marquee-text">{{ $p->nama }}</span>
+              <span class="partner-marquee-text">#</span>
             @endif
           </div>
         @endforeach
@@ -1266,7 +1266,7 @@
             @if($p->logo)
               <img src="{{ asset('storage/' . $p->logo) }}" alt="{{ $p->nama }}" class="partner-marquee-img" loading="lazy">
             @else
-              <span class="partner-marquee-text">{{ $p->nama }}</span>
+              <span class="partner-marquee-text">#</span>
             @endif
           </div>
         @endforeach
@@ -1281,7 +1281,7 @@
             @if($p->logo)
               <img src="{{ asset('storage/' . $p->logo) }}" alt="{{ $p->nama }}" class="partner-marquee-img" loading="lazy">
             @else
-              <span class="partner-marquee-text">{{ $p->nama }}</span>
+              <span class="partner-marquee-text">#</span>
             @endif
           </div>
         @endforeach
@@ -1291,7 +1291,7 @@
             @if($p->logo)
               <img src="{{ asset('storage/' . $p->logo) }}" alt="{{ $p->nama }}" class="partner-marquee-img" loading="lazy">
             @else
-              <span class="partner-marquee-text">{{ $p->nama }}</span>
+              <span class="partner-marquee-text">#</span>
             @endif
           </div>
         @endforeach
