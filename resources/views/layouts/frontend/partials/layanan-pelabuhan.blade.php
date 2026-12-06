@@ -98,35 +98,42 @@
 
   // ── Crane (2 unit) ──
   $park = [1.9, 16.1];
-  $B0 = 6.2; $Z0 = 70;
+  $B0 = 6.2; $Z0 = 110;
   $Y = '#fed802';
-  $craneA = function ($ac) use ($blk, $Y) {
+  // tinggi crane (gaya STS): kaki 140, portal 134–141, trolley 141.5–146, boom 146–153
+  $craneA = function ($ac) use ($blk, $P, $Y) {
       $s = '';
       $parts = [
-          [$ac - 1.07, $ac - .87, 3.5, 3.7, 0, 100], [$ac + .87, $ac + 1.07, 3.5, 3.7, 0, 100],
-          [$ac - 1.07, $ac + 1.07, 3.5, 3.7, 94, 101],
-          [$ac - 1.07, $ac - .87, 3.7, 5.2, 94, 101], [$ac + .87, $ac + 1.07, 3.7, 5.2, 94, 101],
-          [$ac - 1.07, $ac - .87, 5.2, 5.4, 0, 100], [$ac + .87, $ac + 1.07, 5.2, 5.4, 0, 100],
-          [$ac - 1.07, $ac + 1.07, 5.2, 5.4, 94, 101],
+          [$ac - 1.07, $ac - .87, 3.5, 3.7, 0, 140], [$ac + .87, $ac + 1.07, 3.5, 3.7, 0, 140],
+          [$ac - 1.07, $ac + 1.07, 3.5, 3.7, 134, 141],
+          [$ac - 1.07, $ac - .87, 3.7, 5.2, 134, 141], [$ac + .87, $ac + 1.07, 3.7, 5.2, 134, 141],
+          [$ac - 1.07, $ac - .87, 3.7, 5.2, 10, 15], [$ac + .87, $ac + 1.07, 3.7, 5.2, 10, 15],
+          [$ac - 1.07, $ac - .87, 5.2, 5.4, 0, 140], [$ac + .87, $ac + 1.07, 5.2, 5.4, 0, 140],
+          [$ac - 1.07, $ac + 1.07, 5.2, 5.4, 134, 141],
       ];
       foreach ($parts as [$a0, $a1, $b0, $b1, $z0, $z1]) $s .= $blk($a0, $a1, $b0, $b1, $z0, $z1, $Y);
-      // roda gantry di rel
+      // bracing diagonal sisi kaki
+      foreach ([$ac - .97, $ac + .97] as $la) {
+          [$x1, $y1] = $P($la, 3.7, 15); [$x2, $y2] = $P($la, 5.2, 134); [$x3, $y3] = $P($la, 5.2, 15); [$x4, $y4] = $P($la, 3.7, 134);
+          $s .= '<path d="M' . $x1 . ' ' . $y1 . 'L' . $x2 . ' ' . $y2 . 'M' . $x3 . ' ' . $y3 . 'L' . $x4 . ' ' . $y4 . '" stroke="#e0b800" stroke-width="2.2"/>';
+      }
       foreach ([[$ac - 1.17, 3.45], [$ac + .77, 3.45], [$ac - 1.17, 5.15], [$ac + .77, 5.15]] as [$wa, $wb]) $s .= $blk($wa, $wa + .4, $wb, $wb + .3, 0, 5, '#374151');
       return $s;
   };
   $craneB = function ($ac) use ($blk, $P, $Y, $faceB) {
-      $s = $blk($ac - .35, $ac + .35, .3, 9.6, 106, 113, $Y);
-      // A-frame & kabel penahan
-      $s .= $blk($ac - .12, $ac + .12, 4.15, 4.4, 113, 145, $Y);
-      [$tx, $ty] = $P($ac, 4.27, 145); [$fx, $fy] = $P($ac, 9.5, 113); [$bx, $by] = $P($ac, .4, 113);
+      $s = $blk($ac - .35, $ac + .35, .3, 9.6, 146, 153, $Y);
+      $s .= $blk($ac - .12, $ac + .12, 4.15, 4.4, 153, 185, $Y);
+      [$tx, $ty] = $P($ac, 4.27, 185); [$fx, $fy] = $P($ac, 9.5, 153); [$bx, $by] = $P($ac, .4, 153);
       $s .= '<path d="M' . $tx . ' ' . $ty . 'L' . $fx . ' ' . $fy . 'M' . $tx . ' ' . $ty . 'L' . $bx . ' ' . $by . '" stroke="#e5e7eb" stroke-width="1.1" opacity=".8"/>';
-      $s .= $blk($ac - .55, $ac + .55, 3.0, 4.1, 113, 127, '#f3f4f6');
-      $s .= '<g transform="' . $faceB($ac - .55, 4.1, 113) . '"><rect x="4" y="-11" width="12" height="6" fill="#1e293b"/><text x="34" y="-4.5" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-weight="900" font-size="7.5" fill="#9f1521">FST</text></g>';
-      [$lx, $ly] = $P($ac, 9.55, 113);
+      $s .= $blk($ac - .55, $ac + .55, 3.0, 4.1, 153, 167, '#f3f4f6');
+      $s .= '<g transform="' . $faceB($ac - .55, 4.1, 153) . '"><rect x="4" y="-11" width="12" height="6" fill="#1e293b"/><text x="34" y="-4.5" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-weight="900" font-size="7.5" fill="#9f1521">FST</text></g>';
+      [$lx, $ly] = $P($ac, 9.55, 153);
       $s .= '<circle class="pt-beacon" cx="' . $lx . '" cy="' . ($ly - 3) . '" r="2.4"/>';
       return $s;
   };
-  $trolley = fn ($ac) => $blk($ac - .38, $ac + .38, $B0 - .32, $B0 + .32, 101.5, 106, '#374151');
+  $trolley = fn ($ac) => $blk($ac - .38, $ac + .38, $B0 - .32, $B0 + .32, 141.5, 146, '#374151')
+      . $blk($ac + .38, $ac + .72, $B0 - .22, $B0 + .22, 131, 141.5, '#f8fafc')
+      . '<g transform="' . $faceB($ac + .38, $B0 + .22, 131) . '"><rect x="2" y="-9" width="11" height="4.5" fill="#1e293b"/></g>';
   $spreader = fn ($ac) => $blk($ac - .85, $ac + .85, $B0 - .33, $B0 + .33, $Z0, $Z0 + 3, '#f59e0b');
 
   // ── Kapal: lambung 3D (haluan runcing & naik, lambung melebar), anjungan di buritan ──
@@ -222,7 +229,7 @@
       $lamps .= '<circle cx="' . $lx . '" cy="' . ($ly - 46) . '" r="20" fill="url(#ptGlow)"/><line x1="' . $lx . '" y1="' . $ly . '" x2="' . $lx . '" y2="' . ($ly - 45) . '" stroke="#6b7280" stroke-width="2"/><rect x="' . ($lx - 4) . '" y="' . ($ly - 48) . '" width="8" height="3" rx="1" fill="#fff4b0"/>';
   }
 
-  $vbX = -335; $vbY = -92; $vbW = 1050; $vbH = 625;
+  $vbX = -335; $vbY = -150; $vbW = 1050; $vbH = 683;
   $ptDesc = fn ($it) => trim(strip_tags($it->deskripsi ?? '')) ?: 'Akses layanan digital terpadu Fakultas Sains dan Teknologi';
   $ptJson = $ptItems->map(fn ($it) => ['nama' => $it->nama, 'desc' => $ptDesc($it), 'url' => $it->url ?: '#', 'logo' => $it->logo_url, 'icon' => $it->icon ?: 'bi-globe'])->values()->all();
 @endphp
@@ -268,14 +275,14 @@
             </g>
             @foreach([0, 1] as $c)
               <g id="ptTrol{{ $c }}">{!! $trolley($park[$c]) !!}</g>
-            @endforeach
-            @foreach([0, 1] as $c)
-              <g id="ptCraneB{{ $c }}">{!! $craneB($park[$c]) !!}</g>
+              <line class="pt-cable" id="ptCab{{ $c }}a"/><line class="pt-cable" id="ptCab{{ $c }}b"/>
             @endforeach
             <g id="ptCarry"></g>
             @foreach([0, 1] as $c)
-              <line class="pt-cable" id="ptCab{{ $c }}a"/><line class="pt-cable" id="ptCab{{ $c }}b"/>
               <g id="ptSpr{{ $c }}">{!! $spreader($park[$c]) !!}</g>
+            @endforeach
+            @foreach([0, 1] as $c)
+              <g id="ptCraneB{{ $c }}">{!! $craneB($park[$c]) !!}</g>
             @endforeach
             <g class="pt-lamps">{!! $lamps !!}</g>
           </svg>
@@ -328,7 +335,7 @@
   if (!root) return;
   var HW = +root.dataset.hw, HH = +root.dataset.hh, N = +root.dataset.n;
   var data = JSON.parse(document.getElementById('ptData').textContent || '[]');
-  var CH = {{ $CH }}, DECK = {{ $DECK }}, B0 = {{ $B0 }}, Z0 = {{ $Z0 }}, TRAVEL = 90, PARKZ = 70, PARK = [{{ $park[0] }}, {{ $park[1] }}];
+  var CH = {{ $CH }}, DECK = {{ $DECK }}, B0 = {{ $B0 }}, Z0 = {{ $Z0 }}, TRAVEL = 100, PARKZ = 110, PARK = [{{ $park[0] }}, {{ $park[1] }}];
   var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var SPEED = reduce ? 0.35 : 1;
   var $ = function (id) { return document.getElementById(id); };
@@ -356,7 +363,7 @@
     cr.T.setAttribute('transform', D(da, cr.tb - B0, 0));
     cr.Sp.setAttribute('transform', D(da, cr.tb - B0, cr.hz - Z0));
     [[cr.L1, -.3], [cr.L2, .3]].forEach(function (p) {
-      var s = S(cr.a + p[1], cr.tb, 101.5), e = S(cr.a + p[1], cr.tb, cr.hz + 3);
+      var s = S(cr.a + p[1], cr.tb, 141.5), e = S(cr.a + p[1], cr.tb, cr.hz + 3);
       p[0].setAttribute('x1', s[0]); p[0].setAttribute('y1', s[1]); p[0].setAttribute('x2', e[0]); p[0].setAttribute('y2', e[1]);
     });
     if (cr.load) cr.load.el.setAttribute('transform', D(cr.a - cr.load.ha, cr.tb - cr.load.hb, cr.hz - CH));
