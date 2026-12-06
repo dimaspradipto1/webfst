@@ -62,9 +62,9 @@
   // ── Slot lapangan penumpukan & dek kapal ──
   $yardCols = [[1.9, 3.8, 5.7, 7.6], [10.4, 12.3, 14.2, 16.1]];
   $yardRows = [2.45, 1.6];                 // depan, tengah (layanan); baris belakang .75 = dekorasi
-  $shipCols = [[3.0, 4.75, 6.5, 8.25], [10.2, 11.9, 13.6]];
+  $shipCols = [[3.3, 5.0, 6.7, 8.4], [10.5, 12.15, 13.8]];
   $shipRows = [6.76, 7.51, 8.26];
-  $DECK = 16;
+  $DECK = 24;
 
   $svc = [];  // data kontainer layanan
   $used = [];
@@ -129,27 +129,71 @@
   $trolley = fn ($ac) => $blk($ac - .38, $ac + .38, $B0 - .32, $B0 + .32, 101.5, 106, '#374151');
   $spreader = fn ($ac) => $blk($ac - .85, $ac + .85, $B0 - .33, $B0 + .33, $Z0, $Z0 + 3, '#f59e0b');
 
-  // ── Kapal ──
-  $sb0 = 6.2; $sb1 = 8.95; $sa0 = 2.2; $sa1 = 16.5; $bow = .7;
-  $bm = ($sb0 + $sb1) / 2;
+  // ── Kapal: lambung 3D (haluan runcing & naik, lambung melebar), anjungan di buritan ──
+  $bm = 7.575; $W0 = 1.375; $zB = 24; $zK = -2;
+  $bowA = .7; $sternA = 16.6;
+  $hwA = function ($a) use ($W0, $bowA, $sternA) {
+      if ($a <= $bowA) return 0;
+      if ($a < 3.2) return $W0 * pow(($a - $bowA) / (3.2 - $bowA), .55);
+      if ($a > 16.2) return $W0 * (1 - ($a - 16.2) / ($sternA - 16.2) * .1);
+      return $W0;
+  };
+  $topZ = fn ($a) => $zB + ($a < 2.4 ? 12 * pow((2.4 - $a) / 1.7, 1.6) : 0);
+  $secs = [$bowA, .8, 1.0, 1.3, 1.7, 2.1, 2.5, 2.9, 3.2, 4.5, 6, 8, 10, 12, 14, 15.5, 16.2, $sternA];
+  // titik sisi lambung pada parameter t (0 = dek, 1 = garis air), sisi s (+1 = +b, -1 = -b)
+  $hp = function ($a, $t, $sd) use ($P, $bm, $hwA, $topZ, $zK) {
+      $zt = $topZ($a); $w = $hwA($a);
+      $z = $zt - $t * ($zt - $zK); $ww = $w * (1 - .12 * $t);
+      return $P($a, $bm + $sd * $ww, $z);
+  };
+  $tAt = fn ($a, $z) => max(0, min(1, ($topZ($a) - $z) / ($topZ($a) - $zK)));
+  $bands = [[null, 7, '#9f1521'], [7, 5, '#f8fafc'], [5, null, '#1f2937']];
   $hull = '';
-  $zA = -6; $zB = 16;
-  // sisi depan (+b) lambung & haluan miring
-  $hullFace = fn ($z0, $z1, $col) => '<polygon fill="' . $col . '" points="' . $pl([$P($bow, $bm, $z0), $P($sa0, $sb1, $z0), $P($sa0, $sb1, $z1), $P($bow, $bm, $z1)]) . '"/>'
-      . '<polygon fill="' . $col . '" points="' . $pl([$P($sa0, $sb1, $z0), $P($sa1, $sb1, $z0), $P($sa1, $sb1, $z1), $P($sa0, $sb1, $z1)]) . '"/>'
-      . '<polygon fill="' . $shade($col, .72) . '" points="' . $pl([$P($sa1, $sb0, $z0), $P($sa1, $sb1, $z0), $P($sa1, $sb1, $z1), $P($sa1, $sb0, $z1)]) . '"/>';
-  $hull .= $hullFace($zA, 2, '#1f2937') . $hullFace(2, 3.5, '#f8fafc') . $hullFace(3.5, $zB, '#9f1521');
-  $hull .= '<polygon fill="#5c0b13" points="' . $pl([$P($bow, $bm, $zB), $P($sa0, $sb0, $zB), $P($sa1, $sb0, $zB), $P($sa1, $sb1, $zB), $P($sa0, $sb1, $zB)]) . '"/>';
-  $hull .= '<polygon fill="#3f0a10" points="' . $pl([$P($sa0 + .3, $sb0 + .2, $zB), $P($sa1 - .2, $sb0 + .2, $zB), $P($sa1 - .2, $sb1 - .2, $zB), $P($sa0 + .3, $sb1 - .2, $zB)]) . '"/>';
-  $hull .= '<g transform="' . $faceB($sa0, $sb1, 3.5) . '"><text x="22" y="-4" font-family="Inter,Arial,sans-serif" font-weight="900" font-size="8.5" fill="#fed802" letter-spacing="1">KM. FST UIS</text>'
-      . '<text x="560" y="-4" text-anchor="end" font-family="Inter,Arial,sans-serif" font-weight="700" font-size="6.5" fill="#fff" opacity=".85">BATAM</text></g>';
+  // dek (dari tepi -b ke buritan lalu kembali di tepi +b)
+  $deckPts = [];
+  foreach ($secs as $a) $deckPts[] = $hp($a, 0, -1);
+  foreach (array_reverse($secs) as $a) $deckPts[] = $hp($a, 0, 1);
+  $hull .= '<polygon fill="#5c0b13" points="' . $pl($deckPts) . '"/>';
+  $inner = [];
+  foreach ([3.0, 16.0] as $a) $inner[] = $P($a, $bm - $W0 + .25, $zB);
+  foreach ([16.0, 3.0] as $a) $inner[] = $P($a, $bm + $W0 - .25, $zB);
+  $hull .= '<polygon fill="#3f0a10" points="' . $pl($inner) . '"/>';
+  // sisi +b (terlihat) per pita warna, diarsir sesuai arah permukaan
+  for ($i = 0; $i < count($secs) - 1; $i++) {
+      $a0 = $secs[$i]; $a1 = $secs[$i + 1];
+      $dw = $hwA($a1) - $hwA($a0); $da = $a1 - $a0; $len = sqrt($dw * $dw + $da * $da) ?: 1;
+      $na = -$dw / $len; $nb = $da / $len;          // normal ke luar (+b)
+      $f = ($nb * 1 + max($na, 0) * .74 + max(-$na, 0) * 1.12) / max(.0001, $nb + abs($na));
+      foreach ($bands as [$zHi, $zLo, $col]) {
+          $t0a = $zHi === null ? 0 : $tAt($a0, $zHi); $t0b = $zHi === null ? 0 : $tAt($a1, $zHi);
+          $t1a = $zLo === null ? 1 : $tAt($a0, $zLo); $t1b = $zLo === null ? 1 : $tAt($a1, $zLo);
+          $hull .= '<polygon fill="' . $shade($col, $f) . '" stroke="' . $shade($col, $f) . '" stroke-width=".4" points="' . $pl([$hp($a0, $t0a, 1), $hp($a1, $t0b, 1), $hp($a1, $t1b, 1), $hp($a0, $t1a, 1)]) . '"/>';
+      }
+  }
+  // transom buritan (+a)
+  foreach ($bands as [$zHi, $zLo, $col]) {
+      $ta = $zHi === null ? 0 : $tAt($sternA, $zHi); $tb = $zLo === null ? 1 : $tAt($sternA, $zLo);
+      $hull .= '<polygon fill="' . $shade($col, .72) . '" points="' . $pl([$hp($sternA, $ta, -1), $hp($sternA, $ta, 1), $hp($sternA, $tb, 1), $hp($sternA, $tb, -1)]) . '"/>';
+  }
+  // pagar dek, buih garis air, jangkar
+  $rail = []; foreach ($secs as $a) $rail[] = $hp($a, 0, 1);
+  $railB = []; foreach ($secs as $a) $railB[] = $hp($a, 0, -1);
+  $hull .= '<polyline points="' . $pl($railB) . '" fill="none" stroke="#d1a3a8" stroke-width="1.1" opacity=".8"/>';
+  $hull .= '<polyline points="' . $pl($rail) . '" fill="none" stroke="#f3d5d8" stroke-width="1.3"/>';
+  $foam = []; foreach ($secs as $a) $foam[] = $hp($a, 1, 1);
+  $hull .= '<polyline class="pt-foam" points="' . $pl($foam) . '" fill="none"/>';
+  [$hx, $hy] = $hp(1.7, .3, 1);
+  $hull .= '<ellipse cx="' . $hx . '" cy="' . $hy . '" rx="3.2" ry="2.2" fill="#1f0306"/><path d="M' . $hx . ' ' . ($hy + 2) . 'v7" stroke="#9ca3af" stroke-width="1.2"/>';
+  $hull .= '<g transform="' . $faceB(4.2, $bm + $W0, 9) . '"><text x="0" y="-2" font-family="Inter,Arial,sans-serif" font-weight="900" font-size="8.5" fill="#fed802" letter-spacing="1">KM. FST UIS</text></g>';
+  $hull .= '<g transform="' . $faceB(13.2, $bm + $W0, 9) . '"><text x="0" y="-2" font-family="Inter,Arial,sans-serif" font-weight="700" font-size="6.5" fill="#fff" opacity=".85">BATAM</text></g>';
+
   // anjungan (bridge) & cerobong
-  $bridge = $blk(14.45, 16.25, 6.5, 8.65, $zB, 52, '#f8fafc');
-  $bridge .= '<g transform="' . $faceB(14.45, 8.65, $zB) . '"><rect x="4" y="-33" width="72" height="5" fill="#1e293b"/><rect x="4" y="-24" width="72" height="3" fill="#1e293b" opacity=".6"/></g>';
-  $bridge .= '<g transform="' . $faceA(16.25, 6.5, $zB) . '"><rect x="6" y="-33" width="84" height="5" fill="#1e293b"/></g>';
-  $bridge .= $blk(14.6, 16.1, 6.35, 8.8, 52, 55, '#e5e7eb');
-  $bridge .= $blk(15.4, 16.0, 7.25, 7.85, 55, 72, '#9f1521') . $blk(15.4, 16.0, 7.25, 7.85, 64, 68, '#fed802');
-  [$mx, $my] = $P(15.2, 7.6, 55);
+  $bridge = $blk(14.8, 16.4, 6.5, 8.65, $zB, 52, '#f8fafc');
+  $bridge .= '<g transform="' . $faceB(14.8, 8.65, $zB) . '"><rect x="4" y="-33" width="63" height="5" fill="#1e293b"/><rect x="4" y="-24" width="63" height="3" fill="#1e293b" opacity=".6"/></g>';
+  $bridge .= '<g transform="' . $faceA(16.4, 6.5, $zB) . '"><rect x="6" y="-33" width="84" height="5" fill="#1e293b"/></g>';
+  $bridge .= $blk(14.65, 16.55, 6.3, 8.85, 52, 55, '#e5e7eb');
+  $bridge .= $blk(15.6, 16.2, 7.25, 7.85, 55, 72, '#9f1521') . $blk(15.6, 16.2, 7.25, 7.85, 64, 68, '#fed802');
+  [$mx, $my] = $P(15.3, 7.6, 55);
   $bridge .= '<line x1="' . $mx . '" y1="' . $my . '" x2="' . $mx . '" y2="' . ($my - 22) . '" stroke="#e5e7eb" stroke-width="1.2"/><circle class="pt-beacon" cx="' . $mx . '" cy="' . ($my - 23) . '" r="2"/>';
 
   // ── Darat, laut, rel, lampu ──
@@ -426,13 +470,13 @@
       status('Muatan penuh');
       await wait(1600);
       status('Berlayar');
-      await anim(4200, function (t) { ship.setAttribute('transform', D(24 * t * t, 0, 0)); ship.style.opacity = t > .75 ? (1 - (t - .75) / .25) : 1; });
+      await anim(4200, function (t) { ship.setAttribute('transform', D(-24 * t * t, 0, 0)); ship.style.opacity = t > .75 ? (1 - (t - .75) / .25) : 1; });
       // kontainer kembali ke lapangan, kapal baru datang
       cts.forEach(function (ct) { if (!ct) return; ct.state = 'yard'; ct.el.removeAttribute('transform'); insertSorted(yard, ct.el, ct.key); ct.el.classList.add('is-back'); });
       setTimeout(function () { cts.forEach(function (ct) { if (ct) ct.el.classList.remove('is-back'); }); }, 900);
       loaded = 0; ld.textContent = '0/' + N; manCount.textContent = '0/' + boxes.length; cts.forEach(function (ct) { if (ct) setBox(ct.k, 'wait'); });
       status('Kapal datang');
-      await anim(3800, function (t) { var u = 1 - t; ship.setAttribute('transform', D(-24 * u * u, 0, 0)); ship.style.opacity = t < .2 ? t / .2 : 1; });
+      await anim(3800, function (t) { var u = 1 - t; ship.setAttribute('transform', D(24 * u * u, 0, 0)); ship.style.opacity = t < .2 ? t / .2 : 1; });
       ship.removeAttribute('transform');
       await wait(700);
     }
