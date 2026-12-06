@@ -60,6 +60,12 @@
           }
 
           $grounds .= '<polygon class="iso-lotg" points="' . $pl($lotPts) . '"/>';
+          $rfa = $la + .4;
+          $grounds .= '<polygon class="iso-ramp" points="' . $pl([$P($rfa + .62, $lb + 2.6), $P($rfa + 1.58, $lb + 2.6), $P($rfa + 1.58, $lb + 3), $P($rfa + .62, $lb + 3)]) . '"/>';
+          $grounds .= '<polyline class="iso-hz-b" points="' . $pl([$P($rfa + .62, $lb + 2.68), $P($rfa + 1.58, $lb + 2.68)]) . '"/>'
+              . '<polyline class="iso-hz" points="' . $pl([$P($rfa + .62, $lb + 2.68), $P($rfa + 1.58, $lb + 2.68)]) . '"/>'
+              . '<polyline class="iso-hz-b" points="' . $pl([$P($rfa + .62, $lb + 2.97), $P($rfa + 1.58, $lb + 2.97)]) . '"/>'
+              . '<polyline class="iso-hz" points="' . $pl([$P($rfa + .62, $lb + 2.97), $P($rfa + 1.58, $lb + 2.97)]) . '"/>';
           $acc = $accents[$i % count($accents)];
           $h = $heights[$i % count($heights)];
           $type = $i % 3;
@@ -95,7 +101,17 @@
               }
           }
           // pintu masuk bercahaya
-          $g .= '<polygon class="iso-door" points="' . $pl([$P($fa + .7, $fb + $sd, 0), $P($fa + 1.5, $fb + $sd, 0), $P($fa + 1.5, $fb + $sd, 17), $P($fa + .7, $fb + $sd, 17)]) . '"/>';
+          // pintu basement (rolling door) — terbuka saat truk masuk/keluar
+          $T = 15 + ($i % 3) * 1.5; $beg = '-' . round($i * 2.7, 1) . 's';
+          $gate = $pl([$P($fa + .7, $fb + $sd, 0), $P($fa + 1.5, $fb + $sd, 0), $P($fa + 1.5, $fb + $sd, 16), $P($fa + .7, $fb + $sd, 16)]);
+          $g .= '<polygon class="iso-gate-hole" points="' . $gate . '"/>';
+          $g .= '<clipPath id="isoGate' . $i . '"><polygon points="' . $gate . '"/></clipPath>';
+          $g .= '<g clip-path="url(#isoGate' . $i . ')"><g><polygon class="iso-door" points="' . $gate . '"/>';
+          for ($sl = 3; $sl < 16; $sl += 3.2) {
+              $g .= '<polyline class="iso-gate-slat" points="' . $pl([$P($fa + .7, $fb + $sd, $sl), $P($fa + 1.5, $fb + $sd, $sl)]) . '"/>';
+          }
+          $g .= '<animateTransform attributeName="transform" type="translate" dur="' . $T . 's" begin="' . $beg . '" repeatCount="indefinite"'
+              . ' values="0 0;0 0;0 -15;0 -15;0 0;0 0;0 -15;0 -15;0 0;0 0" keyTimes="0;.22;.27;.33;.37;.57;.62;.68;.72;1"/></g></g>';
           $g .= '<polygon class="iso-door-r" points="' . $pl([$P($fa + $sw, $fb + .7, 0), $P($fa + $sw, $fb + 1.5, 0), $P($fa + $sw, $fb + 1.5, 17), $P($fa + $sw, $fb + .7, 17)]) . '"/>';
           // tumpukan kardus & palet di depan pintu
           foreach ([[1.75, $sd + .25, 0, 9], [2.1, $sd + .25, 0, 9], [1.75, $sd + .25, 9, 8], [.15, $sd + .3, 0, 9]] as [$ca, $cb, $cz, $chh]) {
@@ -130,6 +146,38 @@
               $g .= '<circle class="iso-beacon is-y" cx="' . $bxx . '" cy="' . ($byy - 3) . '" r="2.4"/>';
           }
           $g .= '</g>';
+
+          // truk lab: datang lewat jalan depan → masuk basement → keluar lagi
+          $nm = \Illuminate\Support\Str::lower($s->nama);
+          $kind = \Illuminate\Support\Str::contains($nm, ['logistik', 'rantai', 'kapal', 'konstruksi', 'pelabuhan', 'gudang']) ? 'container'
+              : (\Illuminate\Support\Str::contains($nm, ['produksi', 'ergonomi', 'industri', 'manufaktur', 'mesin', 'material']) ? 'flatbed' : 'box');
+          $dA = $la + 1.5;
+          [$s1x, $s1y] = $P($la + 4.6, $lb + 3.5); [$s2x, $s2y] = $P($dA, $lb + 3.5); [$s3x, $s3y] = $P($dA, $lb + 2.62); [$s4x, $s4y] = $P($la - 1.2, $lb + 3.5);
+          $L1 = 4.6 - 1.5 + .88; $L2 = .88 + 2.7;
+          $dk = round($L1 / ($L1 + $L2), 4);
+          $tpath = "M{$s1x},{$s1y} L{$s2x},{$s2y} L{$s3x},{$s3y} L{$s2x},{$s2y} L{$s4x},{$s4y}";
+          $sh = '<rect x="-15" y="-3" width="31" height="9" rx="2" fill="#0f172a" opacity=".16"/>';
+          if ($kind === 'container') {
+              $body = $sh . '<rect x="-17" y="-4.6" width="23" height="9.2" rx="1" fill="' . $acc . '"/>'
+                  . '<path d="M-14 -4.6V4.6M-10 -4.6V4.6M-6 -4.6V4.6M-2 -4.6V4.6M2 -4.6V4.6" stroke="#fff" stroke-opacity=".35" stroke-width=".8"/>'
+                  . '<rect x="-17" y="-4.6" width="23" height="9.2" rx="1" fill="none" stroke="#0f172a" stroke-opacity=".25" stroke-width=".6"/>'
+                  . '<rect x="6.5" y="-1" width="1.5" height="2" fill="#475569"/>'
+                  . '<rect x="8" y="-4" width="7" height="8" rx="1.6" fill="#f8fafc" stroke="#94a3b8" stroke-width=".5"/><rect x="12.4" y="-3.2" width="2" height="6.4" rx=".6" fill="#1e293b"/>';
+          } elseif ($kind === 'flatbed') {
+              $body = $sh . '<rect x="-13" y="-4.2" width="18" height="8.4" rx="1" fill="#64748b"/>'
+                  . '<rect x="-11.5" y="-3.4" width="5.5" height="5.5" fill="#eaa75e" stroke="#c27a35" stroke-width=".6"/><rect x="-4.8" y="-2.4" width="5.5" height="5.5" fill="#f6c890" stroke="#c27a35" stroke-width=".6"/>'
+                  . '<rect x="6" y="-4" width="7" height="8" rx="1.6" fill="' . $acc . '"/><rect x="10.4" y="-3.2" width="2" height="6.4" rx=".6" fill="#0f172a" opacity=".8"/>';
+          } else {
+              $body = $sh . '<rect x="-11" y="-4.4" width="16" height="8.8" rx="1.2" fill="#ffffff" stroke="#cbd5e1" stroke-width=".6"/>'
+                  . '<rect x="-11" y="-.9" width="16" height="1.8" fill="' . $acc . '"/>'
+                  . '<rect x="5.5" y="-4" width="6.5" height="8" rx="1.8" fill="' . $acc . '"/><rect x="9.5" y="-3.2" width="2" height="6.4" rx=".6" fill="#0f172a" opacity=".8"/>';
+          }
+          $truck = '<g class="iso-truck iso-truck-' . $kind . '" opacity="0"><g transform="scale(1.3)">' . $body . '<circle cx="15.5" cy="-2.6" r="1" fill="#fef3c7"/><circle cx="15.5" cy="2.6" r="1" fill="#fef3c7"/></g>'
+              . '<animateMotion dur="' . $T . 's" begin="' . $beg . '" repeatCount="indefinite" rotate="auto" calcMode="linear"'
+              . ' keyPoints="0;0;' . $dk . ';' . $dk . ';1;1" keyTimes="0;.02;.30;.62;.92;1" path="' . $tpath . '"/>'
+              . '<animate attributeName="opacity" dur="' . $T . 's" begin="' . $beg . '" repeatCount="indefinite"'
+              . ' values="0;1;1;0;0;1;1;0;0" keyTimes="0;.04;.28;.31;.62;.65;.88;.92;1"/></g>';
+          $objects[] = [$la + $lb + 2.95, $truck];
 
           // pohon di depan kavling
           $g .= $tree($la + 2.85, $lb + 2.85, .8) . $tree($la + .2, $lb + 2.8, .7);
