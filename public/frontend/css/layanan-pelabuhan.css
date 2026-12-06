@@ -34,7 +34,8 @@
 .pt-beacon { fill: #ef4444; animation: ptBlink 1.4s ease-in-out infinite; }
 @keyframes ptBlink { 50% { opacity: .15; } }
 .pt-foam { stroke: #e0f2fe; stroke-width: 2.2; stroke-dasharray: 3 5; opacity: .55; animation: ptWave 3s linear infinite; }
-.pt-cable { stroke: #d1d5db; stroke-width: 1.1; }
+.pt-rope-s { fill: none; stroke: #1f2937; stroke-width: 1.7; stroke-linecap: round; }
+.pt-rope-h { fill: none; stroke: #cbd5e1; stroke-width: .6; stroke-linecap: round; stroke-dasharray: 2.2 1.4; opacity: .9; }
 
 /* Kontainer */
 .pt-ct.is-svc { cursor: pointer; outline: none; transition: filter .3s; }

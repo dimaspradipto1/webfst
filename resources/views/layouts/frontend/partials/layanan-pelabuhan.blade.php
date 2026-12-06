@@ -123,8 +123,13 @@
   $craneB = function ($ac) use ($blk, $P, $Y, $faceB) {
       $s = $blk($ac - .35, $ac + .35, .3, 9.6, 146, 153, $Y);
       $s .= $blk($ac - .12, $ac + .12, 4.15, 4.4, 153, 185, $Y);
-      [$tx, $ty] = $P($ac, 4.27, 185); [$fx, $fy] = $P($ac, 9.5, 153); [$bx, $by] = $P($ac, .4, 153);
-      $s .= '<path d="M' . $tx . ' ' . $ty . 'L' . $fx . ' ' . $fy . 'M' . $tx . ' ' . $ty . 'L' . $bx . ' ' . $by . '" stroke="#e5e7eb" stroke-width="1.1" opacity=".8"/>';
+      // tali penahan boom (forestay & backstay) berpasangan: tali baja gelap dengan pilinan terang
+      $d = '';
+      foreach ([-.3, .3] as $off) {
+          [$tx, $ty] = $P($ac + $off * .3, 4.27, 185);
+          foreach ([9.5, 7.2, .4, 2.0] as $bb) { [$ex, $ey] = $P($ac + $off, $bb, 153); $d .= 'M' . $tx . ' ' . $ty . 'L' . $ex . ' ' . $ey; }
+      }
+      $s .= '<path class="pt-rope-s" d="' . $d . '"/><path class="pt-rope-h" d="' . $d . '"/>';
       $s .= $blk($ac - .55, $ac + .55, 3.0, 4.1, 153, 167, '#f3f4f6');
       $s .= '<g transform="' . $faceB($ac - .55, 4.1, 153) . '"><rect x="4" y="-11" width="12" height="6" fill="#1e293b"/><text x="34" y="-4.5" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-weight="900" font-size="7.5" fill="#9f1521">FST</text></g>';
       [$lx, $ly] = $P($ac, 9.55, 153);
@@ -134,7 +139,10 @@
   $trolley = fn ($ac) => $blk($ac - .38, $ac + .38, $B0 - .32, $B0 + .32, 141.5, 146, '#374151')
       . $blk($ac + .38, $ac + .72, $B0 - .22, $B0 + .22, 131, 141.5, '#f8fafc')
       . '<g transform="' . $faceB($ac + .38, $B0 + .22, 131) . '"><rect x="2" y="-9" width="11" height="4.5" fill="#1e293b"/></g>';
-  $spreader = fn ($ac) => $blk($ac - .85, $ac + .85, $B0 - .33, $B0 + .33, $Z0, $Z0 + 3, '#f59e0b');
+  // spreader + headblock (blok katrol tempat tali baja menggantung)
+  $spreader = fn ($ac) => $blk($ac - .85, $ac + .85, $B0 - .33, $B0 + .33, $Z0, $Z0 + 3, '#f59e0b')
+      . $blk($ac - .42, $ac + .42, $B0 - .2, $B0 + .2, $Z0 + 3, $Z0 + 6.5, '#1f2937')
+      . $blk($ac - .3, $ac + .3, $B0 - .12, $B0 + .12, $Z0 + 6.5, $Z0 + 8, '#fbbf24');
 
   // ── Kapal: lambung 3D (haluan runcing & naik, lambung melebar), anjungan di buritan ──
   $bm = 7.575; $W0 = 1.375; $zB = $SHIPDECK; $zK = -2;
@@ -304,7 +312,7 @@
             </g>
             @foreach([0, 1] as $c)
               <g id="ptTrol{{ $c }}">{!! $trolley($park[$c]) !!}</g>
-              <line class="pt-cable" id="ptCab{{ $c }}a"/><line class="pt-cable" id="ptCab{{ $c }}b"/>
+              @foreach([0, 1, 2, 3] as $r)<g class="pt-rope" id="ptRope{{ $c }}{{ $r }}"><line class="pt-rope-s"/><line class="pt-rope-h"/></g>@endforeach
             @endforeach
             <g id="ptCarry"></g>
             @foreach([0, 1] as $c)
@@ -383,17 +391,21 @@
   // ── crane ──
   var cranes = [0, 1].map(function (c) {
     return { a0: PARK[c], a: PARK[c], tb: B0, hz: PARKZ, load: null,
-      A: $('ptCraneA' + c), B: $('ptCraneB' + c), T: $('ptTrol' + c), Sp: $('ptSpr' + c), L1: $('ptCab' + c + 'a'), L2: $('ptCab' + c + 'b') };
+      A: $('ptCraneA' + c), B: $('ptCraneB' + c), T: $('ptTrol' + c), Sp: $('ptSpr' + c), R: [0, 1, 2, 3].map(function (r) { var g = $('ptRope' + c + r); return g.querySelectorAll('line'); }) };
   });
+  var ROPES = [[-.34, -.26, -.22, -.1], [-.34, .26, -.22, .1], [.34, -.26, .22, -.1], [.34, .26, .22, .1]];
   function draw(cr) {
     var da = cr.a - cr.a0;
     cr.A.setAttribute('transform', D(da, 0, 0));
     cr.B.setAttribute('transform', D(da, 0, 0));
     cr.T.setAttribute('transform', D(da, cr.tb - B0, 0));
     cr.Sp.setAttribute('transform', D(da, cr.tb - B0, cr.hz - Z0));
-    [[cr.L1, -.3], [cr.L2, .3]].forEach(function (p) {
-      var s = S(cr.a + p[1], cr.tb, 141.5), e = S(cr.a + p[1], cr.tb, cr.hz + 3);
-      p[0].setAttribute('x1', s[0]); p[0].setAttribute('y1', s[1]); p[0].setAttribute('x2', e[0]); p[0].setAttribute('y2', e[1]);
+    // 4 tali baja: dari sudut bawah trolley menyempit ke katrol headblock
+    ROPES.forEach(function (o, i) {
+      var s = S(cr.a + o[0], cr.tb + o[1], 141.5), e = S(cr.a + o[2], cr.tb + o[3], cr.hz + 8);
+      [].forEach.call(cr.R[i], function (ln) {
+        ln.setAttribute('x1', s[0]); ln.setAttribute('y1', s[1]); ln.setAttribute('x2', e[0]); ln.setAttribute('y2', e[1]);
+      });
     });
     if (cr.load) cr.load.el.setAttribute('transform', D(cr.a - cr.load.ha, cr.tb - cr.load.hb, cr.hz - CH));
   }
