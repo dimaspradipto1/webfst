@@ -2,7 +2,7 @@
 
 @section('title', 'Tentang Kami — Fakultas Sains dan Teknologi')
 @section('meta_description', 'Kenali lebih dekat Fakultas Sains dan Teknologi — profil, visi misi, nilai karakter akademik, dan fasilitas unggulan kami.')
-@section('meta_keywords', 'tentang uis, profil fakultas sains dan teknologi ibnu sina, visi misi uis, struktur organisasi uis, pendidikan kesehatan')
+@section('meta_keywords', 'tentang fakultas sains dan teknologi, profil fst universitas ibnu sina, visi misi fst, struktur organisasi fst, sains dan teknologi batam')
 
 @section('content')
 @php
@@ -22,7 +22,7 @@
   <div class="container">
     <div class="about-hero-content" data-aos="fade-up" data-aos-duration="800">
       <h1 class="about-hero-title">
-        Tentang <em>UIS</em>
+        Tentang <em>Fakultas Sains dan Teknologi</em>
       </h1>
       <div class="breadcrumb-custom">
         <a href="{{ route('homepage') }}"><i class="bi bi-house-door-fill me-1"></i>Beranda</a>
