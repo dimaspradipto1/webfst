@@ -1,8 +1,8 @@
 {{-- Layanan Terkait — "Pelabuhan Layanan FST": kapal maroon dimuati kontainer berlogo layanan oleh 2 crane kuning --}}
 @php
-  $lpItems = $layananTerkaits->values();
-  $lpN = $lpItems->count();
-  $lpMax = min($lpN, 16);                 // kapasitas kontainer layanan di adegan
+  $ptItems = $layananTerkaits->values();
+  $ptN = $ptItems->count();
+  $ptMax = min($ptN, 16);                 // kapasitas kontainer layanan di adegan
 
   $hw = 40; $hh = 20; $K = sqrt($hw * $hw + $hh * $hh);
   $W = 17.5; $QB = 5.8;                  // panjang dermaga & tepi dermaga (b)
@@ -69,7 +69,7 @@
   $svc = [];  // data kontainer layanan
   $used = [];
   $perCrane = [0, 0];
-  for ($k = 0; $k < $lpMax; $k++) {
+  for ($k = 0; $k < $ptMax; $k++) {
       $c = $k % 2; $j = $perCrane[$c]++;
       $ya = $yardCols[$c][$j % 4]; $yb = $yardRows[intdiv($j, 4)];
       $used["$ya|$yb"] = true;
@@ -93,7 +93,7 @@
           if (! isset($used["$ya|$yb"]) && (($ci + $ri) % 2 === 0)) $yard[] = [$ya + $yb, $ya, $yb, 0, $palette[($ci + $ri * 3) % 8], null, null];
       }
   }
-  foreach ($svc as $k => $s) $yard[] = [$s['a'] + $s['b'], $s['a'], $s['b'], 0, $s['col'], $lpItems[$k], $k];
+  foreach ($svc as $k => $s) $yard[] = [$s['a'] + $s['b'], $s['a'], $s['b'], 0, $s['col'], $ptItems[$k], $k];
   usort($yard, fn ($x, $y) => [$x[0], $x[3]] <=> [$y[0], $y[3]]);
 
   // ── Crane (2 unit) ──
@@ -123,7 +123,7 @@
       $s .= $blk($ac - .55, $ac + .55, 3.0, 4.1, 110, 124, '#f3f4f6');
       $s .= '<g transform="' . $faceB($ac - .55, 4.1, 110) . '"><rect x="4" y="-11" width="12" height="6" fill="#1e293b"/><text x="34" y="-4.5" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-weight="900" font-size="7.5" fill="#9f1521">FST</text></g>';
       [$lx, $ly] = $P($ac, 9.55, 110);
-      $s .= '<circle class="lp-beacon" cx="' . $lx . '" cy="' . ($ly - 3) . '" r="2.4"/>';
+      $s .= '<circle class="pt-beacon" cx="' . $lx . '" cy="' . ($ly - 3) . '" r="2.4"/>';
       return $s;
   };
   $trolley = fn ($ac) => $blk($ac - .38, $ac + .38, $B0 - .32, $B0 + .32, 96, 103, '#374151');
@@ -150,40 +150,40 @@
   $bridge .= $blk(14.6, 16.1, 6.35, 8.8, 52, 55, '#e5e7eb');
   $bridge .= $blk(15.4, 16.0, 7.25, 7.85, 55, 72, '#9f1521') . $blk(15.4, 16.0, 7.25, 7.85, 64, 68, '#fed802');
   [$mx, $my] = $P(15.2, 7.6, 55);
-  $bridge .= '<line x1="' . $mx . '" y1="' . $my . '" x2="' . $mx . '" y2="' . ($my - 22) . '" stroke="#e5e7eb" stroke-width="1.2"/><circle class="lp-beacon" cx="' . $mx . '" cy="' . ($my - 23) . '" r="2"/>';
+  $bridge .= '<line x1="' . $mx . '" y1="' . $my . '" x2="' . $mx . '" y2="' . ($my - 22) . '" stroke="#e5e7eb" stroke-width="1.2"/><circle class="pt-beacon" cx="' . $mx . '" cy="' . ($my - 23) . '" r="2"/>';
 
   // ── Darat, laut, rel, lampu ──
   $ground = '';
-  $ground .= '<polygon class="lp-sea" points="' . $pl([$P(-22, $QB), $P(40, $QB), $P(40, 12.5), $P(-22, 12.5)]) . '"/>';
+  $ground .= '<polygon class="pt-sea" points="' . $pl([$P(-22, $QB), $P(40, $QB), $P(40, 12.5), $P(-22, 12.5)]) . '"/>';
   $waves = '';
   foreach ([6.0, 9.4, 10.3, 11.2, 12.0] as $wi => $wb) {
       [$x1, $y1] = $P(-22, $wb); [$x2, $y2] = $P(40, $wb);
-      $waves .= '<line class="lp-wave" style="animation-delay:-' . ($wi * 1.7) . 's" x1="' . $x1 . '" y1="' . $y1 . '" x2="' . $x2 . '" y2="' . $y2 . '"/>';
+      $waves .= '<line class="pt-wave" style="animation-delay:-' . ($wi * 1.7) . 's" x1="' . $x1 . '" y1="' . $y1 . '" x2="' . $x2 . '" y2="' . $y2 . '"/>';
   }
-  $ground .= '<polygon class="lp-wall-a" points="' . $pl([$P($W, 0), $P($W, $QB), $P($W, $QB, -18), $P($W, 0, -18)]) . '"/>';
-  $ground .= '<polygon class="lp-wall-b" points="' . $pl([$P(0, $QB), $P($W, $QB), $P($W, $QB, -18), $P(0, $QB, -18)]) . '"/>';
-  $ground .= '<polygon class="lp-land" points="' . $pl([$P(0, 0), $P($W, 0), $P($W, $QB), $P(0, $QB)]) . '"/>';
-  $ground .= '<polygon class="lp-road" points="' . $pl([$P(0, 3.3), $P($W, 3.3), $P($W, 5.55), $P(0, 5.55)]) . '"/>';
-  foreach ([3.6, 5.3] as $rb) { [$x1, $y1] = $P(0, $rb); [$x2, $y2] = $P($W, $rb); $ground .= '<line class="lp-rail" x1="' . $x1 . '" y1="' . $y1 . '" x2="' . $x2 . '" y2="' . $y2 . '"/>'; }
+  $ground .= '<polygon class="pt-wall-a" points="' . $pl([$P($W, 0), $P($W, $QB), $P($W, $QB, -18), $P($W, 0, -18)]) . '"/>';
+  $ground .= '<polygon class="pt-wall-b" points="' . $pl([$P(0, $QB), $P($W, $QB), $P($W, $QB, -18), $P(0, $QB, -18)]) . '"/>';
+  $ground .= '<polygon class="pt-land" points="' . $pl([$P(0, 0), $P($W, 0), $P($W, $QB), $P(0, $QB)]) . '"/>';
+  $ground .= '<polygon class="pt-road" points="' . $pl([$P(0, 3.3), $P($W, 3.3), $P($W, 5.55), $P(0, 5.55)]) . '"/>';
+  foreach ([3.6, 5.3] as $rb) { [$x1, $y1] = $P(0, $rb); [$x2, $y2] = $P($W, $rb); $ground .= '<line class="pt-rail" x1="' . $x1 . '" y1="' . $y1 . '" x2="' . $x2 . '" y2="' . $y2 . '"/>'; }
   [$x1, $y1] = $P(0, 5.65); [$x2, $y2] = $P($W, 5.65);
-  $ground .= '<line class="lp-edge" x1="' . $x1 . '" y1="' . $y1 . '" x2="' . $x2 . '" y2="' . $y2 . '"/>';
+  $ground .= '<line class="pt-edge" x1="' . $x1 . '" y1="' . $y1 . '" x2="' . $x2 . '" y2="' . $y2 . '"/>';
   foreach (array_merge($yardCols[0], $yardCols[1]) as $ya) foreach ([.75, 1.6, 2.45] as $yb) {
-      $ground .= '<polygon class="lp-slot" points="' . $pl([$P($ya - .85, $yb - .36), $P($ya + .85, $yb - .36), $P($ya + .85, $yb + .36), $P($ya - .85, $yb + .36)]) . '"/>';
+      $ground .= '<polygon class="pt-slot" points="' . $pl([$P($ya - .85, $yb - .36), $P($ya + .85, $yb - .36), $P($ya + .85, $yb + .36), $P($ya - .85, $yb + .36)]) . '"/>';
   }
   // fender di dinding dermaga
   for ($fa = 1; $fa < $W; $fa += 2.2) $ground .= '<polygon fill="#111827" points="' . $pl([$P($fa, $QB, -3), $P($fa + .35, $QB, -3), $P($fa + .35, $QB, -12), $P($fa, $QB, -12)]) . '"/>';
   $lamps = '';
   foreach ([.2, 4.5, 9.0, 13.3, 17.3] as $la) {
       [$lx, $ly] = $P($la, .15);
-      $lamps .= '<circle cx="' . $lx . '" cy="' . ($ly - 46) . '" r="20" fill="url(#lpGlow)"/><line x1="' . $lx . '" y1="' . $ly . '" x2="' . $lx . '" y2="' . ($ly - 45) . '" stroke="#6b7280" stroke-width="2"/><rect x="' . ($lx - 4) . '" y="' . ($ly - 48) . '" width="8" height="3" rx="1" fill="#fff4b0"/>';
+      $lamps .= '<circle cx="' . $lx . '" cy="' . ($ly - 46) . '" r="20" fill="url(#ptGlow)"/><line x1="' . $lx . '" y1="' . $ly . '" x2="' . $lx . '" y2="' . ($ly - 45) . '" stroke="#6b7280" stroke-width="2"/><rect x="' . ($lx - 4) . '" y="' . ($ly - 48) . '" width="8" height="3" rx="1" fill="#fff4b0"/>';
   }
 
   $vbX = -335; $vbY = -92; $vbW = 1050; $vbH = 625;
-  $lpDesc = fn ($it) => trim(strip_tags($it->deskripsi ?? '')) ?: 'Akses layanan digital terpadu Fakultas Sains dan Teknologi';
-  $lpJson = $lpItems->map(fn ($it) => ['nama' => $it->nama, 'desc' => $lpDesc($it), 'url' => $it->url ?: '#', 'logo' => $it->logo_url, 'icon' => $it->icon ?: 'bi-globe'])->values()->all();
+  $ptDesc = fn ($it) => trim(strip_tags($it->deskripsi ?? '')) ?: 'Akses layanan digital terpadu Fakultas Sains dan Teknologi';
+  $ptJson = $ptItems->map(fn ($it) => ['nama' => $it->nama, 'desc' => $ptDesc($it), 'url' => $it->url ?: '#', 'logo' => $it->logo_url, 'icon' => $it->icon ?: 'bi-globe'])->values()->all();
 @endphp
 
-<section class="layanan-terkait-section lp-section" id="layanan-terkait">
+<section class="layanan-terkait-section pt-section" id="layanan-terkait">
   <div class="container position-relative">
     <div class="mirror-hall-badge" data-aos="fade-down">
       <span><i class="bi bi-grid-3x3-gap-fill me-1"></i> PORTAL DIGITAL & SISTEM INFORMASI</span>
@@ -195,73 +195,80 @@
       @endif
     </div>
 
-    <div class="lp-stage" id="lpPort" data-n="{{ $lpMax }}" data-hw="{{ $hw }}" data-hh="{{ $hh }}">
-      <svg class="lp-svg" viewBox="{{ $vbX }} {{ $vbY }} {{ $vbW }} {{ $vbH }}" role="img" aria-label="Pelabuhan layanan digital FST">
-        <defs>
-          <radialGradient id="lpGlow"><stop offset="0" stop-color="#ffe9a8" stop-opacity=".55"/><stop offset="1" stop-color="#ffe9a8" stop-opacity="0"/></radialGradient>
-        </defs>
-        <g class="lp-ground">{!! $ground !!}</g>
-        <g class="lp-waves">{!! $waves !!}</g>
-        <g id="lpYard">
-          @foreach($yard as [$key, $ya, $yb, $yz, $col, $item, $k])
-            @if($item)
-              <g class="lp-ct is-svc" data-k="{{ $k }}" data-key="{{ $key }}" data-ha="{{ $ya }}" data-hb="{{ $yb }}" data-sa="{{ $svc[$k]['sa'] }}" data-sb="{{ $svc[$k]['sb'] }}" data-c="{{ $svc[$k]['c'] }}" tabindex="0" role="button" aria-label="{{ $item->nama }}"><title>{{ $item->nama }}</title>{!! $cont($ya, $yb, $yz, $col, $item) !!}</g>
-            @else
-              <g class="lp-ct" data-key="{{ $key + ($yz ? .01 : 0) }}">{!! $cont($ya, $yb, $yz, $col) !!}</g>
-            @endif
-          @endforeach
-        </g>
-        @foreach([0, 1] as $c)
-          <g class="lp-crane-a" id="lpCraneA{{ $c }}" data-a0="{{ $park[$c] }}">{!! $craneA($park[$c]) !!}</g>
-        @endforeach
-        <g id="lpShip">
-          <g class="lp-hull">{!! $hull !!}</g>
-          <g id="lpDeck"></g>
-          <g class="lp-bridge">{!! $bridge !!}</g>
-        </g>
-        @foreach([0, 1] as $c)
-          <g id="lpCraneB{{ $c }}">{!! $craneB($park[$c]) !!}</g>
-        @endforeach
-        <g id="lpCarry"></g>
-        @foreach([0, 1] as $c)
-          <line class="lp-cable" id="lpCab{{ $c }}a"/><line class="lp-cable" id="lpCab{{ $c }}b"/>
-          <g id="lpTrol{{ $c }}">{!! $trolley($park[$c]) !!}</g>
-          <g id="lpSpr{{ $c }}">{!! $spreader($park[$c]) !!}</g>
-        @endforeach
-        <g class="lp-lamps">{!! $lamps !!}</g>
-      </svg>
 
-      <div class="lp-hud">
-        <span class="lp-hud-t"><i class="lp-live"></i> PORT FST · TERMINAL LAYANAN <b id="lpClock">--:--</b></span>
-        <span class="lp-hud-c"><i class="bi bi-box-seam"></i> Muatan <b id="lpLoad">0/{{ $lpMax }}</b></span>
-        <span class="lp-hud-c"><i class="bi bi-life-preserver"></i> <b id="lpShipSt">Bersandar</b></span>
+    <div class="row g-3 align-items-stretch">
+      <div class="col-lg-8">
+        <div class="pt-stage" id="ptPort" data-n="{{ $ptMax }}" data-hw="{{ $hw }}" data-hh="{{ $hh }}">
+          <svg class="pt-svg" viewBox="{{ $vbX }} {{ $vbY }} {{ $vbW }} {{ $vbH }}" role="img" aria-label="Pelabuhan layanan digital FST">
+            <defs>
+              <radialGradient id="ptGlow"><stop offset="0" stop-color="#ffe9a8" stop-opacity=".55"/><stop offset="1" stop-color="#ffe9a8" stop-opacity="0"/></radialGradient>
+            </defs>
+            <g class="pt-ground">{!! $ground !!}</g>
+            <g class="pt-waves">{!! $waves !!}</g>
+            <g id="ptYard">
+              @foreach($yard as [$key, $ya, $yb, $yz, $col, $item, $k])
+                @if($item)
+                  <g class="pt-ct is-svc" data-k="{{ $k }}" data-key="{{ $key }}" data-ha="{{ $ya }}" data-hb="{{ $yb }}" data-sa="{{ $svc[$k]['sa'] }}" data-sb="{{ $svc[$k]['sb'] }}" data-c="{{ $svc[$k]['c'] }}" tabindex="0" role="button" aria-label="{{ $item->nama }}"><title>{{ $item->nama }}</title>{!! $cont($ya, $yb, $yz, $col, $item) !!}</g>
+                @else
+                  <g class="pt-ct" data-key="{{ $key + ($yz ? .01 : 0) }}">{!! $cont($ya, $yb, $yz, $col) !!}</g>
+                @endif
+              @endforeach
+            </g>
+            @foreach([0, 1] as $c)
+              <g class="pt-crane-a" id="ptCraneA{{ $c }}" data-a0="{{ $park[$c] }}">{!! $craneA($park[$c]) !!}</g>
+            @endforeach
+            <g id="ptShip">
+              <g class="pt-hull">{!! $hull !!}</g>
+              <g id="ptDeck"></g>
+              <g class="pt-bridge">{!! $bridge !!}</g>
+            </g>
+            @foreach([0, 1] as $c)
+              <g id="ptCraneB{{ $c }}">{!! $craneB($park[$c]) !!}</g>
+            @endforeach
+            <g id="ptCarry"></g>
+            @foreach([0, 1] as $c)
+              <line class="pt-cable" id="ptCab{{ $c }}a"/><line class="pt-cable" id="ptCab{{ $c }}b"/>
+              <g id="ptTrol{{ $c }}">{!! $trolley($park[$c]) !!}</g>
+              <g id="ptSpr{{ $c }}">{!! $spreader($park[$c]) !!}</g>
+            @endforeach
+            <g class="pt-lamps">{!! $lamps !!}</g>
+          </svg>
+    
+          <div class="pt-hud">
+            <span class="pt-hud-t"><i class="pt-live"></i> PORT FST · TERMINAL LAYANAN <b id="ptClock">--:--</b></span>
+            <span class="pt-hud-c"><i class="bi bi-box-seam"></i> Muatan <b id="ptLoad">0/{{ $ptMax }}</b></span>
+            <span class="pt-hud-c"><i class="bi bi-life-preserver"></i> <b id="ptShipSt">Bersandar</b></span>
+          </div>
+          <div class="pt-hint"><i class="bi bi-hand-index-thumb"></i> Klik kontainer untuk melihat layanan</div>
+        </div>
       </div>
-      <div class="lp-hint"><i class="bi bi-hand-index-thumb"></i> Klik kontainer untuk melihat layanan</div>
-    </div>
-
-    <div class="lp-chips" id="lpChips">
-      @foreach($lpItems as $k => $it)
-        <button type="button" class="lp-chip" data-k="{{ $k }}" title="{{ $it->nama }}">
-          @if($it->logo_url)<img src="{{ $it->logo_url }}" alt="" loading="lazy">@else<i class="bi {{ $it->icon ?: 'bi-globe' }}"></i>@endif
-          <span>{{ \Illuminate\Support\Str::limit($it->nama, 22) }}</span>
-        </button>
-      @endforeach
-    </div>
-
-    <div class="mirror-hall-floor lp-floor">
-      <div class="lp-active-logo" id="lpActiveLogo">
-        @if($lpItems[0]->logo_url)<img src="{{ $lpItems[0]->logo_url }}" alt="">@else<i class="bi {{ $lpItems[0]->icon ?: 'bi-globe' }}"></i>@endif
+      <div class="col-lg-4 pt-man-col">
+        <aside class="pt-man" id="ptMan">
+          <div class="pt-man-head">
+            <span><i class="bi bi-clipboard-check"></i> MANIFEST MUATAN</span>
+            <b id="ptManCount">0/{{ $ptN }}</b>
+          </div>
+          <div class="pt-man-sub"><i class="bi bi-life-preserver"></i> KM. FST UIS · <span id="ptManSt">Bersandar</span></div>
+          <div class="pt-man-list" id="ptManList">
+            @foreach($ptItems as $k => $it)
+              @php $mc = $k < $ptMax ? $svc[$k]['col'] : '#64748b'; @endphp
+              <a class="pt-box is-wait" data-k="{{ $k }}" href="{{ $it->url ?: '#' }}" target="_blank" rel="noopener noreferrer" style="--c: {{ $mc }}" title="{{ $it->nama }}">
+                <span class="pt-box-logo">@if($it->logo_url)<img src="{{ $it->logo_url }}" alt="" loading="lazy">@else<i class="bi {{ $it->icon ?: 'bi-globe' }}"></i>@endif</span>
+                <span class="pt-box-tx">
+                  <small>CTR-{{ sprintf('%02d', $k + 1) }} · <em class="pt-box-st">Menunggu</em></small>
+                  <strong>{{ $it->nama }}</strong>
+                  <span>{{ \Illuminate\Support\Str::limit($ptDesc($it), 58) }}</span>
+                </span>
+                <i class="bi bi-box-arrow-up-right pt-box-go"></i>
+              </a>
+            @endforeach
+          </div>
+        </aside>
       </div>
-      <div class="mirror-counter-badge" id="mirrorCounter">01 / {{ sprintf('%02d', $lpN) }}</div>
-      <h3 class="mirror-active-title" id="mirrorActiveTitle">{{ $lpItems[0]->nama }}</h3>
-      <p class="mirror-active-desc" id="mirrorActiveDesc">{{ $lpDesc($lpItems[0]) }}</p>
-      <a href="{{ $lpItems[0]->url ?: '#' }}" target="_blank" rel="noopener noreferrer" class="mirror-active-cta" id="mirrorActiveBtn">
-        <span>Kunjungi Layanan</span> <i class="bi bi-arrow-right-circle-fill"></i>
-      </a>
     </div>
   </div>
 
-  <script type="application/json" id="lpData">{!! json_encode($lpJson, JSON_HEX_TAG | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) !!}</script>
+  <script type="application/json" id="ptData">{!! json_encode($ptJson, JSON_HEX_TAG | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) !!}</script>
 </section>
 
 @push('styles')
@@ -271,15 +278,15 @@
 @push('scripts')
 <script>
 (function () {
-  var root = document.getElementById('lpPort');
+  var root = document.getElementById('ptPort');
   if (!root) return;
   var HW = +root.dataset.hw, HH = +root.dataset.hh, N = +root.dataset.n;
-  var data = JSON.parse(document.getElementById('lpData').textContent || '[]');
+  var data = JSON.parse(document.getElementById('ptData').textContent || '[]');
   var CH = {{ $CH }}, DECK = {{ $DECK }}, B0 = {{ $B0 }}, Z0 = {{ $Z0 }}, TRAVEL = 94, PARK = [{{ $park[0] }}, {{ $park[1] }}];
   var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var SPEED = reduce ? 0.35 : 1;
   var $ = function (id) { return document.getElementById(id); };
-  var yard = $('lpYard'), deck = $('lpDeck'), carry = $('lpCarry'), ship = $('lpShip');
+  var yard = $('ptYard'), deck = $('ptDeck'), carry = $('ptCarry'), ship = $('ptShip');
   var pad = function (v) { return (v < 10 ? '0' : '') + v; };
 
   function S(a, b, z) { return [(a - b) * HW, (a + b) * HH - z]; }
@@ -287,14 +294,14 @@
 
   // ── data kontainer layanan ──
   var cts = [];
-  [].forEach.call(root.querySelectorAll('.lp-ct.is-svc'), function (g) {
+  [].forEach.call(root.querySelectorAll('.pt-ct.is-svc'), function (g) {
     cts[+g.dataset.k] = { el: g, k: +g.dataset.k, c: +g.dataset.c, ha: +g.dataset.ha, hb: +g.dataset.hb, sa: +g.dataset.sa, sb: +g.dataset.sb, key: +g.dataset.key, state: 'yard' };
   });
 
   // ── crane ──
   var cranes = [0, 1].map(function (c) {
     return { a0: PARK[c], a: PARK[c], tb: B0, hz: TRAVEL, load: null,
-      A: $('lpCraneA' + c), B: $('lpCraneB' + c), T: $('lpTrol' + c), Sp: $('lpSpr' + c), L1: $('lpCab' + c + 'a'), L2: $('lpCab' + c + 'b') };
+      A: $('ptCraneA' + c), B: $('ptCraneB' + c), T: $('ptTrol' + c), Sp: $('ptSpr' + c), L1: $('ptCab' + c + 'a'), L2: $('ptCab' + c + 'b') };
   });
   function draw(cr) {
     var da = cr.a - cr.a0;
@@ -346,20 +353,28 @@
     layer.appendChild(g);
   }
 
-  // ── info kartu ──
-  var cnt = $('mirrorCounter'), ttl = $('mirrorActiveTitle'), dsc = $('mirrorActiveDesc'), btn = $('mirrorActiveBtn'), logo = $('lpActiveLogo');
-  var chips = [].slice.call(document.querySelectorAll('#lpChips .lp-chip'));
+  // ── manifest (panel kanan) ──
+  var boxes = [].slice.call(document.querySelectorAll('#ptManList .pt-box'));
+  var manCount = $('ptManCount'), manSt = $('ptManSt'), manList = $('ptManList');
   var manualUntil = 0, loaded = 0;
+  function setBox(k, state) {
+    var b = boxes[k]; if (!b) return;
+    b.classList.remove('is-wait', 'is-load', 'is-done', 'is-new');
+    b.classList.add('is-' + state);
+    b.querySelector('.pt-box-st').textContent = state === 'wait' ? 'Menunggu' : (state === 'load' ? 'Sedang dimuat' : '✓ Dimuat');
+    if (state === 'done') { void b.offsetWidth; b.classList.add('is-new'); }
+  }
+  function reveal(b) {
+    if (!b || !manList) return;
+    var top = b.offsetTop - manList.offsetTop, bot = top + b.offsetHeight;
+    if (top < manList.scrollTop || bot > manList.scrollTop + manList.clientHeight) manList.scrollTo({ top: top - 8, behavior: 'smooth' });
+  }
   function select(k, manual) {
     if (!manual && Date.now() < manualUntil) return;
     if (manual) manualUntil = Date.now() + 12000;
-    var d = data[k]; if (!d) return;
-    cnt.textContent = pad(k + 1) + ' / ' + pad(data.length);
-    ttl.textContent = d.nama; dsc.textContent = d.desc; btn.href = d.url;
-    logo.innerHTML = d.logo ? '<img src="' + d.logo + '" alt="">' : '<i class="bi ' + d.icon + '"></i>';
-    var fl = logo.parentNode; fl.classList.remove('is-in'); void fl.offsetWidth; fl.classList.add('is-in');
     cts.forEach(function (c) { if (c) c.el.classList.toggle('is-sel', c.k === k); });
-    chips.forEach(function (c) { c.classList.toggle('is-sel', +c.dataset.k === k); });
+    boxes.forEach(function (b) { b.classList.toggle('is-sel', +b.dataset.k === k); });
+    reveal(boxes[k]);
   }
   var queues = [[], []];
   function pick(k) {
@@ -368,14 +383,15 @@
     var q = queues[ct.c], i = q.indexOf(k);
     if (i > 0) { q.splice(i, 1); q.unshift(k); }
   }
-  root.addEventListener('click', function (e) { var g = e.target.closest('.lp-ct.is-svc'); if (g) pick(+g.dataset.k); });
-  root.addEventListener('keydown', function (e) { if (e.key === 'Enter') { var g = e.target.closest('.lp-ct.is-svc'); if (g) pick(+g.dataset.k); } });
-  chips.forEach(function (c) { c.addEventListener('click', function () { pick(+this.dataset.k); }); });
+  root.addEventListener('click', function (e) { var g = e.target.closest('.pt-ct.is-svc'); if (g) pick(+g.dataset.k); });
+  root.addEventListener('keydown', function (e) { if (e.key === 'Enter') { var g = e.target.closest('.pt-ct.is-svc'); if (g) pick(+g.dataset.k); } });
+  boxes.forEach(function (b) { b.addEventListener('mouseenter', function () { var c = cts[+this.dataset.k]; cts.forEach(function (x) { if (x) x.el.classList.toggle('is-hl', x === c); }); });
+    b.addEventListener('mouseleave', function () { cts.forEach(function (x) { if (x) x.el.classList.remove('is-hl'); }); }); });
 
   // ── jam & status ──
-  var st = $('lpShipSt'), ld = $('lpLoad'), clk = $('lpClock');
+  var st = $('ptShipSt'), ld = $('ptLoad'), clk = $('ptClock');
   setInterval(function () { var d = new Date(); clk.textContent = pad(d.getHours()) + ':' + pad(d.getMinutes()); }, 1000);
-  function status(s) { st.textContent = s; root.dataset.ship = s; }
+  function status(s) { st.textContent = s; manSt.textContent = s; root.dataset.ship = s; }
 
   // ── kerja crane: ambil dari lapangan → angkat → taruh di dek ──
   async function work(c) {
@@ -384,14 +400,14 @@
       var ct = cts[queues[c].shift()];
       await moveTo(cr, ct.ha, ct.hb);
       await hoist(cr, CH + 0);
-      ct.state = 'lift'; cr.load = ct; carry.appendChild(ct.el); select(ct.k, false);
+      ct.state = 'lift'; cr.load = ct; carry.appendChild(ct.el); setBox(ct.k, 'load'); select(ct.k, false);
       await hoist(cr, TRAVEL);
       await moveTo(cr, ct.sa, ct.sb);
       await hoist(cr, DECK + CH);
       cr.load = null; ct.state = 'ship';
       ct.el.setAttribute('transform', D(ct.sa - ct.ha, ct.sb - ct.hb, DECK));
       insertSorted(deck, ct.el, ct.sa + ct.sb);
-      loaded++; ld.textContent = loaded + '/' + N;
+      loaded++; ld.textContent = loaded + '/' + N; setBox(ct.k, 'done'); manCount.textContent = loaded + '/' + boxes.length;
       await hoist(cr, TRAVEL);
     }
     await moveTo(cr, PARK[c], B0);
@@ -410,7 +426,7 @@
       // kontainer kembali ke lapangan, kapal baru datang
       cts.forEach(function (ct) { if (!ct) return; ct.state = 'yard'; ct.el.removeAttribute('transform'); insertSorted(yard, ct.el, ct.key); ct.el.classList.add('is-back'); });
       setTimeout(function () { cts.forEach(function (ct) { if (ct) ct.el.classList.remove('is-back'); }); }, 900);
-      loaded = 0; ld.textContent = '0/' + N;
+      loaded = 0; ld.textContent = '0/' + N; manCount.textContent = '0/' + boxes.length; cts.forEach(function (ct) { if (ct) setBox(ct.k, 'wait'); });
       status('Kapal datang');
       await anim(3800, function (t) { var u = 1 - t; ship.setAttribute('transform', D(-24 * u * u, 0, 0)); ship.style.opacity = t < .2 ? t / .2 : 1; });
       ship.removeAttribute('transform');
@@ -418,7 +434,7 @@
     }
   }
   // yard awal: sort ulang data-key layanan agar insertSorted konsisten
-  select(0, false);
+  boxes.forEach(function (b) { if (!cts[+b.dataset.k]) setBox(+b.dataset.k, 'done'); });
   cycle();
 })();
 </script>
