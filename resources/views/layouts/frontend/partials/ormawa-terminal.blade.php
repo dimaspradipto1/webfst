@@ -122,7 +122,8 @@
                   <div class="ot-media">
                     @if($it['img'])
                       <span class="ot-media-bg" style="background-image:url('{{ $it['img'] }}')"></span>
-                      <img class="ot-media-img" src="{{ $it['img'] }}" alt="{{ $it['title'] }}" loading="lazy">
+                      <img class="ot-media-img ot-zoomable" src="{{ $it['img'] }}" alt="{{ $it['title'] }}" loading="lazy">
+                      <button type="button" class="ot-zoom-btn" aria-label="Perbesar gambar"><i class="bi bi-zoom-in"></i></button>
                     @else
                       <div class="ot-media-img ot-media-empty"><i class="bi {{ $it['icon'] }}"></i></div>
                     @endif
@@ -206,7 +207,7 @@
   var promptHtml = term.querySelector('.ot-pr').outerHTML;
 
   var order = slides.map(function (_, i) { return i; });
-  var pos = 0, gen = 0, paused = false, hover = false, started = false;
+  var pos = 0, gen = 0, paused = false, hover = false, started = false, zoomOpen = false;
   var TYPE_MIN = reduce ? 4 : 8, TYPE_RND = reduce ? 0 : 8;
 
   function sleep(ms, g) { return new Promise(function (r) { setTimeout(function () { r(g === gen); }, ms); }); }
@@ -214,7 +215,7 @@
     var t = 0;
     while (t < ms) {
       if (!(await sleep(100, g))) return false;
-      if (!paused && !hover) t += 100;
+      if (!paused && !hover && !zoomOpen) t += 100;
     }
     return true;
   }
@@ -379,6 +380,73 @@
   var view = document.getElementById('otView');
   view.addEventListener('mouseenter', function () { hover = true; });
   view.addEventListener('mouseleave', function () { hover = false; });
+
+  // ── Lightbox zoom gambar prestasi ──
+  var lb = document.createElement('div');
+  lb.className = 'ot-lb';
+  lb.innerHTML = '<div class="ot-lb-stage"><img alt=""></div>'
+    + '<div class="ot-lb-bar"><button type="button" data-z="out" aria-label="Perkecil"><i class="bi bi-zoom-out"></i></button>'
+    + '<span class="ot-lb-pct">100%</span>'
+    + '<button type="button" data-z="in" aria-label="Perbesar"><i class="bi bi-zoom-in"></i></button>'
+    + '<button type="button" data-z="reset" aria-label="Ukuran awal"><i class="bi bi-arrows-angle-contract"></i></button>'
+    + '<button type="button" data-z="close" aria-label="Tutup"><i class="bi bi-x-lg"></i></button></div>'
+    + '<div class="ot-lb-cap"></div>';
+  document.body.appendChild(lb);
+  var lbStage = lb.querySelector('.ot-lb-stage'), lbImg = lb.querySelector('img'), lbPct = lb.querySelector('.ot-lb-pct'), lbCap = lb.querySelector('.ot-lb-cap');
+  var z = 1, tx = 0, ty = 0, drag = null, moved = false;
+  function zApply() {
+    if (z <= 1) { z = 1; tx = 0; ty = 0; }
+    lbImg.style.transform = 'translate(' + tx + 'px,' + ty + 'px) scale(' + z + ')';
+    lbPct.textContent = Math.round(z * 100) + '%';
+    lb.classList.toggle('is-zoomed', z > 1);
+  }
+  function zSet(nz, cx, cy) {
+    nz = Math.max(1, Math.min(5, nz));
+    var r = lbStage.getBoundingClientRect();
+    cx = (cx == null ? r.left + r.width / 2 : cx) - r.left - r.width / 2;
+    cy = (cy == null ? r.top + r.height / 2 : cy) - r.top - r.height / 2;
+    tx = cx - (cx - tx) * nz / z; ty = cy - (cy - ty) * nz / z; z = nz;
+    zApply();
+  }
+  function lbOpen(src, cap) {
+    lbImg.src = src; lbCap.textContent = cap || '';
+    z = 1; zApply(); zoomOpen = true;
+    lb.classList.add('is-open'); document.documentElement.style.overflow = 'hidden';
+  }
+  function lbClose() {
+    lb.classList.remove('is-open'); zoomOpen = false; document.documentElement.style.overflow = '';
+  }
+  root.querySelectorAll('.ot-media').forEach(function (m) {
+    var img = m.querySelector('.ot-zoomable');
+    if (!img) return;
+    m.classList.add('has-zoom');
+    m.addEventListener('click', function (e) { if (e.target.closest('a')) return; lbOpen(img.currentSrc || img.src, img.alt); });
+  });
+  lb.querySelector('.ot-lb-bar').addEventListener('click', function (e) {
+    var b = e.target.closest('button'); if (!b) return;
+    var a = b.dataset.z;
+    if (a === 'in') zSet(z * 1.5); else if (a === 'out') zSet(z / 1.5); else if (a === 'reset') { z = 1; zApply(); } else lbClose();
+  });
+  lbStage.addEventListener('wheel', function (e) { e.preventDefault(); zSet(z * (e.deltaY < 0 ? 1.2 : 1 / 1.2), e.clientX, e.clientY); }, { passive: false });
+  lbStage.addEventListener('pointerdown', function (e) { drag = { x: e.clientX, y: e.clientY, tx: tx, ty: ty }; moved = false; lbStage.setPointerCapture(e.pointerId); });
+  lbStage.addEventListener('pointermove', function (e) {
+    if (!drag) return;
+    var dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+    if (Math.abs(dx) + Math.abs(dy) > 4) moved = true;
+    if (z > 1) { tx = drag.tx + dx; ty = drag.ty + dy; zApply(); }
+  });
+  lbStage.addEventListener('pointerup', function (e) {
+    var wasDrag = moved; drag = null;
+    if (wasDrag) return;
+    if (e.target === lbImg) { if (z > 1) { z = 1; zApply(); } else zSet(2.5, e.clientX, e.clientY); }
+    else lbClose();
+  });
+  document.addEventListener('keydown', function (e) {
+    if (!zoomOpen) return;
+    if (e.key === 'Escape') lbClose();
+    else if (e.key === '+' || e.key === '=') zSet(z * 1.5);
+    else if (e.key === '-') zSet(z / 1.5);
+  });
 
   root.querySelectorAll('.ot-tab').forEach(function (tab) {
     tab.addEventListener('click', function () {

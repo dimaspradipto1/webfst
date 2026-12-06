@@ -357,3 +357,42 @@
     .ot-foot > span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .ot-open { margin-left: 0; }
 }
+
+/* ── Zoom gambar prestasi ── */
+.ot-media.has-zoom { cursor: zoom-in; }
+.ot-zoom-btn {
+    position: absolute; right: 10px; bottom: 10px; z-index: 3;
+    width: 34px; height: 34px; border-radius: 9px; border: 1px solid rgba(255,255,255,.25);
+    display: inline-flex; align-items: center; justify-content: center;
+    color: #fff; background: rgba(13,17,23,.72); backdrop-filter: blur(6px);
+    font-size: 15px; opacity: .85; transition: opacity .2s, transform .2s, background .2s;
+}
+.ot-media.has-zoom:hover .ot-zoom-btn { opacity: 1; transform: scale(1.06); background: #9f1521; }
+.ot-lb {
+    position: fixed; inset: 0; z-index: 3000;
+    display: flex; flex-direction: column;
+    background: rgba(6,8,12,.92); backdrop-filter: blur(4px);
+    opacity: 0; visibility: hidden; transition: opacity .25s, visibility .25s;
+}
+.ot-lb.is-open { opacity: 1; visibility: visible; }
+.ot-lb-stage { flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; overflow: hidden; padding: 24px; touch-action: none; cursor: zoom-out; }
+.ot-lb-stage img {
+    max-width: 100%; max-height: 100%; object-fit: contain; border-radius: 8px;
+    box-shadow: 0 20px 60px rgba(0,0,0,.5);
+    cursor: zoom-in; user-select: none; -webkit-user-drag: none;
+    transition: transform .2s ease-out; transform-origin: center center;
+}
+.ot-lb.is-zoomed .ot-lb-stage img { cursor: grab; transition: none; }
+.ot-lb.is-zoomed .ot-lb-stage img:active { cursor: grabbing; }
+.ot-lb-bar {
+    position: absolute; top: 14px; right: 14px; display: flex; align-items: center; gap: 6px;
+    padding: 6px; border-radius: 12px; background: rgba(22,27,34,.9); border: 1px solid rgba(255,255,255,.12);
+}
+.ot-lb-bar button {
+    width: 36px; height: 36px; border-radius: 8px; border: 0;
+    display: inline-flex; align-items: center; justify-content: center;
+    color: #fff; background: rgba(255,255,255,.06); font-size: 16px; transition: background .2s;
+}
+.ot-lb-bar button:hover { background: #9f1521; }
+.ot-lb-pct { min-width: 52px; text-align: center; font: 700 12px "JetBrains Mono", Consolas, monospace; color: #fed802; }
+.ot-lb-cap { padding: 10px 20px 18px; text-align: center; font: 600 14px Inter, sans-serif; color: rgba(255,255,255,.85); }
