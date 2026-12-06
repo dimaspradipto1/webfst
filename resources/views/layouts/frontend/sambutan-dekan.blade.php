@@ -64,12 +64,6 @@
           Mewujudkan Generasi Unggul <em>Entrepreneur & Berkarakter Imtaq</em>
         </h2>
 
-        {{-- Kutipan Singkat --}}
-        <div class="rektor-quote-callout">
-          <i class="bi bi-quote fs-3 d-block mb-1" style="color: #046B26;"></i>
-          "{{ strip_tags($sambutanDekan->kutipan_singkat ?? ($sambutanDekan->sambutan_dekan ?? 'Selamat datang di Fakultas Sains dan Teknologi — Kampusnya Profesional Muda. Kami bertekad membentuk generasi intelektual yang unggul, inovatif, berjiwa entrepreneur, dan berkarakter Imtaq yang siap memimpin industri di kancah nasional maupun global.')) }}"
-        </div>
-
         {{-- Isi Lengkap Sambutan --}}
         <div class="sambutan-content-body" style="line-height: 1.85; font-size: 15.5px; color: #334155;">
           @if(!empty($sambutanDekan?->sambutan_dekan))
