@@ -74,7 +74,7 @@ class NavbarSetting extends Model
             'show_profil'              => true,
             'menu_akademik_label'      => 'Akademik',
             'show_akademik'            => true,
-            'menu_fakultas_label'      => 'Fakultas',
+            'menu_fakultas_label'      => 'Program Studi',
             'show_fakultas'            => true,
             'menu_kemahasiswaan_label' => 'Kemahasiswaan',
             'show_kemahasiswaan'       => true,

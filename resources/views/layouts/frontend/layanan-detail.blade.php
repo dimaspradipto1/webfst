@@ -468,7 +468,7 @@
       <div class="breadcrumb-custom">
         <a href="{{ route('homepage') }}"><i class="bi bi-house-door-fill me-1"></i>Beranda</a>
         <span>/</span>
-        <span>Fakultas</span>
+        <span>Program Studi</span>
         <span>/</span>
         <span class="active">{{ Str::limit($layanan->judul, 45) }}</span>
       </div>

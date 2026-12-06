@@ -134,10 +134,10 @@
           </li>
 
 
-          <!-- 4. Fakultas (Dropdown Masing-Masing Program Studi) -->
+          <!-- 4. Program Studi (Dropdown Masing-Masing Program Studi) -->
           <li class="nav-item">
             <a class="nav-link {{ Route::is('layanan.*') ? '' : 'collapsed' }}" data-bs-target="#fakultas-nav" data-bs-toggle="collapse" href="#">
-              <i class="bi bi-mortarboard"></i><span>Fakultas</span><i class="bi bi-chevron-down ms-auto"></i>
+              <i class="bi bi-mortarboard"></i><span>Program Studi</span><i class="bi bi-chevron-down ms-auto"></i>
             </a>
             <ul id="fakultas-nav" class="nav-content collapse {{ Route::is('layanan.*') ? 'show' : '' }}" data-bs-parent="#sidebar-nav">
               @if(isset($navProdis) && $navProdis->count() > 0)

@@ -124,7 +124,7 @@
                 </li>
               @endforeach
             @else
-              <li><a class="dropdown-item dropdown-item-custom" href="#"><i class="bi bi-mortarboard-fill"></i> Fakultas & Program Studi</a></li>
+              <li><a class="dropdown-item dropdown-item-custom" href="#"><i class="bi bi-mortarboard-fill"></i> Program Studi</a></li>
             @endif
           </ul>
         </li>
