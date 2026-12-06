@@ -75,6 +75,7 @@ Route::controller(FrontendController::class)->group(function () {
     Route::get('/galeri/{slug}', 'galeriDetail')->name('homepage.galeri.detail');
     Route::get('/prestasi-mahasiswa', 'prestasi')->name('homepage.prestasi');
     Route::get('/prestasi-mahasiswa/{slug}', 'prestasiDetail')->name('homepage.prestasi.detail');
+    Route::get('/organisasi-mahasiswa/lini', 'organisasiLini')->name('homepage.organisasi.lini');
     Route::get('/organisasi-mahasiswa', 'organisasiMahasiswa')->name('homepage.organisasi');
     Route::get('/organisasi-mahasiswa/{slug}', 'organisasiMahasiswaDetail')->name('homepage.organisasi.detail');
     Route::redirect('/dosen', '/layanan')->name('homepage.dosen');

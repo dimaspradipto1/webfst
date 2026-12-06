@@ -26,7 +26,7 @@
   $stops = array_map(fn ($m) => $m['x'] + $m['w'] / 2 - 22 + 6, $machines);
 @endphp
 
-<section class="pl-section" id="organisasi-mahasiswa">
+<section class="pl-section" id="organisasi-mahasiswa" data-sig="{{ \App\Models\OrganisasiMahasiswa::liniSignature($orgs, $os) }}" data-sync="{{ route('homepage.organisasi.lini') }}">
   {{-- Pembatas dengan section Prestasi --}}
   <div class="pl-tape" aria-hidden="true">
     <span><i class="bi bi-exclamation-triangle-fill"></i> AREA BERIKUTNYA · ORGANISASI MAHASISWA <i class="bi bi-arrow-down"></i></span>
@@ -274,132 +274,185 @@
 @push('scripts')
 <script>
 (function () {
-  var root = document.getElementById('organisasi-mahasiswa');
-  var plant = document.getElementById('lpPlant');
-  var box = document.getElementById('lpBox');
-  if (!root || !plant || !box) return;
-  var items = [].slice.call(root.querySelectorAll('.lp-item'));
-  if (!items.length) { root.classList.add('is-idle'); return; }
+  var current = null;
 
-  var stops = JSON.parse(plant.dataset.stops);
-  var machines = [].slice.call(root.querySelectorAll('.lp-m'));
-  var mechs = [].slice.call(root.querySelectorAll('.lp-mech'));
-  var label = document.getElementById('lpBoxLabel');
-  var proc = document.getElementById('lpProc');
-  var steps = [].slice.call(root.querySelectorAll('#lpSteps li'));
-  var bar = document.getElementById('lpBar');
-  var unit = document.getElementById('lpUnit');
-  var posEl = document.getElementById('plPos');
-  var pauseBtn = document.getElementById('plPause');
-  var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  var speed = reduce ? 0.35 : 1;
-  var idx = 0, gen = 0, paused = false, started = false, beat = Date.now();
-  var pad = function (n) { return (n < 10 ? '0' : '') + n; };
+  // ── Satu instance lini (bisa dihentikan & dibuat ulang saat data berubah) ──
+  function initLine() {
+    var root = document.getElementById('organisasi-mahasiswa');
+    var plant = document.getElementById('lpPlant');
+    var box = document.getElementById('lpBox');
+    if (!root || !plant || !box) return null;
+    var items = [].slice.call(root.querySelectorAll('.lp-item'));
+    if (!items.length) { root.classList.add('is-idle'); return null; }
 
-  function wait(ms, g) {
-    return new Promise(function (resolve) {
-      var left = ms * speed;
-      (function tick() {
-        if (g !== gen) return resolve(false);
-        beat = Date.now();
-        if (left <= 0) return resolve(true);
-        setTimeout(function () { if (!paused) left -= 100; tick(); }, 100);
-      })();
-    });
-  }
-  function moveTo(x, ms) {
-    box.style.transition = 'transform ' + (ms * speed) + 'ms cubic-bezier(.45,0,.55,1)';
-    box.style.transform = 'translateX(' + x + 'px)';
-  }
-  function machineOn(i, on) {
-    machines[i].classList.toggle('is-on', on);
-    mechs[i].classList.toggle('is-on', on);
-  }
-  function setStep(n) {
-    steps.forEach(function (s, k) { s.className = k < n ? 'done' : (k === n ? 'now' : ''); });
-    bar.style.width = (Math.max(0, Math.min(n, steps.length)) / steps.length * 100) + '%';
-  }
-  function showProcessing(i) {
-    items.forEach(function (it) { it.hidden = true; it.classList.remove('is-in'); });
-    proc.classList.remove('d-none');
-    unit.textContent = 'UNIT #' + pad(i + 1);
-    posEl.textContent = pad(i + 1) + ' / ' + pad(items.length);
-    setStep(-1);
-  }
-  function showOutput(i) {
-    proc.classList.add('d-none');
-    var it = items[i];
-    it.hidden = false;
-    void it.offsetWidth;
-    it.classList.add('is-in');
-  }
+    var stops = JSON.parse(plant.dataset.stops);
+    var machines = [].slice.call(root.querySelectorAll('.lp-m'));
+    var mechs = [].slice.call(root.querySelectorAll('.lp-mech'));
+    var label = document.getElementById('lpBoxLabel');
+    var proc = document.getElementById('lpProc');
+    var steps = [].slice.call(root.querySelectorAll('#lpSteps li'));
+    var bar = document.getElementById('lpBar');
+    var unit = document.getElementById('lpUnit');
+    var posEl = document.getElementById('plPos');
+    var pauseBtn = document.getElementById('plPause');
+    var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var speed = reduce ? 0.35 : 1;
+    var idx = 0, gen = 0, paused = false, started = false, dead = false, beat = Date.now();
+    var timers = [];
+    var pad = function (n) { return (n < 10 ? '0' : '') + n; };
 
-  async function cycle(i, g) {
-    showProcessing(i);
-    label.textContent = '#' + pad(i + 1);
-    box.classList.remove('is-pop');
-    box.style.transition = 'none';
-    box.style.transform = 'translateX(-80px)';
-    void box.getBoundingClientRect();
-    machines.forEach(function (_, k) { machineOn(k, false); });
-
-    for (var k = 0; k < stops.length; k++) {
-      moveTo(stops[k], k === 0 ? 1500 : 1300);
-      if (!(await wait(k === 0 ? 1500 : 1300, g))) return false;
-      machineOn(k, true); setStep(k);
-      if (!(await wait(k === 1 ? 1300 : 1000, g))) return false;
-      machineOn(k, false);
+    function wait(ms, g) {
+      return new Promise(function (resolve) {
+        var left = ms * speed;
+        (function tick() {
+          if (g !== gen || dead) return resolve(false);
+          beat = Date.now();
+          if (left <= 0) return resolve(true);
+          setTimeout(function () { if (!paused) left -= 100; tick(); }, 100);
+        })();
+      });
     }
-    moveTo(950, 1100); setStep(3);
-    if (!(await wait(1100, g))) return false;
-    setStep(4);
-    box.classList.add('is-pop');
-    showOutput(i);
-    return wait(5200, g);
-  }
+    function moveTo(x, ms) {
+      box.style.transition = 'transform ' + (ms * speed) + 'ms cubic-bezier(.45,0,.55,1)';
+      box.style.transform = 'translateX(' + x + 'px)';
+    }
+    function machineOn(i, on) {
+      if (machines[i]) machines[i].classList.toggle('is-on', on);
+      if (mechs[i]) mechs[i].classList.toggle('is-on', on);
+    }
+    function setStep(n) {
+      steps.forEach(function (s, k) { s.className = k < n ? 'done' : (k === n ? 'now' : ''); });
+      bar.style.width = (Math.max(0, Math.min(n, steps.length)) / steps.length * 100) + '%';
+    }
+    function showProcessing(i) {
+      items.forEach(function (it) { it.hidden = true; it.classList.remove('is-in'); });
+      proc.classList.remove('d-none');
+      unit.textContent = 'UNIT #' + pad(i + 1);
+      posEl.textContent = pad(i + 1) + ' / ' + pad(items.length);
+      setStep(-1);
+    }
+    function showOutput(i) {
+      proc.classList.add('d-none');
+      var it = items[i];
+      it.hidden = false;
+      void it.offsetWidth;
+      it.classList.add('is-in');
+    }
 
-  async function loop(g) {
-    while (g === gen) {
-      var ok;
-      try {
-        ok = await cycle(idx, g);
-      } catch (e) {
-        // jangan biarkan satu data bermasalah menghentikan lini
-        if (window.console) console.warn('[lini-produksi]', e);
-        ok = await wait(1500, g);
+    async function cycle(i, g) {
+      showProcessing(i);
+      label.textContent = '#' + pad(i + 1);
+      box.classList.remove('is-pop');
+      box.style.transition = 'none';
+      box.style.transform = 'translateX(-80px)';
+      void box.getBoundingClientRect();
+      machines.forEach(function (_, k) { machineOn(k, false); });
+
+      for (var k = 0; k < stops.length; k++) {
+        setStep(k); // langkah aktif sejak kotak menuju mesin
+        moveTo(stops[k], k === 0 ? 1500 : 1300);
+        if (!(await wait(k === 0 ? 1500 : 1300, g))) return false;
+        machineOn(k, true);
+        if (!(await wait(k === 1 ? 1300 : 1000, g))) return false;
+        machineOn(k, false);
       }
-      if (!ok || g !== gen) return;
-      idx = (idx + 1) % items.length;
+      setStep(3); moveTo(950, 1100);
+      if (!(await wait(1100, g))) return false;
+      setStep(4);
+      box.classList.add('is-pop');
+      showOutput(i);
+      return wait(5200, g);
     }
-  }
-  function start(i) { gen++; beat = Date.now(); idx = ((i % items.length) + items.length) % items.length; loop(gen); }
 
-  // Watchdog: bila lini macet (timer tertahan / error), jalankan ulang otomatis
-  setInterval(function () {
-    if (!started || paused) return;
-    if (Date.now() - beat > 9000) start(idx);
-  }, 3000);
+    async function loop(g) {
+      while (g === gen && !dead) {
+        var ok;
+        try { ok = await cycle(idx, g); }
+        catch (e) { if (window.console) console.warn('[lini-produksi]', e); ok = await wait(1500, g); }
+        if (!ok || g !== gen || dead) return;
+        idx = (idx + 1) % items.length;
+      }
+    }
+    function start(i) {
+      if (dead) return;
+      started = true; gen++; beat = Date.now();
+      idx = ((i % items.length) + items.length) % items.length;
+      loop(gen);
+    }
+
+    function onPause() {
+      paused = !paused;
+      this.innerHTML = paused ? '<i class="bi bi-play-fill"></i>' : '<i class="bi bi-pause-fill"></i>';
+      root.classList.toggle('is-paused', paused);
+    }
+    function onNext() {
+      paused = false; pauseBtn.innerHTML = '<i class="bi bi-pause-fill"></i>'; root.classList.remove('is-paused');
+      start(idx + 1);
+    }
+    pauseBtn.addEventListener('click', onPause);
+    document.getElementById('plNext').addEventListener('click', onNext);
+
+    // Mulai otomatis: saat terlihat, atau paling lambat 2 detik
+    function boot() { if (!started) start(0); }
+    var io = null;
+    if ('IntersectionObserver' in window) {
+      io = new IntersectionObserver(function (en) { if (en[0].isIntersecting) { io.disconnect(); boot(); } }, { threshold: 0.2 });
+      io.observe(plant);
+    }
+    timers.push(setTimeout(boot, 2000));
+    // Watchdog: bila macet (timer tertahan / error) jalankan ulang otomatis
+    timers.push(setInterval(function () {
+      if (started && !paused && Date.now() - beat > 9000) start(idx);
+    }, 3000));
+
+    return {
+      kick: function () { if (!paused) start(started ? idx : 0); },
+      destroy: function () {
+        dead = true; gen++;
+        timers.forEach(function (t) { clearTimeout(t); clearInterval(t); });
+        if (io) io.disconnect();
+      }
+    };
+  }
+
+  current = initLine();
+
+  // ── Sinkron otomatis: data baru/ubah di admin langsung masuk ke lini tanpa reload ──
+  var syncing = false;
+  function sync() {
+    var root = document.getElementById('organisasi-mahasiswa');
+    if (!root || !root.dataset.sync || syncing || document.hidden) return;
+    syncing = true;
+    var url = root.dataset.sync;
+    fetch(url + (url.indexOf('?') < 0 ? '?' : '&') + 'sig=1&t=' + Date.now(), { headers: { 'Accept': 'application/json' }, cache: 'no-store' })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (d) {
+        if (!d || !d.sig || d.sig === root.dataset.sig) return null;
+        return fetch(url + '?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.text() : null; });
+      })
+      .then(function (html) {
+        if (!html) return;
+        var doc = new DOMParser().parseFromString(html, 'text/html');
+        var fresh = doc.getElementById('organisasi-mahasiswa');
+        if (!fresh) return;
+        if (current) current.destroy();
+        var old = document.getElementById('organisasi-mahasiswa');
+        fresh.querySelectorAll('[data-aos]').forEach(function (el) { el.classList.add('aos-init', 'aos-animate'); });
+        old.replaceWith(document.importNode(fresh, true));
+        current = initLine();
+        if (current) current.kick();
+        if (window.uisFitSections) window.uisFitSections();
+      })
+      .catch(function () {})
+      .then(function () { syncing = false; });
+  }
+  setInterval(sync, 20000);
   document.addEventListener('visibilitychange', function () {
-    if (!document.hidden && started && !paused) beat = Date.now();
+    if (document.hidden) return;
+    if (current) current.kick(); // tab kembali aktif: lanjutkan lini segera
+    sync();
   });
-
-  pauseBtn.addEventListener('click', function () {
-    paused = !paused;
-    this.innerHTML = paused ? '<i class="bi bi-play-fill"></i>' : '<i class="bi bi-pause-fill"></i>';
-    root.classList.toggle('is-paused', paused);
-  });
-  document.getElementById('plNext').addEventListener('click', function () {
-    paused = false; pauseBtn.innerHTML = '<i class="bi bi-pause-fill"></i>'; root.classList.remove('is-paused');
-    started = true; start(idx + 1);
-  });
-
-  function boot() { if (started) return; started = true; start(0); }
-  if ('IntersectionObserver' in window) {
-    var io = new IntersectionObserver(function (en) { if (en[0].isIntersecting) { io.disconnect(); boot(); } }, { threshold: 0.2 });
-    io.observe(plant);
-  }
-  setTimeout(boot, 5000);
-  window.addEventListener('load', function () { setTimeout(boot, 2500); });
+  window.addEventListener('focus', sync);
 })();
 </script>
 @endpush

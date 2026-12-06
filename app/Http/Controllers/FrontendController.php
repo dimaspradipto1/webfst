@@ -877,6 +877,25 @@ class FrontendController extends Controller
         return view('layouts.frontend.prestasi', compact('prestasiList', 'search', 'selectedTahun', 'tahunList', 'hallOfFame'));
     }
 
+    /**
+     * Section lini produksi Ormawa (tanpa layout) untuk sinkron otomatis di beranda.
+     * ?sig=1 hanya mengembalikan tanda tangan data agar ringan.
+     */
+    public function organisasiLini(\Illuminate\Http\Request $request)
+    {
+        $organisasis = OrganisasiMahasiswa::with('images')->where('is_active', true)->orderBy('urutan')->get();
+        $organisasiSetting = OrganisasiMahasiswaSetting::first();
+        $sig = OrganisasiMahasiswa::liniSignature($organisasis, $organisasiSetting);
+
+        if ($request->boolean('sig')) {
+            return response()->json(['sig' => $sig])->header('Cache-Control', 'no-store');
+        }
+
+        return response()
+            ->view('layouts.frontend.partials.ormawa-lini-produksi', compact('organisasis', 'organisasiSetting'))
+            ->header('Cache-Control', 'no-store');
+    }
+
     public function prestasiDetail($slug)
     {
         $prestasi = Prestasi::where('is_active', true)->where('slug', $slug)->first();

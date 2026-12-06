@@ -93,4 +93,12 @@ class OrganisasiMahasiswa extends Model
     {
         return Str::slug($this->singkatan ?: $this->nama_organisasi) ?: 'ormawa';
     }
+
+    /** Tanda tangan data lini produksi: berubah bila ormawa ditambah/diubah/dihapus. */
+    public static function liniSignature($organisasis, $setting = null): string
+    {
+        $parts = $organisasis->map(fn ($o) => $o->id . ':' . optional($o->updated_at)->timestamp . ':' . $o->images->count())->implode('|');
+
+        return md5($parts . '#' . optional($setting?->updated_at)->timestamp);
+    }
 }
