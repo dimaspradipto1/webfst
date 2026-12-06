@@ -62,8 +62,8 @@ class NavbarSetting extends Model
     {
         return [
             'frontend_logo'            => null,
-            'frontend_title'           => 'FAKULTAS SAINS DAN TEKNOLOGI',
-            'frontend_subtitle'        => '',
+            'frontend_title'           => 'UNIVERSITAS IBNU SINA',
+            'frontend_subtitle'        => 'FAKULTAS SAINS DAN TEKNOLOGI',
             'admin_logo'               => null,
             'admin_title'              => 'Portal FST',
             'admin_website_btn_text'   => 'Website Utama',

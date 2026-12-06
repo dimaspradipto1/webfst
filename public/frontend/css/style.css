@@ -8819,3 +8819,23 @@ section {
 
     color: var(--uis-orange);
 }
+
+/* ── Header ringkas: logo + judul (Universitas) + subjudul (Fakultas) ── */
+.navbar-main .brand-logo-img { height: 44px; max-height: 44px; }
+.navbar-brand-custom .brand-text { line-height: 1.1; gap: 3px; }
+.navbar-brand-custom .brand-title-main { font-size: 14px; letter-spacing: .6px; }
+.navbar-brand-custom .brand-subtitle {
+    font-family: "Plus Jakarta Sans", sans-serif;
+    font-size: 10.5px;
+    font-weight: 600;
+    letter-spacing: .9px;
+    text-transform: uppercase;
+    white-space: nowrap;
+    opacity: .85;
+    line-height: 1;
+}
+@media (max-width: 576px) {
+    .navbar-main .brand-logo-img { height: 36px !important; max-height: 36px !important; }
+    .navbar-brand-custom .brand-title-main { font-size: 12px; }
+    .navbar-brand-custom .brand-subtitle { font-size: 8.5px; letter-spacing: .5px; }
+}

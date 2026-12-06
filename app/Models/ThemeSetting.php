@@ -170,7 +170,7 @@ class ThemeSetting extends Model
             'header_lang_bg_color'           => '#7a1019',
             'header_lang_text_color'         => '#ffffff',
             'header_border_color'            => '#fed802',
-            'header_height'                  => 90,
+            'header_height'                  => 68,
             'header_is_sticky'               => true,
             'hero_bg_color'                  => '#9f1521',
             'hero_border_color'              => '#fed802',

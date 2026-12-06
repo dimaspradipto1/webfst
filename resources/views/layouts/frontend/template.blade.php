@@ -88,14 +88,14 @@
     .navbar-main {
       background: {{ $themeSetting->header_bg_color ?? '#046B26' }} !important;
       border-bottom: 3px solid {{ $themeSetting->header_border_color ?? '#FED802' }} !important;
-      min-height: {{ $themeSetting->header_height ?? 90 }}px !important;
-      padding-top: 16px !important;
-      padding-bottom: 16px !important;
+      min-height: {{ $themeSetting->header_height ?? 68 }}px !important;
+      padding-top: 8px !important;
+      padding-bottom: 8px !important;
     }
 
     .navbar-main .brand-logo-img {
-      height: 54px !important;
-      max-height: 54px !important;
+      height: 44px !important;
+      max-height: 44px !important;
     }
 
     .navbar-main .brand-title-main,
@@ -463,7 +463,7 @@
       document.head.appendChild(styleEl);
     }
 
-    var hHeight = parseInt(t.header_height || 90, 10);
+    var hHeight = parseInt(t.header_height || 68, 10);
     styleEl.textContent = `
       :root {
         --uis-green: ${t.primary_color || '#046B26'} !important;
@@ -481,12 +481,12 @@
         background: ${t.header_bg_color || '#046B26'} !important;
         border-bottom: 3px solid ${t.header_border_color || '#FED802'} !important;
         min-height: ${hHeight}px !important;
-        padding-top: 16px !important;
-        padding-bottom: 16px !important;
+        padding-top: 8px !important;
+        padding-bottom: 8px !important;
       }
       .navbar-main .brand-logo-img {
-        height: 54px !important;
-        max-height: 54px !important;
+        height: 44px !important;
+        max-height: 44px !important;
       }
       .navbar-main .brand-title-main,
       .navbar-main .nav-link-custom {

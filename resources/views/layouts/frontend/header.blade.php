@@ -9,10 +9,10 @@
     <!-- Logo & Brand -->
     <a class="navbar-brand navbar-brand-custom me-2 me-xl-3" href="{{ route('homepage') }}">
       <img src="{{ $ns->frontend_logo_url }}" alt="{{ $ns->frontend_title }}" class="brand-logo-img">
-      <div class="ms-2 d-flex flex-column justify-content-center" style="line-height: 1.15;">
+      <div class="brand-text ms-2 d-flex flex-column justify-content-center">
         <span class="brand-title-main">{{ $ns->frontend_title }}</span>
         @if(!empty($ns->frontend_subtitle))
-          <span class="brand-subtitle" style="font-size: 11px; font-weight: 600; opacity: 0.88; color: {{ $themeSetting->header_text_color ?? '#ffffff' }};">{{ $ns->frontend_subtitle }}</span>
+          <span class="brand-subtitle" style="color: {{ $themeSetting->header_text_color ?? '#ffffff' }};">{{ $ns->frontend_subtitle }}</span>
         @endif
       </div>
     </a>

@@ -104,7 +104,7 @@ class ThemeSettingController extends Controller
         ]);
 
         $validated['header_is_sticky'] = $request->has('header_is_sticky');
-        $validated['header_height'] = $request->filled('header_height') ? (int) $request->header_height : 90;
+        $validated['header_height'] = $request->filled('header_height') ? (int) $request->header_height : 68;
         $validated['admin_header_height'] = $request->filled('admin_header_height') ? (int) $request->admin_header_height : 78;
 
         $layout = $this->extractLayoutFromRequest($request);
