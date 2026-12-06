@@ -84,6 +84,8 @@ class LayananController extends Controller
         $fasilitasItems = ! empty($layanan->fasilitas_items) ? $layanan->fasilitas_items : Layanan::defaultFasilitasItems();
         $pengumumanItems = ! empty($layanan->pengumuman_items) ? $layanan->pengumuman_items : [];
         $epedomanItems = ! empty($layanan->epedoman_items) ? $layanan->epedoman_items : Layanan::defaultEpedomanItems($layanan->judul);
+        $theme = \App\Models\ThemeSetting::current();
+        $heroEffects = \App\Models\ThemeSetting::heroSliderEffects();
         $prodiCourses = $layanan->kurikulums()->where('is_active', true)->orderBy('semester')->orderBy('urutan')->get();
         $jumlahKurikulum = $prodiCourses->count();
 
@@ -95,7 +97,9 @@ class LayananController extends Controller
             'pengumumanItems',
             'epedomanItems',
             'prodiCourses',
-            'jumlahKurikulum'
+            'jumlahKurikulum',
+            'theme',
+            'heroEffects'
         ));
     }
 
@@ -146,6 +150,9 @@ class LayananController extends Controller
             'esurat_button_text' => ['nullable', 'string', 'max:100'],
             'esurat_url' => ['nullable', 'string', 'max:500'],
             'hero_banners' => ['nullable', 'array'],
+            'hero_effect' => ['nullable', \Illuminate\Validation\Rule::in(array_keys(\App\Models\ThemeSetting::heroSliderEffects()))],
+            'hero_interval' => ['nullable', 'integer', 'min:2000', 'max:20000'],
+            'hero_speed' => ['nullable', 'integer', 'min:200', 'max:3000'],
             'hero_banner_baru' => ['nullable', 'array'],
             'hero_banner_baru.*' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:20480'],
         ]);
@@ -312,6 +319,7 @@ class LayananController extends Controller
                 'gambar' => $path,
                 'judul' => trim($item['judul'] ?? ''),
                 'urutan' => (int) ($item['urutan'] ?? 0),
+                'aktif' => ! empty($item['aktif']),
             ];
         }
         $nextUrutan = count($heroBanners) ? max(array_column($heroBanners, 'urutan')) + 1 : 1;
@@ -321,6 +329,7 @@ class LayananController extends Controller
                     'gambar' => $file->store('prodi/hero', 'public'),
                     'judul' => $layanan->judul,
                     'urutan' => $nextUrutan++,
+                    'aktif' => true,
                 ];
             }
         }

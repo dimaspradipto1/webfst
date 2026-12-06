@@ -477,6 +477,76 @@
                         @endif
                     </div>
 
+                    {{-- Model transisi + pratinjau (sama seperti Banner Hero beranda) --}}
+                    @php
+                        $prodiFx = old('hero_effect', $layanan->hero_effect ?: ($theme->hero_slider_effect ?? 'slide'));
+                        $prodiInterval = old('hero_interval', $layanan->hero_interval ?: ($theme->hero_slider_interval ?? 5000));
+                        $prodiSpeed = old('hero_speed', $layanan->hero_speed ?: ($theme->hero_slider_speed ?? 900));
+                        $previewSlides = $heroBanners->filter(fn ($b) => ($b['aktif'] ?? true) && !empty($b['gambar']))
+                            ->map(fn ($b) => (object) ['url' => $b['gambar'], 'judul' => $b['judul'] ?? $layanan->judul])->values();
+                    @endphp
+                    <div class="card border-0 bg-light rounded-3 p-3 mb-4">
+                        <h6 class="fw-bold mb-1"><i class="bi bi-magic me-1 text-primary"></i> Model Transisi Slider</h6>
+                        <small class="text-muted d-block mb-3">Pilih efek pergantian banner untuk prodi ini. Pratinjau langsung berubah sebelum disimpan.</small>
+                        <div class="row g-4">
+                            <div class="col-lg-6">
+                                <div class="hero-fx-grid">
+                                    @foreach($heroEffects as $fxKey => $fx)
+                                        <label class="hero-fx-card">
+                                            <input type="radio" name="hero_effect" value="{{ $fxKey }}" {{ $prodiFx === $fxKey ? 'checked' : '' }}>
+                                            <span class="hero-fx-body">
+                                                <i class="bi {{ $fx['icon'] }}"></i>
+                                                <strong>{{ $fx['label'] }}</strong>
+                                                <small>{{ $fx['desc'] }}</small>
+                                            </span>
+                                        </label>
+                                    @endforeach
+                                </div>
+                                <div class="row g-3 mt-1">
+                                    <div class="col-sm-6">
+                                        <label class="form-label fw-semibold small mb-1">Durasi Tampil per Banner</label>
+                                        <div class="input-group input-group-sm">
+                                            <input type="number" name="hero_interval" id="prodiFxInterval" class="form-control" min="2000" max="20000" step="500" value="{{ $prodiInterval }}">
+                                            <span class="input-group-text">ms</span>
+                                        </div>
+                                        <small class="text-muted">5000 ms = 5 detik</small>
+                                    </div>
+                                    <div class="col-sm-6">
+                                        <label class="form-label fw-semibold small mb-1">Kecepatan Transisi</label>
+                                        <div class="input-group input-group-sm">
+                                            <input type="number" name="hero_speed" id="prodiFxSpeed" class="form-control" min="200" max="3000" step="100" value="{{ $prodiSpeed }}">
+                                            <span class="input-group-text">ms</span>
+                                        </div>
+                                        <small class="text-muted">Disarankan 700–1200 ms</small>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-lg-6">
+                                <div class="d-flex align-items-center justify-content-between mb-2">
+                                    <span class="fw-semibold small text-muted"><i class="bi bi-eye me-1"></i> Pratinjau Langsung</span>
+                                    <div class="btn-group btn-group-sm">
+                                        <button type="button" class="btn btn-outline-secondary" id="prodiFxPrev" title="Sebelumnya"><i class="bi bi-chevron-left"></i></button>
+                                        <button type="button" class="btn btn-outline-secondary" id="prodiFxNext" title="Berikutnya"><i class="bi bi-chevron-right"></i></button>
+                                    </div>
+                                </div>
+                                <div class="rounded-3 overflow-hidden shadow-sm border">
+                                    @include('layouts.frontend.partials.hero-slider', [
+                                        'slides' => $previewSlides,
+                                        'sliderId' => 'prodiFxPreview',
+                                        'effect' => $prodiFx,
+                                        'interval' => $prodiInterval,
+                                        'speed' => $prodiSpeed,
+                                    ])
+                                </div>
+                                @if($previewSlides->count() < 2)
+                                    <div class="alert alert-warning small mt-2 mb-0 py-2">
+                                        <i class="bi bi-exclamation-triangle me-1"></i> Tambahkan minimal 2 banner aktif agar transisi terlihat.
+                                    </div>
+                                @endif
+                            </div>
+                        </div>
+                    </div>
+
                     <div class="card bg-light border-0 p-3 rounded-3 mb-4">
                         <label class="form-label fw-semibold small mb-1"><i class="bi bi-cloud-arrow-up-fill me-1 text-primary"></i> Unggah Banner Baru (bisa pilih beberapa sekaligus — JPG, PNG, WebP, maks. 20 MB / file)</label>
                         <input type="file" name="hero_banner_baru[]" id="inputHeroBannerBaru" class="form-control" accept="image/jpeg,image/png,image/webp" multiple>
@@ -510,7 +580,11 @@
                                                     <input type="number" name="hero_banners[{{ $hi }}][urutan]" class="form-control form-control-sm" value="{{ $hb['urutan'] ?? $hi + 1 }}" min="0">
                                                 </div>
                                             </div>
-                                            <div class="form-check mt-2">
+                                            <div class="form-check form-switch mt-2">
+                                                <input class="form-check-input" type="checkbox" name="hero_banners[{{ $hi }}][aktif]" value="1" id="heroAktif{{ $hi }}" {{ ($hb['aktif'] ?? true) ? 'checked' : '' }}>
+                                                <label class="form-check-label small fw-semibold" for="heroAktif{{ $hi }}">Aktif (tampil di slider)</label>
+                                            </div>
+                                            <div class="form-check mt-1">
                                                 <input class="form-check-input hero-banner-del" type="checkbox" name="hero_banners[{{ $hi }}][hapus]" value="1" id="heroDel{{ $hi }}">
                                                 <label class="form-check-label small text-danger" for="heroDel{{ $hi }}"><i class="bi bi-trash me-1"></i>Hapus banner ini saat disimpan</label>
                                             </div>
@@ -610,7 +684,24 @@
 </form>
 @endsection
 
+@push('styles')
+<link rel="stylesheet" href="{{ asset('frontend/css/hero-slider.css') }}?v={{ filemtime(public_path('frontend/css/hero-slider.css')) }}">
+<style>
+    .hero-fx-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
+    .hero-fx-card { cursor: pointer; margin: 0; }
+    .hero-fx-card input { position: absolute; opacity: 0; pointer-events: none; }
+    .hero-fx-body { display: flex; flex-direction: column; gap: 3px; height: 100%; padding: 12px; border: 2px solid #e9ecef; border-radius: 12px; background: #fff; transition: border-color .2s, box-shadow .2s, transform .2s; }
+    .hero-fx-body i { font-size: 20px; color: var(--admin-primary, #9f1521); }
+    .hero-fx-body strong { font-size: 13.5px; }
+    .hero-fx-body small { font-size: 11.5px; color: #6c757d; line-height: 1.35; }
+    .hero-fx-card:hover .hero-fx-body { transform: translateY(-2px); box-shadow: 0 4px 14px rgba(0,0,0,.06); }
+    .hero-fx-card input:checked + .hero-fx-body { border-color: var(--admin-primary, #9f1521); background: #fdf4f5; box-shadow: 0 0 0 3px rgba(159,21,33,.12); }
+    #prodiFxPreview .fst-hero-stage { max-height: 300px; }
+</style>
+@endpush
+
 @push('scripts')
+<script src="{{ asset('frontend/js/hero-slider.js') }}?v={{ filemtime(public_path('frontend/js/hero-slider.js')) }}"></script>
 <script>
 document.addEventListener('DOMContentLoaded', function () {
     // Auto-open tab from query string (?tab=kurikulum, etc.)
@@ -629,6 +720,25 @@ document.addEventListener('DOMContentLoaded', function () {
             document.getElementById('prodiActiveTab').value = btn.getAttribute('data-bs-target').replace('#tab-', '');
         });
     });
+
+    // Pratinjau langsung model transisi prodi
+    const fxEl = document.getElementById('prodiFxPreview');
+    if (fxEl && window.FstHero) {
+        window.FstHero.init(fxEl.parentNode);
+        const hero = fxEl.fstHero;
+        if (hero) {
+            document.querySelectorAll('input[name="hero_effect"]').forEach(function (r) {
+                r.addEventListener('change', function () { hero.setEffect(this.value); hero.next(); });
+            });
+            document.getElementById('prodiFxInterval').addEventListener('input', function () { hero.setInterval(parseInt(this.value, 10) || 5000); });
+            document.getElementById('prodiFxSpeed').addEventListener('input', function () { hero.setSpeed(parseInt(this.value, 10) || 900); });
+            document.getElementById('prodiFxPrev').addEventListener('click', function () { hero.prev(); });
+            document.getElementById('prodiFxNext').addEventListener('click', function () { hero.next(); });
+            // slider di tab tersembunyi: hitung ulang saat tab Banner dibuka
+            const bt = document.querySelector('#prodiEditorTabs button[data-bs-target="#tab-banner"]');
+            if (bt) bt.addEventListener('shown.bs.tab', function () { window.dispatchEvent(new Event('resize')); });
+        }
+    }
 
     // Pratinjau banner hero baru
     const heroInput = document.getElementById('inputHeroBannerBaru');

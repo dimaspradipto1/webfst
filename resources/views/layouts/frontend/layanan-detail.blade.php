@@ -463,14 +463,20 @@
 ═══════════════════════════════════════════════ -->
 @php
   $prodiHeroSlides = collect($layanan->hero_banners ?? [])
-      ->filter(fn ($b) => !empty($b['gambar']))
+      ->filter(fn ($b) => !empty($b['gambar']) && ($b['aktif'] ?? true))
       ->sortBy('urutan')
       ->map(fn ($b) => (object) ['url' => $b['gambar'], 'judul' => ($b['judul'] ?? '') ?: $layanan->judul])
       ->values();
 @endphp
 @if($prodiHeroSlides->isNotEmpty())
   <section class="hero-slider-section p-0 prodi-hero-slider">
-    @include('layouts.frontend.partials.hero-slider', ['slides' => $prodiHeroSlides, 'sliderId' => 'prodiHeroCarousel'])
+    @include('layouts.frontend.partials.hero-slider', [
+      'slides' => $prodiHeroSlides,
+      'sliderId' => 'prodiHeroCarousel',
+      'effect' => $layanan->hero_effect ?: null,
+      'interval' => $layanan->hero_interval ?: null,
+      'speed' => $layanan->hero_speed ?: null,
+    ])
   </section>
   @push('styles')
   <link rel="stylesheet" href="{{ asset('frontend/css/hero-slider.css') }}?v={{ filemtime(public_path('frontend/css/hero-slider.css')) }}">
