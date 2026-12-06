@@ -76,7 +76,7 @@
 .iso-glow { display: none; }
 
 /* Gedung */
-.iso-bld { cursor: pointer; transition: opacity .5s, filter .5s; }
+.iso-bld { cursor: pointer; transition: filter .5s; }
 .iso-f-t { fill: #b4c4dc; }
 .iso-f-l { fill: #eef3fa; }
 .iso-f-r { fill: #d4deec; }
@@ -94,7 +94,7 @@
 @keyframes isoRing { to { stroke-dashoffset: -28; } }
 .iso-bld:hover .iso-f-t, .iso-bld.is-sel .iso-f-t { fill: #9fb6da; }
 .iso-bld.is-sel .iso-neon { stroke: var(--acc); stroke-width: 2.4; opacity: 1; }
-.iso-stage.has-sel .iso-bld:not(.is-sel) { opacity: .55; filter: saturate(.5); }
+.iso-stage.has-sel .iso-bld:not(.is-sel) { filter: saturate(.35) brightness(.9); }
 .iso-car { pointer-events: none; }
 .iso-car rect:first-child { stroke: rgba(15,23,42,.18); stroke-width: .6; }
 
