@@ -11,42 +11,58 @@ use Illuminate\Database\Seeder;
  */
 class SaranaSeeder extends Seeder
 {
+    /** Contoh sarana lama (sebelum disesuaikan dengan lab FST yang ada). */
+    public const OLD_NAMES = [
+        'Lab Komputer & Pemrograman',
+        'Lab Jaringan & Keamanan Siber',
+        'Lab Sistem Produksi & Ergonomi',
+        'Lab Logistik & Rantai Pasok',
+        'Lab Desain & Konstruksi Kapal',
+        'Smart Classroom & Studio Multimedia',
+    ];
+
+    /** Laboratorium yang ada di Fakultas Sains dan Teknologi. */
+    public static function items(): array
+    {
+        return [
+            [
+                'icon' => 'bi-code-slash',
+                'nama' => 'Lab Software',
+                'deskripsi' => 'Pengembangan perangkat lunak: pemrograman web & mobile, basis data, rekayasa perangkat lunak, version control, dan pengujian aplikasi.',
+            ],
+            [
+                'icon' => 'bi-camera-reels',
+                'nama' => 'Lab Multimedia',
+                'deskripsi' => 'Desain grafis, animasi, fotografi, serta produksi dan penyuntingan video untuk konten digital dan pembelajaran.',
+            ],
+            [
+                'icon' => 'bi-motherboard',
+                'nama' => 'Lab Hardware',
+                'deskripsi' => 'Perakitan dan perawatan komputer, elektronika digital, mikrokontroler, serta prototipe Internet of Things (IoT).',
+            ],
+            [
+                'icon' => 'bi-gear-wide-connected',
+                'nama' => 'Lab Manufaktur & Sistem Produksi',
+                'deskripsi' => 'Simulasi lini produksi, proses manufaktur, pengukuran kerja dan ergonomi, serta perencanaan dan pengendalian kualitas produksi.',
+            ],
+            [
+                'icon' => 'bi-magnet',
+                'nama' => 'Lab Fisika',
+                'deskripsi' => 'Praktikum fisika dasar: mekanika, listrik dan magnet, gelombang, optik, serta pengukuran dan analisis data eksperimen.',
+            ],
+            [
+                'icon' => 'bi-pc-display',
+                'nama' => 'Lab Komputer',
+                'deskripsi' => 'Ruang praktikum komputer dengan jaringan internet untuk perkuliahan, ujian berbasis komputer, dan pelatihan aplikasi.',
+            ],
+        ];
+    }
+
     public function run(): void
     {
         Sarana::truncate();
 
-        $saranas = [
-            [
-                'icon' => 'bi-cpu',
-                'nama' => 'Lab Komputer & Pemrograman',
-                'deskripsi' => 'Workstation berspesifikasi tinggi untuk pemrograman, pengembangan aplikasi web & mobile, serta komputasi kecerdasan buatan dan data science.',
-            ],
-            [
-                'icon' => 'bi-router',
-                'nama' => 'Lab Jaringan & Keamanan Siber',
-                'deskripsi' => 'Perangkat router & switch Cisco/MikroTik, server virtual, dan lingkungan simulasi serangan untuk praktik administrasi jaringan dan cyber security.',
-            ],
-            [
-                'icon' => 'bi-gear-wide-connected',
-                'nama' => 'Lab Sistem Produksi & Ergonomi',
-                'deskripsi' => 'Simulasi lini produksi, alat ukur kerja & ergonomi, serta perangkat lunak perencanaan produksi dan pengendalian kualitas industri.',
-            ],
-            [
-                'icon' => 'bi-box-seam',
-                'nama' => 'Lab Logistik & Rantai Pasok',
-                'deskripsi' => 'Simulasi pergudangan, sistem ERP, barcode/RFID, dan optimasi rute distribusi untuk riset manajemen rantai pasok modern.',
-            ],
-            [
-                'icon' => 'bi-water',
-                'nama' => 'Lab Desain & Konstruksi Kapal',
-                'deskripsi' => 'Perancangan kapal berbasis CAD/CAE, pemodelan 3D lambung kapal, dan studi konstruksi bersama industri galangan kapal Batam.',
-            ],
-            [
-                'icon' => 'bi-display',
-                'nama' => 'Smart Classroom & Studio Multimedia',
-                'deskripsi' => 'Ruang kuliah ber-AC dengan proyektor interaktif, internet fiber optik, serta studio rekaman untuk pembelajaran hybrid dan konten digital.',
-            ],
-        ];
+        $saranas = self::items();
 
         foreach ($saranas as $i => $s) {
             Sarana::create($s + ['urutan' => $i + 1, 'is_active' => true]);
