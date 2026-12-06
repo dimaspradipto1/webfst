@@ -77,6 +77,7 @@
 
 /* Gedung */
 .iso-bld { cursor: pointer; transition: filter .5s; }
+.iso-bld:focus, .iso-bld:focus-visible, .iso-world svg:focus, .iso-pin:focus:not(:focus-visible), .iso-chip:focus:not(:focus-visible) { outline: none; }
 .iso-f-t { fill: #b4c4dc; }
 .iso-f-l { fill: #eef3fa; }
 .iso-f-r { fill: #d4deec; }
