@@ -8839,3 +8839,7 @@ section {
     .navbar-brand-custom .brand-title-main { font-size: 12px; }
     .navbar-brand-custom .brand-subtitle { font-size: 8.5px; letter-spacing: .5px; }
 }
+
+/* Halaman prodi: bila ada slider banner hero, bar judul di bawahnya dibuat ringkas */
+.layanan-hero.has-slider { padding: 26px 0 22px; }
+.layanan-hero.has-slider .layanan-hero-title { font-size: 28px; }

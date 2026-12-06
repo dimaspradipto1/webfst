@@ -145,6 +145,9 @@ class LayananController extends Controller
             'esurat_deskripsi' => ['nullable', 'string'],
             'esurat_button_text' => ['nullable', 'string', 'max:100'],
             'esurat_url' => ['nullable', 'string', 'max:500'],
+            'hero_banners' => ['nullable', 'array'],
+            'hero_banner_baru' => ['nullable', 'array'],
+            'hero_banner_baru.*' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:20480'],
         ]);
 
         if ($request->hasFile('gambar_banner')) {
@@ -292,10 +295,45 @@ class LayananController extends Controller
         $validated['epedoman_items'] = $epedomanItems;
         unset($validated['epedoman_files']);
 
+        // Banner Hero Program Studi (slider di atas halaman prodi)
+        $heroBanners = [];
+        foreach ($request->input('hero_banners', []) as $item) {
+            $path = $item['gambar'] ?? null;
+            if (! $path) {
+                continue;
+            }
+            if (! empty($item['hapus'])) {
+                if (Storage::disk('public')->exists($path)) {
+                    Storage::disk('public')->delete($path);
+                }
+                continue;
+            }
+            $heroBanners[] = [
+                'gambar' => $path,
+                'judul' => trim($item['judul'] ?? ''),
+                'urutan' => (int) ($item['urutan'] ?? 0),
+            ];
+        }
+        $nextUrutan = count($heroBanners) ? max(array_column($heroBanners, 'urutan')) + 1 : 1;
+        foreach ($request->file('hero_banner_baru', []) as $file) {
+            if ($file && $file->isValid()) {
+                $heroBanners[] = [
+                    'gambar' => $file->store('prodi/hero', 'public'),
+                    'judul' => $layanan->judul,
+                    'urutan' => $nextUrutan++,
+                ];
+            }
+        }
+        usort($heroBanners, fn ($a, $b) => $a['urutan'] <=> $b['urutan']);
+        $validated['hero_banners'] = array_values($heroBanners);
+        unset($validated['hero_banner_baru']);
+
         $layanan->update($validated);
 
+        $tab = $request->input('active_tab');
+
         return redirect()
-            ->route('layanan.edit-detail', $layanan->id)
+            ->to(route('layanan.edit-detail', $layanan->id) . ($tab ? '?tab=' . urlencode($tab) : ''))
             ->with('success', 'Halaman Program Studi "' . $layanan->judul . '" berhasil disimpan.');
     }
 }

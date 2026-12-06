@@ -7,7 +7,7 @@
         <nav>
             <ol class="breadcrumb mb-0">
                 <li class="breadcrumb-item"><a href="{{ route('dashboard') }}">Home</a></li>
-                <li class="breadcrumb-item"><a href="{{ route('layanan.index') }}">Fakultas / Program Studi</a></li>
+                <li class="breadcrumb-item"><a href="{{ route('layanan.index') }}">Program Studi</a></li>
                 <li class="breadcrumb-item active">{{ Str::limit($layanan->judul, 40) }}</li>
             </ol>
         </nav>
@@ -45,6 +45,7 @@
 <form action="{{ route('layanan.update-detail', $layanan->id) }}" method="POST" enctype="multipart/form-data">
     @csrf
     @method('PUT')
+    <input type="hidden" name="active_tab" id="prodiActiveTab" value="{{ request('tab') }}">
 
     <div class="card shadow-sm border-0 rounded-4 mb-4">
         <div class="card-header bg-white border-bottom pt-3 pb-0">
@@ -72,6 +73,11 @@
                 <li class="nav-item" role="presentation">
                     <button class="nav-link fw-semibold" data-bs-toggle="tab" data-bs-target="#tab-kurikulum" type="button" role="tab">
                         <i class="bi bi-journal-bookmark me-1"></i> 5. Kurikulum ({{ $jumlahKurikulum }} MK)
+                    </button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link fw-semibold" data-bs-toggle="tab" data-bs-target="#tab-banner" type="button" role="tab">
+                        <i class="bi bi-images me-1"></i> 6. Banner Hero ({{ count($layanan->hero_banners ?? []) }})
                     </button>
                 </li>
             </ul>
@@ -458,6 +464,68 @@
                     </div>
                 </div>
 
+                {{-- TAB 6: BANNER HERO PRODI --}}
+                @php $heroBanners = collect($layanan->hero_banners ?? [])->sortBy('urutan')->values(); @endphp
+                <div class="tab-pane fade" id="tab-banner" role="tabpanel">
+                    <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-3">
+                        <div>
+                            <h6 class="fw-bold text-primary mb-0"><i class="bi bi-images me-1"></i> Banner Hero {{ $layanan->judul }}</h6>
+                            <small class="text-muted">Slider gambar besar di bagian paling atas halaman publik Program Studi (efek transisi sama seperti Banner Hero beranda). Ukuran ideal <strong>1920 × 780 px</strong>.</small>
+                        </div>
+                        @if(!empty($layanan->slug))
+                            <a href="{{ route('homepage.layanan.detail', $layanan->slug) }}" target="_blank" class="btn btn-sm btn-outline-secondary"><i class="bi bi-box-arrow-up-right me-1"></i> Lihat Halaman Prodi</a>
+                        @endif
+                    </div>
+
+                    <div class="card bg-light border-0 p-3 rounded-3 mb-4">
+                        <label class="form-label fw-semibold small mb-1"><i class="bi bi-cloud-arrow-up-fill me-1 text-primary"></i> Unggah Banner Baru (bisa pilih beberapa sekaligus — JPG, PNG, WebP, maks. 20 MB / file)</label>
+                        <input type="file" name="hero_banner_baru[]" id="inputHeroBannerBaru" class="form-control" accept="image/jpeg,image/png,image/webp" multiple>
+                        <div id="previewHeroBannerBaru" class="row g-2 mt-1"></div>
+                        <div class="form-text small">Banner baru ditambahkan di urutan terakhir setelah tombol <strong>Simpan</strong> ditekan.</div>
+                    </div>
+
+                    @if($heroBanners->isEmpty())
+                        <div class="text-center text-muted border rounded-3 py-5">
+                            <i class="bi bi-image fs-1 d-block mb-2"></i>
+                            Belum ada banner hero. Halaman prodi menampilkan judul program studi tanpa slider.
+                        </div>
+                    @else
+                        <div class="row g-3">
+                            @foreach($heroBanners as $hi => $hb)
+                                <div class="col-md-6 col-xl-4">
+                                    <div class="card h-100 border shadow-sm rounded-3 overflow-hidden hero-banner-item">
+                                        <div class="position-relative bg-dark" style="aspect-ratio: 1920 / 780;">
+                                            <img src="{{ asset('storage/' . $hb['gambar']) }}" alt="Banner {{ $hi + 1 }}" class="w-100 h-100" style="object-fit: cover;">
+                                            <span class="badge bg-dark bg-opacity-75 position-absolute top-0 start-0 m-2">Slide {{ $hi + 1 }}</span>
+                                        </div>
+                                        <div class="card-body p-3">
+                                            <input type="hidden" name="hero_banners[{{ $hi }}][gambar]" value="{{ $hb['gambar'] }}">
+                                            <div class="row g-2">
+                                                <div class="col-8">
+                                                    <label class="form-label small fw-semibold mb-1">Judul / Alt Teks</label>
+                                                    <input type="text" name="hero_banners[{{ $hi }}][judul]" class="form-control form-control-sm" value="{{ $hb['judul'] ?? '' }}" maxlength="255">
+                                                </div>
+                                                <div class="col-4">
+                                                    <label class="form-label small fw-semibold mb-1">Urutan</label>
+                                                    <input type="number" name="hero_banners[{{ $hi }}][urutan]" class="form-control form-control-sm" value="{{ $hb['urutan'] ?? $hi + 1 }}" min="0">
+                                                </div>
+                                            </div>
+                                            <div class="form-check mt-2">
+                                                <input class="form-check-input hero-banner-del" type="checkbox" name="hero_banners[{{ $hi }}][hapus]" value="1" id="heroDel{{ $hi }}">
+                                                <label class="form-check-label small text-danger" for="heroDel{{ $hi }}"><i class="bi bi-trash me-1"></i>Hapus banner ini saat disimpan</label>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            @endforeach
+                        </div>
+                    @endif
+
+                    <div class="d-flex justify-content-end mt-4">
+                        <button type="submit" class="btn btn-primary px-4"><i class="bi bi-save me-1"></i> Simpan Banner Hero</button>
+                    </div>
+                </div>
+
                 {{-- TAB 5: KURIKULUM PRODI --}}
                 <div class="tab-pane fade" id="tab-kurikulum" role="tabpanel">
                     @php
@@ -554,6 +622,38 @@ document.addEventListener('DOMContentLoaded', function () {
             new window.bootstrap.Tab(tabBtn).show();
         }
     }
+
+    // Ingat tab aktif agar setelah simpan kembali ke tab yang sama
+    document.querySelectorAll('#prodiEditorTabs button[data-bs-toggle="tab"]').forEach(function (btn) {
+        btn.addEventListener('shown.bs.tab', function () {
+            document.getElementById('prodiActiveTab').value = btn.getAttribute('data-bs-target').replace('#tab-', '');
+        });
+    });
+
+    // Pratinjau banner hero baru
+    const heroInput = document.getElementById('inputHeroBannerBaru');
+    if (heroInput) {
+        heroInput.addEventListener('change', function () {
+            const box = document.getElementById('previewHeroBannerBaru');
+            box.innerHTML = '';
+            Array.from(heroInput.files).forEach(function (f) {
+                const col = document.createElement('div');
+                col.className = 'col-6 col-md-3';
+                const img = document.createElement('img');
+                img.className = 'w-100 rounded-2 border';
+                img.style.cssText = 'aspect-ratio:1920/780;object-fit:cover;';
+                img.src = URL.createObjectURL(f);
+                col.appendChild(img);
+                box.appendChild(col);
+            });
+        });
+    }
+    // Tandai kartu banner yang akan dihapus
+    document.querySelectorAll('.hero-banner-del').forEach(function (cb) {
+        cb.addEventListener('change', function () {
+            cb.closest('.hero-banner-item').style.opacity = cb.checked ? '.45' : '';
+        });
+    });
 
     // SweetAlert2 delete for Mata Kuliah right from Tab 5
     document.addEventListener('click', function (e) {

@@ -21,6 +21,7 @@ class Layanan extends Model
         'urutan',
         'aktif',
         'gambar_banner',
+        'hero_banners',
         'layanan_kami',
         'foto_kaprodi',
         'nama_kaprodi',
@@ -61,6 +62,7 @@ class Layanan extends Model
     protected $casts = [
         'aktif' => 'boolean',
         'layanan_kami' => 'array',
+        'hero_banners' => 'array',
         'keunggulan_strip' => 'array',
         'fasilitas_items' => 'array',
         'pengumuman_items' => 'array',

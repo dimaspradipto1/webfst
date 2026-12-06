@@ -459,9 +459,28 @@
 </style>
 
 <!-- ═══════════════════════════════════════════════
-     HERO BANNER PROGRAM STUDI
+     HERO BANNER PROGRAM STUDI (slider, dikelola di Admin → Program Studi → tab Banner Hero)
 ═══════════════════════════════════════════════ -->
-<div class="layanan-hero">
+@php
+  $prodiHeroSlides = collect($layanan->hero_banners ?? [])
+      ->filter(fn ($b) => !empty($b['gambar']))
+      ->sortBy('urutan')
+      ->map(fn ($b) => (object) ['url' => $b['gambar'], 'judul' => ($b['judul'] ?? '') ?: $layanan->judul])
+      ->values();
+@endphp
+@if($prodiHeroSlides->isNotEmpty())
+  <section class="hero-slider-section p-0 prodi-hero-slider">
+    @include('layouts.frontend.partials.hero-slider', ['slides' => $prodiHeroSlides, 'sliderId' => 'prodiHeroCarousel'])
+  </section>
+  @push('styles')
+  <link rel="stylesheet" href="{{ asset('frontend/css/hero-slider.css') }}?v={{ filemtime(public_path('frontend/css/hero-slider.css')) }}">
+  @endpush
+  @push('scripts')
+  <script src="{{ asset('frontend/js/hero-slider.js') }}?v={{ filemtime(public_path('frontend/js/hero-slider.js')) }}"></script>
+  @endpush
+@endif
+
+<div class="layanan-hero{{ $prodiHeroSlides->isNotEmpty() ? ' has-slider' : '' }}">
   <div class="container">
     <div class="layanan-hero-content" data-aos="fade-up">
       <h1 class="layanan-hero-title">{{ $layanan->judul }}</h1>
