@@ -97,9 +97,24 @@ class FrontendController extends Controller
             ->take(5)
             ->get();
         $faqs = Faq::take(6)->get();
-        $galleries = Gallery::where(function ($q) {
+        $galeriQuery = fn () => Gallery::where(function ($q) {
             $q->where('kategori', 'universitas')->orWhereNull('kategori');
-        })->latest()->take(6)->get();
+        });
+        $galleries = $galeriQuery()->latest()->take(9)->get();
+        // Statistik untuk dashboard "Sistem Informasi Galeri"
+        $galeriBulan = collect(range(5, 0))->map(function ($i) use ($galeriQuery) {
+            $m = now()->startOfMonth()->subMonths($i);
+            return [
+                'label' => $m->translatedFormat('M'),
+                'total' => $galeriQuery()->whereBetween('created_at', [$m->copy(), $m->copy()->endOfMonth()])->count(),
+            ];
+        });
+        $galeriStats = [
+            'total'     => $galeriQuery()->count(),
+            'bulanIni'  => $galeriBulan->last()['total'],
+            'terakhir'  => $galeriQuery()->max('updated_at'),
+            'bulan'     => $galeriBulan,
+        ];
         $prestasis = News::with('user')
             ->where('status', 'published')
             ->where('category', 'like', '%Prestasi%')
@@ -152,6 +167,7 @@ class FrontendController extends Controller
             'announcements',
             'faqs',
             'galleries',
+            'galeriStats',
             'prestasis',
             'organisasis',
             'organisasiSetting',
