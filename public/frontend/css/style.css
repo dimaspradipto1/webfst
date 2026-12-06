@@ -8843,3 +8843,16 @@ section {
 /* Halaman prodi: bila ada slider banner hero, bar judul di bawahnya dibuat ringkas */
 .layanan-hero.has-slider { padding: 26px 0 22px; }
 .layanan-hero.has-slider .layanan-hero-title { font-size: 28px; }
+
+/* Foto Dekan: tampil penuh selebar card (tanpa ruang kosong kiri-kanan) */
+.rektor-portrait-box { padding: 18px; }
+.rektor-portrait-img {
+    width: 100%;
+    max-width: none;
+    height: auto;
+    max-height: none;
+    object-fit: cover;
+    background: transparent;
+    padding: 0;
+}
+.rektor-avatar-fallback { max-width: none; width: 100%; }
