@@ -2,7 +2,6 @@
 
 namespace App\Http\Controllers;
 
-use App\DataTables\FacultyStatDataTable;
 use App\Models\FacultyStat;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -12,19 +11,36 @@ use Illuminate\View\View;
 class FacultyStatController extends Controller
 {
     /**
-     * Tampilkan daftar statistik fakultas via DataTables.
+     * Data statistik tunggal yang tampil di beranda (sama dengan query frontend).
      */
-    public function index(FacultyStatDataTable $dataTables)
+    private function single(): ?FacultyStat
     {
-        return $dataTables->render('pages.faculty-stat.index');
+        return FacultyStat::where('is_active', true)->latest('id')->first()
+            ?? FacultyStat::latest('id')->first();
     }
 
     /**
-     * Tampilkan form tambah data statistik.
+     * Tidak ada halaman daftar: langsung ke form edit (atau form isi pertama kali).
      */
-    public function create(): View
+    public function index(): RedirectResponse|View
     {
-        return view('pages.faculty-stat.create');
+        $stat = $this->single();
+
+        return $stat
+            ? redirect()->route('faculty-stat.edit', $stat)
+            : view('pages.faculty-stat.create');
+    }
+
+    /**
+     * Form tambah hanya dipakai bila belum ada data sama sekali.
+     */
+    public function create(): RedirectResponse|View
+    {
+        $stat = $this->single();
+
+        return $stat
+            ? redirect()->route('faculty-stat.edit', $stat)
+            : view('pages.faculty-stat.create');
     }
 
     /**
@@ -135,11 +151,10 @@ class FacultyStatController extends Controller
             $data['image'] = $request->file('image')->store('faculty-stats', 'public');
         }
 
-        FacultyStat::create($data);
+        $stat = FacultyStat::create($data);
 
-        alert()->success('Berhasil!', 'Data statistik fakultas berhasil ditambahkan.');
-
-        return redirect()->route('faculty-stat.index');
+        return redirect()->route('faculty-stat.edit', $stat)
+            ->with('success', 'Data statistik fakultas berhasil disimpan.');
     }
 
     /**
@@ -278,24 +293,15 @@ class FacultyStatController extends Controller
 
         $facultyStat->update($data);
 
-        alert()->success('Berhasil!', 'Data statistik UIS dan background berhasil diperbarui.');
-
-        return redirect()->route('faculty-stat.index');
+        return redirect()->route('faculty-stat.edit', $facultyStat)
+            ->with('success', 'Data statistik fakultas berhasil disimpan.');
     }
 
     /**
-     * Hapus data statistik dan gambarnya.
+     * Penghapusan dinonaktifkan (data tunggal): kembali ke form edit.
      */
     public function destroy(FacultyStat $facultyStat): RedirectResponse
     {
-        if ($facultyStat->image && Storage::disk('public')->exists($facultyStat->image)) {
-            Storage::disk('public')->delete($facultyStat->image);
-        }
-
-        $facultyStat->delete();
-
-        alert()->success('Berhasil!', 'Data statistik fakultas berhasil dihapus.');
-
-        return redirect()->route('faculty-stat.index');
+        return redirect()->route('faculty-stat.edit', $facultyStat);
     }
 }

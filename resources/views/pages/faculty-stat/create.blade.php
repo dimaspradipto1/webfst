@@ -2,12 +2,11 @@
 
 @section('content')
 <div class="pagetitle">
-    <h1>Tambah Statistik Fakultas</h1>
+    <h1>Statistik FST</h1>
     <nav>
         <ol class="breadcrumb">
             <li class="breadcrumb-item"><a href="{{ route('dashboard') }}">Home</a></li>
-            <li class="breadcrumb-item"><a href="{{ route('faculty-stat.index') }}">Statistik Fakultas</a></li>
-            <li class="breadcrumb-item active">Tambah</li>
+            <li class="breadcrumb-item active">Statistik FST</li>
         </ol>
     </nav>
 </div>
@@ -248,8 +247,8 @@
 
                     {{-- Tombol --}}
                     <div class="d-flex gap-2 pt-2 border-top mt-2">
-                        <a href="{{ route('faculty-stat.index') }}" class="btn btn-secondary">
-                            <i class="bi bi-arrow-left me-1"></i> Batal
+                        <a href="{{ route('dashboard') }}" class="btn btn-secondary">
+                            <i class="bi bi-arrow-left me-1"></i> Kembali
                         </a>
                         <button type="submit" class="btn btn-success fw-bold px-4" style="background:#046B26;border-color:#046B26;">
                             <i class="bi bi-save me-1"></i> Simpan Data

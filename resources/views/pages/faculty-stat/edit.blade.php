@@ -2,12 +2,11 @@
 
 @section('content')
 <div class="pagetitle">
-    <h1>Edit Data Statistik FST</h1>
+    <h1>Statistik FST</h1>
     <nav>
         <ol class="breadcrumb">
             <li class="breadcrumb-item"><a href="{{ route('dashboard') }}">Home</a></li>
-            <li class="breadcrumb-item"><a href="{{ route('faculty-stat.index') }}">Statistik FST</a></li>
-            <li class="breadcrumb-item active">Edit Data</li>
+            <li class="breadcrumb-item active">Statistik FST</li>
         </ol>
     </nav>
 </div>
@@ -15,12 +14,19 @@
 <div class="row">
     <div class="col-12">
         <div class="card shadow-sm border-0">
-            <div class="card-header bg-white py-3" style="border-top: 3px solid #046B26;">
+            <div class="card-header bg-white py-3" style="border-top: 3px solid #9f1521;">
                 <h5 class="mb-0 fw-bold text-dark">
-                    <i class="bi bi-pencil-square me-2 text-success"></i>Form Edit Statistik & Background Banner UIS
+                    <i class="bi bi-bar-chart-fill me-2" style="color:#9f1521"></i>Form Statistik "FST UIS Dalam Angka"
                 </h5>
             </div>
             <div class="card-body p-4">
+
+                @if (session('success'))
+                    <div class="alert alert-success alert-dismissible fade show" role="alert">
+                        <i class="bi bi-check-circle-fill me-2"></i>{{ session('success') }}
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    </div>
+                @endif
 
                 @if ($errors->any())
                     <div class="alert alert-danger alert-dismissible fade show">
@@ -263,11 +269,11 @@
 
                     {{-- Tombol Simpan --}}
                     <div class="d-flex gap-2 pt-2 border-top mt-2">
-                        <a href="{{ route('faculty-stat.index') }}" class="btn btn-secondary">
-                            <i class="bi bi-arrow-left me-1"></i> Batal
+                        <a href="{{ route('dashboard') }}" class="btn btn-secondary">
+                            <i class="bi bi-arrow-left me-1"></i> Kembali
                         </a>
-                        <button type="submit" class="btn btn-success fw-bold px-4 shadow-sm" style="background:#046B26;border-color:#046B26;">
-                            <i class="bi bi-save me-1"></i> Perbarui Data Statistik
+                        <button type="submit" class="btn fw-bold px-4 shadow-sm text-white" style="background:#9f1521;border-color:#9f1521;">
+                            <i class="bi bi-save me-1"></i> Simpan Perubahan
                         </button>
                     </div>
 
