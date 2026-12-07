@@ -26,11 +26,12 @@ class Kurikulum extends Model
 
     public function getRpsUrlAttribute(): ?string
     {
-        if (! empty($this->file_rps)) {
-            return asset('storage/'.$this->file_rps);
-        }
+        // link Google Drive diutamakan; file unggahan lama tetap didukung
         if (! empty($this->link_rps)) {
             return $this->link_rps;
+        }
+        if (! empty($this->file_rps)) {
+            return asset('storage/'.$this->file_rps);
         }
 
         return null;

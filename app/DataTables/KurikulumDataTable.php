@@ -27,18 +27,18 @@ class KurikulumDataTable extends DataTable
                 return '<span class="badge bg-warning text-dark fw-bold">'.$k->sks.' SKS</span>';
             })
             ->addColumn('rps_action', function ($k) {
-                if (! empty($k->file_rps)) {
-                    return '<a href="'.asset('storage/'.$k->file_rps).'" target="_blank" class="btn btn-sm btn-outline-danger py-0 px-2" style="font-size:11.5px;" title="Download File RPS">
-                                <i class="bi bi-file-earmark-pdf-fill me-1"></i> File RPS
+                if (! empty($k->link_rps)) {
+                    return '<a href="'.e($k->link_rps).'" target="_blank" rel="noopener" class="btn btn-sm btn-outline-success py-0 px-2" style="font-size:11.5px;" title="Buka RPS di Google Drive">
+                                <i class="bi bi-google me-1"></i> Drive
                             </a>';
                 }
-                if (! empty($k->link_rps)) {
-                    return '<a href="'.e($k->link_rps).'" target="_blank" class="btn btn-sm btn-outline-primary py-0 px-2" style="font-size:11.5px;" title="Buka Link RPS">
-                                <i class="bi bi-box-arrow-up-right me-1"></i> Link RPS
+                if (! empty($k->file_rps)) {
+                    return '<a href="'.asset('storage/'.$k->file_rps).'" target="_blank" class="btn btn-sm btn-outline-danger py-0 px-2" style="font-size:11.5px;" title="File RPS lama">
+                                <i class="bi bi-file-earmark-pdf-fill me-1"></i> File
                             </a>';
                 }
 
-                return '<span class="text-muted small italic">-</span>';
+                return '<span class="text-muted small">-</span>';
             })
             ->addColumn('status', function ($k) {
                 return $k->is_active

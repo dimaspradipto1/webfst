@@ -195,6 +195,8 @@ Route::middleware(['auth', 'checkrole'])->group(function () {
     });
 
     Route::resource('milestone', MilestoneController::class);
+    Route::get('admin-kurikulum/template-import', [KurikulumController::class, 'downloadTemplate'])->name('kurikulum.template');
+    Route::post('admin-kurikulum/import', [KurikulumController::class, 'importExcel'])->name('kurikulum.import');
     Route::resource('admin-kurikulum', KurikulumController::class)
         ->parameters(['admin-kurikulum' => 'kurikulum'])
         ->names('kurikulum');

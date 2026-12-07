@@ -104,21 +104,16 @@
                             <span class="badge bg-secondary">Opsional</span>
                         </div>
                         <div class="row g-3">
-                            <div class="col-md-6">
-                                <label for="file_rps" class="form-label fw-semibold small text-secondary">Opsi 1: Upload File Dokumen (PDF / DOC)</label>
-                                <input type="file" name="file_rps" id="file_rps" class="form-control @error('file_rps') is-invalid @enderror" accept=".pdf,.doc,.docx">
-                                <small class="text-muted d-block mt-1">Format PDF/DOC (Maks. 20 MB)</small>
-                                @error('file_rps')
-                                    <div class="invalid-feedback">{{ $message }}</div>
-                                @enderror
-                            </div>
-                            <div class="col-md-6">
-                                <label for="link_rps" class="form-label fw-semibold small text-secondary">Opsi 2: Tautan / Link RPS (Google Drive / Cloud)</label>
-                                <input type="url" name="link_rps" id="link_rps" class="form-control @error('link_rps') is-invalid @enderror" placeholder="https://drive.google.com/..." value="{{ old('link_rps') }}">
-                                <small class="text-muted d-block mt-1">Masukkan link jika file disimpan di Google Drive / Cloud.</small>
-                                @error('link_rps')
-                                    <div class="invalid-feedback">{{ $message }}</div>
-                                @enderror
+                            <div class="col-12">
+                                <label for="link_rps" class="form-label fw-semibold small text-secondary">Link Google Drive RPS</label>
+                                <div class="input-group">
+                                    <span class="input-group-text bg-white"><i class="bi bi-google text-danger"></i></span>
+                                    <input type="url" name="link_rps" id="link_rps" class="form-control @error('link_rps') is-invalid @enderror" placeholder="https://drive.google.com/file/d/.../view" value="{{ old('link_rps') }}">
+                                    @error('link_rps')
+                                        <div class="invalid-feedback">{{ $message }}</div>
+                                    @enderror
+                                </div>
+                                <small class="text-muted d-block mt-1"><i class="bi bi-share me-1"></i>Pastikan akses berbagi file Drive: <strong>"Siapa saja yang memiliki link"</strong> agar mahasiswa bisa membukanya.</small>
                             </div>
                         </div>
                     </div>

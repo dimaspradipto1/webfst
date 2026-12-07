@@ -21,8 +21,7 @@ class KurikulumRequest extends FormRequest
             'semester' => ['required', 'integer', 'min:1', 'max:8'],
             'sks' => ['required', 'integer', 'min:1', 'max:12'],
             'kategori' => ['required', 'string', 'max:50'],
-            'file_rps' => ['nullable', 'file', 'mimes:pdf,doc,docx', 'max:20480'],
-            'link_rps' => ['nullable', 'string', 'max:500'],
+            'link_rps' => ['nullable', 'url:http,https', 'max:500'],
             'deskripsi' => ['nullable', 'string'],
             'urutan' => ['nullable', 'integer'],
             'is_active' => ['nullable'],
@@ -36,8 +35,7 @@ class KurikulumRequest extends FormRequest
             'nama_mk.required' => 'Nama matakuliah wajib diisi.',
             'semester.required' => 'Semester wajib dipilih (1 - 8).',
             'sks.required' => 'Jumlah SKS wajib diisi.',
-            'file_rps.max' => 'Ukuran file RPS maksimal 20 MB.',
-            'file_rps.mimes' => 'File RPS harus berformat PDF, DOC, atau DOCX.',
+            'link_rps.url' => 'Link RPS harus berupa tautan lengkap, contoh: https://drive.google.com/...',
         ];
     }
 }

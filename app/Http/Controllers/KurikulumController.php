@@ -6,10 +6,12 @@ use App\DataTables\KurikulumDataTable;
 use App\Http\Requests\KurikulumRequest;
 use App\Models\Kurikulum;
 use App\Models\Layanan;
+use App\Services\KurikulumExcelService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\View\View;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class KurikulumController extends Controller
 {
@@ -53,10 +55,6 @@ class KurikulumController extends Controller
             $data['prodi_nama'] = $prodi?->judul;
         }
 
-        if ($request->hasFile('file_rps')) {
-            $data['file_rps'] = $request->file('file_rps')->store('kurikulum/rps', 'public');
-        }
-
         Kurikulum::create($data);
 
         if ($returnUrl = $this->resolveReturnUrl($request->input('return_to'))) {
@@ -85,11 +83,10 @@ class KurikulumController extends Controller
             $data['prodi_nama'] = $prodi?->judul;
         }
 
-        if ($request->hasFile('file_rps')) {
-            if ($kurikulum->file_rps && Storage::disk('public')->exists($kurikulum->file_rps)) {
-                Storage::disk('public')->delete($kurikulum->file_rps);
-            }
-            $data['file_rps'] = $request->file('file_rps')->store('kurikulum/rps', 'public');
+        // RPS kini memakai link Google Drive: file lama dilepas saat link diisi
+        if (! empty($data['link_rps']) && $kurikulum->file_rps) {
+            Storage::disk('public')->delete($kurikulum->file_rps);
+            $data['file_rps'] = null;
         }
 
         $kurikulum->update($data);
@@ -101,6 +98,33 @@ class KurikulumController extends Controller
         return redirect()
             ->route('kurikulum.index')
             ->with('success', 'Matakuliah kurikulum berhasil diperbarui.');
+    }
+
+    public function downloadTemplate(KurikulumExcelService $excel): StreamedResponse
+    {
+        return $excel->downloadTemplate();
+    }
+
+    public function importExcel(Request $request, KurikulumExcelService $excel): RedirectResponse
+    {
+        $request->validate([
+            'file_excel' => ['required', 'file', 'mimes:xlsx,xls,csv', 'max:10240'],
+        ], [
+            'file_excel.required' => 'Pilih file Excel yang akan diimpor.',
+            'file_excel.mimes' => 'File harus berformat Excel (.xlsx / .xls) atau CSV.',
+            'file_excel.max' => 'Ukuran file maksimal 10 MB.',
+        ]);
+
+        try {
+            $report = $excel->import($request->file('file_excel'));
+        } catch (\Throwable $e) {
+            report($e);
+
+            return redirect()->route('kurikulum.index')
+                ->with('error', $e instanceof \RuntimeException ? $e->getMessage() : 'File tidak dapat dibaca. Pastikan memakai template import kurikulum (.xlsx).');
+        }
+
+        return redirect()->route('kurikulum.index')->with('import_report', $report);
     }
 
     public function destroy(Request $request, Kurikulum $kurikulum): RedirectResponse
