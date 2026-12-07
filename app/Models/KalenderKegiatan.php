@@ -18,7 +18,7 @@ class KalenderKegiatan extends Model
 
     public const JENJANG = [
         'semua' => 'Semua Jenjang',
-        's1' => 'Sarjana & Diploma (S1 / D3)',
+        's1' => 'Sarjana (S1)',
         's2' => 'Pascasarjana (S2 / S3)',
     ];
 

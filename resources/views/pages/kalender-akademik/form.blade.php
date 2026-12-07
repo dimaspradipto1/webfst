@@ -76,7 +76,7 @@
                                             <td>
                                                 <div class="fw-semibold">{{ $k->nama }}</div>
                                                 <span class="kg-jenis" style="--c:{{ $k->warna }}"><i></i>{{ $k->label_jenis }}</span>
-                                                @if ($k->label_jenjang)<span class="ia-badge kat ms-1" style="font-size:10.5px">{{ $k->jenjang === 's2' ? 'S2/S3' : 'S1/D3' }}</span>@endif
+                                                @if ($k->label_jenjang)<span class="ia-badge kat ms-1" style="font-size:10.5px">{{ $k->jenjang === 's2' ? 'S2/S3' : 'S1' }}</span>@endif
                                                 @if ($k->keterangan)<div class="ia-meta mt-1">{{ $k->keterangan }}</div>@endif
                                             </td>
                                             <td>
