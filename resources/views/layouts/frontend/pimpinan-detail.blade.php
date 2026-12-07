@@ -52,22 +52,6 @@
       </div>
     </div>
 
-    @if($lainnya->count())
-      <div class="pmp-others">
-        <h3>Pimpinan Lainnya</h3>
-        <div class="row g-3">
-          @foreach($lainnya as $p)
-            <div class="col-6 col-md-4 col-lg-2">
-              <a href="{{ route('homepage.pimpinan.detail', $p->slug) }}" class="pmp-mini">
-                @include('layouts.frontend.partials.pimpinan-photo', ['p' => $p])
-                <div class="pmp-mini-name">{{ $p->nama }}</div>
-                <div class="pmp-mini-jab">{{ \Illuminate\Support\Str::limit(str_replace("\n", ' ', $p->jabatan), 60) }}</div>
-              </a>
-            </div>
-          @endforeach
-        </div>
-      </div>
-    @endif
   </div>
 </section>
 

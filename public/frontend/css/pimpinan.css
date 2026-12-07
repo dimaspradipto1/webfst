@@ -111,17 +111,6 @@
 }
 .pmp-empty i { font-size: 30px; color: #9f1521; display: block; margin-bottom: 6px; }
 
-.pmp-others { margin-top: 56px; padding-top: 36px; border-top: 1px solid #eef0f3; }
-.pmp-others h3 { font-size: 20px; font-weight: 800; color: #1f2937; margin-bottom: 20px; }
-.pmp-mini { display: block; text-decoration: none; text-align: center; color: inherit; }
-.pmp-mini .pmp-photo { margin-bottom: 10px; border-radius: 12px; }
-.pmp-mini .pmp-photo::after { height: 5px; }
-.pmp-mini .pmp-initial { font-size: 34px; }
-.pmp-mini-name { font-size: 13px; font-weight: 700; color: #1f2937; line-height: 1.35; }
-.pmp-mini-jab { font-size: 12px; color: #6b7280; line-height: 1.4; margin-top: 2px; }
-.pmp-mini:hover .pmp-mini-name { color: #9f1521; }
-.pmp-mini:hover .pmp-photo img { transform: scale(1.05); }
-
 @media (max-width: 991.98px) {
   .pmp-side { position: static; max-width: 360px; margin: 0 auto 10px; }
 }

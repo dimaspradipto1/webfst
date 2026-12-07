@@ -461,9 +461,8 @@ class FrontendController extends Controller
     public function pimpinanDetail(string $slug)
     {
         $pimpinan = Pimpinan::where('slug', $slug)->where('is_active', true)->firstOrFail();
-        $lainnya = Pimpinan::tampil()->where('id', '!=', $pimpinan->id)->get();
 
-        return view('layouts.frontend.pimpinan-detail', compact('pimpinan', 'lainnya'));
+        return view('layouts.frontend.pimpinan-detail', compact('pimpinan'));
     }
 
     public function visiMisi()
