@@ -1,7 +1,7 @@
 @extends('layouts.frontend.template')
 
 @section('title', 'Struktur Organisasi — Fakultas Sains dan Teknologi')
-@section('meta_description', 'Susunan pimpinan pimpinan, ketua program studi, dan tata kelola organisasi Fakultas Sains dan Teknologi.')
+@section('meta_description', 'Susunan pimpinan, ketua program studi, dan tata kelola organisasi Fakultas Sains dan Teknologi.')
 @section('meta_keywords', 'struktur organisasi uis, pimpinan uis, ketua program studi, manajemen uis')
 
 @section('content')
@@ -44,17 +44,34 @@
       <div class="col-lg-10">
         <div class="struktur-card text-center">
           @if(isset($struktur) && $struktur->url_struktur)
-            <div class="so-zoom" id="soZoom" tabindex="0" role="button" aria-label="Perbesar bagan struktur organisasi">
+            <div class="so-board{{ count($hotspots) ? ' has-spots' : '' }}" id="soBoard">
               <img
                 src="{{ asset($struktur->url_struktur) }}"
-                alt="Bagan Struktur Organisasi Fakultas Sains dan Teknologi UIS"
-                class="so-zoom-img"
+                alt="Bagan Struktur Organisasi Fakultas Sains dan Teknologi"
+                class="so-board-img"
                 id="soZoomImg"
                 decoding="async"
               >
-              <div class="so-lens" id="soLens" aria-hidden="true"></div>
-              <div class="so-hint"><i class="bi bi-zoom-in"></i> <span class="d-none d-md-inline">Arahkan kursor untuk memperbesar &middot; </span>Klik untuk layar penuh</div>
+              <div class="so-dim" aria-hidden="true"></div>
+              @foreach ($hotspots as $i => $h)
+                <button type="button" class="so-spot" data-i="{{ $i }}"
+                        style="left:{{ $h['x'] }}%;top:{{ $h['y'] }}%;width:{{ $h['w'] }}%;height:{{ $h['h'] }}%"
+                        aria-label="{{ $h['nama'] }} — {{ trim(preg_replace('/\s+/', ' ', $h['jabatan'])) }}"></button>
+              @endforeach
+              <div class="so-lift" aria-hidden="true"></div>
+              <div class="so-panel" id="soPanel" role="dialog" aria-live="polite"></div>
+
+              <div class="so-bar">
+                @if (count($hotspots))
+                  <span class="so-hint"><i class="bi bi-hand-index-thumb"></i>
+                    <span class="d-none d-md-inline">Arahkan kursor ke kotak bagan untuk melihat detail</span>
+                    <span class="d-md-none">Ketuk kotak bagan untuk melihat detail</span>
+                  </span>
+                @endif
+                <button type="button" class="so-fs" id="soFsBtn"><i class="bi bi-arrows-fullscreen"></i> <span>Layar Penuh</span></button>
+              </div>
             </div>
+            <script type="application/json" id="soSpots">{!! json_encode($hotspots, JSON_HEX_TAG | JSON_HEX_AMP | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) !!}</script>
           @else
             <div class="py-5">
               <i class="bi bi-diagram-3 fs-1 text-muted d-block mb-3"></i>
@@ -72,23 +89,61 @@
 
 @push('styles')
 <style>
-  .so-zoom { position: relative; display: block; width: 100%; border-radius: 16px; overflow: hidden; cursor: zoom-in; background: #fff; outline: none; }
-  .so-zoom:focus-visible { box-shadow: 0 0 0 3px rgba(159,21,33,.35); }
-  .so-zoom-img { display: block; width: 100%; height: auto; user-select: none; -webkit-user-drag: none; }
-  .so-lens {
-    position: absolute; top: 0; left: 0; width: 320px; height: 320px; border-radius: 50%;
-    border: 4px solid #fff; box-shadow: 0 0 0 3px #9f1521, 0 18px 45px rgba(0,0,0,.35);
-    background-repeat: no-repeat; background-color: #fff; pointer-events: none;
-    opacity: 0; transform: scale(.6); transition: opacity .18s ease, transform .18s ease; will-change: left, top, background-position;
+  /* Bagan + kotak detail */
+  .so-board { position: relative; width: 100%; background: #fff; border-radius: 16px; text-align: left; }
+  .so-board-img { display: block; width: 100%; height: auto; border-radius: 16px; user-select: none; -webkit-user-drag: none; }
+  .so-dim { position: absolute; inset: 0; border-radius: 16px; background: rgba(20,10,12,.48); opacity: 0; pointer-events: none; transition: opacity .28s ease; z-index: 1; }
+  .so-board.is-active .so-dim { opacity: 1; }
+  .so-spot { position: absolute; z-index: 2; padding: 0; border: 0; background: transparent; border-radius: 6px; cursor: pointer; transition: box-shadow .25s; }
+  .so-board.has-spots:hover .so-spot { box-shadow: inset 0 0 0 1.5px rgba(159,21,33,.35); }
+  .so-spot:focus-visible { outline: 3px solid #FED802; outline-offset: 2px; }
+  .so-board.is-active .so-spot { box-shadow: none; }
+
+  .so-lift {
+    position: absolute; z-index: 3; pointer-events: none; border-radius: 8px; background-color: #fff; background-repeat: no-repeat;
+    box-shadow: 0 0 0 3px #9f1521, 0 0 0 7px rgba(254,216,2,.85), 0 22px 50px rgba(0,0,0,.45);
+    opacity: 0; transform: translateY(0) scale(1); transition: opacity .22s ease, transform .32s cubic-bezier(.2,.8,.2,1.15);
   }
-  .so-zoom.is-zooming .so-lens { opacity: 1; transform: scale(1); }
-  .so-zoom.is-zooming { cursor: none; }
-  .so-hint {
-    position: absolute; right: 12px; bottom: 12px; padding: 6px 12px; border-radius: 999px;
-    background: rgba(17,24,39,.78); color: #fff; font-size: 12.5px; font-weight: 600; pointer-events: none;
-    transition: opacity .2s;
+  .so-board.is-active .so-lift { opacity: 1; transform: translateY(-6px) scale(var(--lift, 1.18)); }
+
+  .so-panel {
+    position: absolute; z-index: 4; width: 330px; max-width: calc(100vw - 32px); background: #fff; border-radius: 18px; overflow: hidden;
+    box-shadow: 0 24px 60px rgba(30,6,9,.35), 0 0 0 1px rgba(159,21,33,.08);
+    opacity: 0; visibility: hidden; transform: translateX(var(--from, 12px)) scale(.97);
+    transition: opacity .25s ease, transform .3s cubic-bezier(.2,.8,.2,1), visibility 0s linear .3s;
   }
-  .so-zoom.is-zooming .so-hint { opacity: 0; }
+  .so-panel.show { opacity: 1; visibility: visible; transform: none; transition-delay: 0s; }
+  .so-pn-top { display: flex; gap: 14px; padding: 16px; background: linear-gradient(135deg, #9f1521 0%, #6d0d16 100%); color: #fff; position: relative; }
+  .so-pn-top::after { content: ""; position: absolute; left: 16px; right: 16px; bottom: 0; height: 3px; border-radius: 3px 3px 0 0; background: #FED802; }
+  .so-pn-photo { flex: none; width: 82px; height: 102px; border-radius: 12px; overflow: hidden; border: 2px solid rgba(255,255,255,.85); background: rgba(255,255,255,.12); display: grid; place-items: center; }
+  .so-pn-photo img { width: 100%; height: 100%; object-fit: cover; object-position: top; }
+  .so-pn-photo span { font-size: 28px; font-weight: 800; letter-spacing: 1px; }
+  .so-pn-badge { display: inline-block; background: #FED802; color: #3b0a0f; font-size: 10.5px; font-weight: 800; letter-spacing: .8px; text-transform: uppercase; padding: 3px 10px; border-radius: 999px; margin-bottom: 7px; }
+  .so-pn-name { font-size: 16px; font-weight: 800; line-height: 1.3; margin: 0; color: #fff; }
+  .so-pn-unit { font-size: 12.5px; opacity: .85; margin-top: 4px; }
+  .so-pn-body { padding: 14px 16px 16px; }
+  .so-pn-role { font-size: 13.5px; font-weight: 700; color: #9f1521; line-height: 1.45; padding-left: 10px; border-left: 3px solid #FED802; }
+  .so-pn-text { font-size: 13px; color: #4b5563; line-height: 1.6; margin: 10px 0 0; }
+  .so-pn-mail { display: inline-flex; align-items: center; gap: 6px; margin-top: 10px; font-size: 13px; color: #374151; text-decoration: none; word-break: break-all; }
+  .so-pn-mail:hover { color: #9f1521; }
+  .so-pn-link { display: flex; align-items: center; justify-content: center; gap: 6px; margin-top: 14px; padding: 9px 14px; border-radius: 11px; background: #9f1521; color: #fff; font-weight: 700; font-size: 13.5px; text-decoration: none; transition: background .2s; }
+  .so-pn-link:hover { background: #7a0f19; color: #fff; }
+  .so-pn-close { position: absolute; top: 8px; right: 8px; width: 30px; height: 30px; border: 0; border-radius: 999px; background: rgba(255,255,255,.16); color: #fff; display: none; place-items: center; z-index: 1; }
+  .so-panel.pinned .so-pn-close { display: grid; }
+
+  .so-bar { position: absolute; left: 12px; right: 12px; bottom: 12px; display: flex; align-items: center; gap: 8px; z-index: 2; pointer-events: none; }
+  .so-hint, .so-fs { pointer-events: auto; padding: 7px 13px; border-radius: 999px; background: rgba(17,24,39,.8); color: #fff; font-size: 12.5px; font-weight: 600; }
+  .so-hint { pointer-events: none; transition: opacity .2s; }
+  .so-fs { margin-left: auto; border: 0; display: inline-flex; align-items: center; gap: 6px; transition: background .2s, color .2s; }
+  .so-fs:hover { background: #FED802; color: #3b0a0f; }
+  .so-board.is-active .so-bar { opacity: 0; }
+
+  @media (max-width: 767.98px) {
+    .so-panel { position: fixed; left: 12px !important; right: 12px; top: auto !important; bottom: 12px; width: auto; max-width: none; z-index: 1500;
+                transform: translateY(24px); max-height: 70vh; overflow-y: auto; }
+    .so-pn-close { display: grid; }
+    .so-fs span { display: none; }
+  }
 
   /* Penampil layar penuh */
   .so-viewer { position: fixed; inset: 0; z-index: 2000; background: rgba(10,12,16,.94); display: none; overflow: hidden; touch-action: none; }
@@ -110,30 +165,98 @@
 @push('scripts')
 <script>
 (function () {
-  var wrap = document.getElementById('soZoom'), img = document.getElementById('soZoomImg'), lens = document.getElementById('soLens');
-  if (!wrap || !img) return;
-  var canHover = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+  var board = document.getElementById('soBoard'), img = document.getElementById('soZoomImg');
+  if (!board || !img) return;
 
-  /* ── Kaca pembesar: tampilkan piksel asli (resolusi penuh) ── */
-  function zoomFactor() {
-    var natural = img.naturalWidth || img.width, shown = img.getBoundingClientRect().width || 1;
-    return Math.min(3, Math.max(2, natural / shown)); // 2x–3x: tetap tajam dari gambar resolusi asli
+  /* ── Kotak bagan: kartu terangkat + panel detail di samping ── */
+  var spots = JSON.parse((document.getElementById('soSpots') || {}).textContent || '[]');
+  var lift = board.querySelector('.so-lift'), panel = document.getElementById('soPanel');
+  var active = -1, pinned = false, hideT = null;
+  var mobile = window.matchMedia('(max-width: 767.98px)');
+
+  function esc(t) { var d = document.createElement('div'); d.textContent = t == null ? '' : t; return d.innerHTML; }
+  function fill(p) {
+    var photo = p.foto ? '<img src="' + esc(p.foto) + '" alt="' + esc(p.nama) + '">' : '<span>' + esc(p.inisial) + '</span>';
+    var role = esc((p.jabatan || '').trim()).replace(/\r?\n/g, '<br>');
+    panel.innerHTML =
+      '<button type="button" class="so-pn-close" aria-label="Tutup"><i class="bi bi-x-lg"></i></button>' +
+      '<div class="so-pn-top"><div class="so-pn-photo">' + photo + '</div><div>' +
+        '<span class="so-pn-badge">' + (p.tipe === 'Pimpinan' ? 'Pimpinan' : 'Staf Fakultas') + '</span>' +
+        '<h3 class="so-pn-name">' + esc(p.nama) + '</h3>' +
+        (p.unit ? '<div class="so-pn-unit"><i class="bi bi-building me-1"></i>' + esc(p.unit) + '</div>' : '') +
+      '</div></div>' +
+      '<div class="so-pn-body">' +
+        '<div class="so-pn-role">' + role + '</div>' +
+        (p.ringkas ? '<p class="so-pn-text">' + esc(p.ringkas) + '</p>' : '') +
+        (p.email ? '<a class="so-pn-mail" href="mailto:' + esc(p.email) + '"><i class="bi bi-envelope-fill"></i>' + esc(p.email) + '</a>' : '') +
+        (p.url ? '<a class="so-pn-link" href="' + esc(p.url) + '">Lihat Profil Lengkap <i class="bi bi-arrow-right"></i></a>' : '') +
+      '</div>';
+    panel.querySelector('.so-pn-close').addEventListener('click', function (e) { e.stopPropagation(); hide(true); });
   }
-  function moveLens(e) {
-    var r = img.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
-    if (x < 0 || y < 0 || x > r.width || y > r.height) { wrap.classList.remove('is-zooming'); return; }
-    var z = zoomFactor(), lw = lens.offsetWidth, lh = lens.offsetHeight;
-    lens.style.left = (x - lw / 2) + 'px';
-    lens.style.top = (y - lh / 2) + 'px';
-    lens.style.backgroundSize = (r.width * z) + 'px ' + (r.height * z) + 'px';
-    lens.style.backgroundPosition = (-(x * z - lw / 2)) + 'px ' + (-(y * z - lh / 2)) + 'px';
-    wrap.classList.add('is-zooming');
+  function place(h) {
+    var W = board.clientWidth, H = board.clientHeight;
+    // kartu terangkat: potongan gambar asli (resolusi penuh) tepat di posisi kotak
+    lift.style.left = h.x + '%'; lift.style.top = h.y + '%';
+    lift.style.width = h.w + '%'; lift.style.height = h.h + '%';
+    lift.style.backgroundImage = 'url("' + (img.currentSrc || img.src).replace(/"/g, '%22') + '")';
+    lift.style.backgroundSize = (10000 / h.w) + '% ' + (10000 / h.h) + '%';
+    lift.style.backgroundPosition = (h.w >= 100 ? 0 : h.x / (100 - h.w) * 100) + '% ' + (h.h >= 100 ? 0 : h.y / (100 - h.h) * 100) + '%';
+    var bw = h.w / 100 * W, bh = h.h / 100 * H;
+    var k = Math.max(1.1, Math.min(1.3, 130 / Math.max(bh, 1), 230 / Math.max(bw, 1)));
+    lift.style.setProperty('--lift', k.toFixed(3));
+
+    if (mobile.matches) return;
+    // jarak panel memperhitungkan ukuran kartu setelah terangkat (membesar dari tengah)
+    var pw = panel.offsetWidth, ph = panel.offsetHeight, gap = 22 + bw * (k - 1) / 2 + 7;
+    var sx = h.x / 100 * W, sy = h.y / 100 * H, right = sx + bw + gap, left = sx - gap - pw, px;
+    if (right + pw <= W) { px = right; panel.style.setProperty('--from', '-12px'); }
+    else if (left >= 0) { px = left; panel.style.setProperty('--from', '12px'); }
+    else { px = Math.max(0, Math.min(W - pw, sx + bw / 2 - pw / 2)); panel.style.setProperty('--from', '0px'); }
+    var py = Math.max(0, Math.min(Math.max(0, H - ph), sy + bh / 2 - ph / 2));
+    panel.style.left = px + 'px'; panel.style.top = py + 'px';
   }
-  if (canHover) {
-    lens.style.backgroundImage = 'url("' + img.currentSrc.replace(/"/g, '%22') + '")';
-    wrap.addEventListener('mousemove', moveLens);
-    wrap.addEventListener('mouseleave', function () { wrap.classList.remove('is-zooming'); });
+  function show(i) {
+    clearTimeout(hideT);
+    if (i === active) return;
+    active = i;
+    var h = spots[i];
+    // di layar kecil panel tampil sebagai lembar bawah (di luar elemen ber-transform agar posisi fixed benar)
+    var host = mobile.matches ? document.body : board;
+    if (panel.parentNode !== host) host.appendChild(panel);
+    fill(h); place(h);
+    board.classList.add('is-active');
+    panel.classList.add('show');
+    panel.setAttribute('aria-label', h.nama);
   }
+  function hide(force) {
+    if (pinned && !force) return;
+    clearTimeout(hideT);
+    hideT = setTimeout(function () {
+      pinned = false; active = -1;
+      board.classList.remove('is-active');
+      panel.classList.remove('show', 'pinned');
+    }, force ? 0 : 140);
+  }
+
+  board.querySelectorAll('.so-spot').forEach(function (b) {
+    var i = +b.dataset.i;
+    b.addEventListener('mouseenter', function () { if (!pinned) show(i); });
+    b.addEventListener('mouseleave', function () { hide(); });
+    b.addEventListener('focus', function () { if (!pinned) show(i); });
+    b.addEventListener('blur', function () { hide(); });
+    b.addEventListener('click', function (e) {
+      e.stopPropagation();
+      if (pinned && active === i) { hide(true); return; }
+      pinned = false; active = -1; show(i);
+      pinned = true; panel.classList.add('pinned');
+    });
+  });
+  panel.addEventListener('mouseenter', function () { clearTimeout(hideT); });
+  panel.addEventListener('mouseleave', function () { hide(); });
+  panel.addEventListener('click', function (e) { e.stopPropagation(); });
+  document.addEventListener('click', function () { if (active > -1) hide(true); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && active > -1) hide(true); });
+  window.addEventListener('resize', function () { if (active > -1) place(spots[active]); });
 
   /* ── Penampil layar penuh: zoom (scroll/tombol/pinch) & geser ── */
   var viewer = document.createElement('div');
@@ -178,8 +301,8 @@
   }
   function close() { viewer.classList.remove('open'); document.documentElement.style.overflow = ''; }
 
-  wrap.addEventListener('click', open);
-  wrap.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(); } });
+  document.getElementById('soFsBtn').addEventListener('click', function (e) { e.stopPropagation(); hide(true); open(); });
+  if (!spots.length) { img.style.cursor = 'zoom-in'; img.addEventListener('click', open); }
   document.addEventListener('keydown', function (e) {
     if (!viewer.classList.contains('open')) return;
     if (e.key === 'Escape') close();

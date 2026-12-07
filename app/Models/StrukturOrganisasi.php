@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Str;
 
 class StrukturOrganisasi extends Model
 {
@@ -10,5 +11,77 @@ class StrukturOrganisasi extends Model
 
     protected $fillable = [
         'url_struktur',
+        'hotspots',
     ];
+
+    protected $casts = [
+        'hotspots' => 'array',
+    ];
+
+    /**
+     * Daftar orang yang bisa dihubungkan ke kotak bagan: ['pimpinan:1' => [...], 'staff:3' => [...]].
+     *
+     * @return array<string, array<string, mixed>>
+     */
+    public static function people(): array
+    {
+        $out = [];
+
+        foreach (Pimpinan::orderBy('urutan')->orderBy('id')->get() as $p) {
+            $out['pimpinan:'.$p->id] = [
+                'tipe' => 'Pimpinan',
+                'nama' => $p->nama,
+                'jabatan' => $p->jabatan,
+                'unit' => $p->unit,
+                'foto' => $p->foto_url,
+                'inisial' => $p->inisial,
+                'ringkas' => Str::limit(trim(preg_replace('/\s+/u', ' ', html_entity_decode(strip_tags((string) $p->profil)))), 170),
+                'url' => $p->is_active ? route('homepage.pimpinan.detail', $p->slug) : null,
+                'aktif' => (bool) $p->is_active,
+            ];
+        }
+
+        foreach (Staff::orderBy('urutan')->orderBy('id')->get() as $s) {
+            $out['staff:'.$s->id] = [
+                'tipe' => 'Staff',
+                'nama' => $s->nama,
+                'jabatan' => $s->jabatan,
+                'unit' => $s->unit,
+                'foto' => $s->foto_url,
+                'inisial' => $s->inisial,
+                'ringkas' => Str::limit(trim(preg_replace('/\s+/u', ' ', strip_tags((string) $s->deskripsi))), 170),
+                'email' => $s->email,
+                'url' => null,
+                'aktif' => (bool) $s->is_active,
+            ];
+        }
+
+        return $out;
+    }
+
+    /**
+     * Kotak bagan + data orangnya, siap dipakai frontend (yang orangnya hilang/nonaktif dilewati).
+     *
+     * @return array<int, array<string, mixed>>
+     */
+    public function resolvedHotspots(): array
+    {
+        $people = static::people();
+
+        return collect($this->hotspots ?? [])
+            ->map(function ($h) use ($people) {
+                $p = $people[$h['ref'] ?? ''] ?? null;
+                if (! $p || ! $p['aktif']) {
+                    return null;
+                }
+
+                return [
+                    'x' => (float) $h['x'], 'y' => (float) $h['y'],
+                    'w' => (float) $h['w'], 'h' => (float) $h['h'],
+                ] + $p;
+            })
+            ->filter()
+            ->values()
+            ->all();
+    }
 }

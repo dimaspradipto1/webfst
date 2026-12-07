@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Http\Requests\StrukturOrganisasiRequest;
 use App\Models\StrukturOrganisasi;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
@@ -19,8 +20,50 @@ class StrukturOrganisasiController extends Controller
     public function index(): View
     {
         $struktur = StrukturOrganisasi::first();
+        $people = StrukturOrganisasi::people();
 
-        return view('pages.struktur-organisasi.index', compact('struktur'));
+        return view('pages.struktur-organisasi.index', compact('struktur', 'people'));
+    }
+
+    /**
+     * Simpan kotak-kotak bagan (posisi dalam persen) yang terhubung ke pimpinan / staf.
+     */
+    public function saveHotspots(Request $request): RedirectResponse
+    {
+        $request->validate(['hotspots' => ['nullable', 'string', 'max:200000']]);
+
+        $struktur = StrukturOrganisasi::first();
+        if (! $struktur || ! $struktur->url_struktur) {
+            return redirect()->route('struktur-organisasi.index')->with('error', 'Unggah gambar struktur organisasi terlebih dahulu.');
+        }
+
+        $people = StrukturOrganisasi::people();
+        $raw = json_decode((string) $request->input('hotspots', '[]'), true);
+
+        $clean = collect(is_array($raw) ? $raw : [])
+            ->filter(fn ($h) => is_array($h) && isset($people[$h['ref'] ?? '']))
+            ->map(function ($h) {
+                $num = fn ($v, $min, $max) => round(min($max, max($min, (float) $v)), 3);
+                $x = $num($h['x'] ?? 0, 0, 100);
+                $y = $num($h['y'] ?? 0, 0, 100);
+
+                return [
+                    'x' => $x,
+                    'y' => $y,
+                    'w' => $num($h['w'] ?? 0, 0.3, 100 - $x),
+                    'h' => $num($h['h'] ?? 0, 0.3, 100 - $y),
+                    'ref' => (string) $h['ref'],
+                ];
+            })
+            ->values()
+            ->take(300)
+            ->all();
+
+        $struktur->hotspots = $clean;
+        $struktur->save();
+
+        return redirect()->route('struktur-organisasi.index', ['tab' => 'titik'])
+            ->with('success', count($clean).' kotak bagan berhasil disimpan.');
     }
 
     public function store(StrukturOrganisasiRequest $request): RedirectResponse

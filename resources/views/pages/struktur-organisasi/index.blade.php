@@ -11,6 +11,19 @@
     </nav>
 </div>
 
+@if (session('success'))
+    <div class="alert alert-success alert-dismissible fade show" role="alert">
+        <i class="bi bi-check-circle-fill me-2"></i>{{ session('success') }}
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+@endif
+@if (session('error'))
+    <div class="alert alert-danger alert-dismissible fade show" role="alert">
+        <i class="bi bi-exclamation-triangle-fill me-2"></i>{{ session('error') }}
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+@endif
+
 <div class="row">
     <div class="col-lg-6">
         <div class="card shadow-sm">
@@ -83,7 +96,81 @@
         </div>
     </div>
 </div>
+
+@if(isset($struktur) && $struktur->url_struktur)
+@php
+    $hsPeople = collect($people ?? [])->map(fn ($p) => [
+        'tipe' => $p['tipe'], 'nama' => $p['nama'],
+        'jabatan' => trim(preg_replace('/\s+/', ' ', (string) $p['jabatan'])), 'aktif' => $p['aktif'],
+    ]);
+@endphp
+<div class="card shadow-sm hs-card" id="titik">
+    <div class="hs-head">
+        <div>
+            <h5 class="mb-1"><i class="bi bi-bounding-box-circles me-2"></i>Kotak Detail Bagan</h5>
+            <div class="hs-sub">Tarik (klik &amp; geser) di atas gambar untuk menandai satu kotak jabatan, lalu pilih orangnya. Di website, kotak ini akan terangkat saat diarahkan kursor dan menampilkan detail di sampingnya.</div>
+        </div>
+        <span class="hs-count" id="hsCount">0 kotak</span>
+    </div>
+    <div class="card-body pt-3">
+        <div class="hs-tip">
+            <i class="bi bi-info-circle-fill"></i>
+            Data <strong>Pimpinan</strong> diambil dari menu <a href="{{ route('pimpinan.index') }}">Profil Pimpinan</a>,
+            data lainnya dari menu <a href="{{ route('staff.index') }}">Data Staff</a>.
+        </div>
+        <div class="row g-3">
+            <div class="col-xl-8">
+                <div class="hs-stage-wrap">
+                    <div class="hs-stage" id="hsStage">
+                        <img src="{{ asset($struktur->url_struktur) }}" alt="Struktur Organisasi" id="hsImg" draggable="false">
+                        <div class="hs-draw d-none" id="hsDraw"></div>
+                    </div>
+                </div>
+                <div class="small text-muted mt-2"><i class="bi bi-mouse me-1"></i> Klik kotak untuk memilihnya · tekan <kbd>Delete</kbd> untuk menghapus kotak terpilih.</div>
+            </div>
+            <div class="col-xl-4">
+                <div class="hs-list" id="hsList"></div>
+                <form action="{{ route('struktur-organisasi.hotspots') }}" method="POST" id="hsForm" class="mt-3">
+                    @csrf
+                    <input type="hidden" name="hotspots" id="hsInput">
+                    <button type="submit" class="btn hs-save w-100"><i class="bi bi-save me-1"></i> Simpan Kotak Bagan</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+<script type="application/json" id="hsData">{!! json_encode(['spots' => array_values($struktur->hotspots ?? []), 'people' => $hsPeople], JSON_HEX_TAG | JSON_HEX_AMP | JSON_UNESCAPED_UNICODE) !!}</script>
+@endif
 @endsection
+
+@push('styles')
+<style>
+    .hs-card { border: 0; border-radius: 14px; overflow: hidden; margin-top: 8px; }
+    .hs-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; padding: 16px 20px; background: linear-gradient(90deg, #9f1521, #7a0f19); color: #fff; }
+    .hs-head h5 { color: #fff; font-weight: 800; }
+    .hs-sub { font-size: 13px; opacity: .9; max-width: 760px; }
+    .hs-count { flex: none; background: #FED802; color: #3b0a0f; font-weight: 800; font-size: 12px; padding: 5px 12px; border-radius: 999px; }
+    .hs-tip { padding: 9px 13px; border-radius: 10px; background: #fff8d6; border: 1px solid #f5dd6b; color: #5c4a00; font-size: 13.5px; margin-bottom: 14px; }
+    .hs-tip i { color: #c9a400; margin-right: 4px; } .hs-tip a { color: #9f1521; font-weight: 700; }
+    .hs-stage-wrap { background: #f6f7f9; border: 1px solid #e5e7eb; border-radius: 12px; padding: 10px; max-height: 78vh; overflow: auto; }
+    .hs-stage { position: relative; user-select: none; cursor: crosshair; touch-action: none; line-height: 0; }
+    .hs-stage img { width: 100%; height: auto; display: block; pointer-events: none; }
+    .hs-box { position: absolute; border: 2px solid #9f1521; background: rgba(159,21,33,.14); border-radius: 4px; cursor: pointer; }
+    .hs-box.empty { border-style: dashed; border-color: #c2410c; background: rgba(194,65,12,.12); }
+    .hs-box.sel { border-color: #FED802; background: rgba(254,216,2,.22); box-shadow: 0 0 0 2px #9f1521; z-index: 2; }
+    .hs-box .n { position: absolute; top: -10px; left: -10px; min-width: 20px; height: 20px; padding: 0 5px; border-radius: 999px; background: #9f1521; color: #fff; font: 700 11px/20px system-ui, sans-serif; text-align: center; }
+    .hs-box.sel .n { background: #FED802; color: #3b0a0f; }
+    .hs-draw { position: absolute; border: 2px dashed #9f1521; background: rgba(254,216,2,.2); border-radius: 4px; pointer-events: none; }
+    .hs-list { display: flex; flex-direction: column; gap: 8px; max-height: 66vh; overflow: auto; padding-right: 2px; }
+    .hs-empty { text-align: center; color: #6b7280; font-size: 13.5px; padding: 26px 12px; border: 2px dashed #e5e7eb; border-radius: 12px; }
+    .hs-item { display: flex; gap: 8px; align-items: center; padding: 8px 10px; border: 1px solid #ececf0; border-radius: 10px; background: #fff; }
+    .hs-item.sel { border-color: #9f1521; box-shadow: 0 0 0 2px rgba(159,21,33,.15); background: #fffdf2; }
+    .hs-item .n { flex: none; width: 24px; height: 24px; border-radius: 999px; background: #9f1521; color: #fff; font-weight: 700; font-size: 12px; display: grid; place-items: center; }
+    .hs-item select { flex: 1; min-width: 0; font-size: 13px; }
+    .hs-save { background: #9f1521; color: #fff; font-weight: 700; padding: 10px; }
+    .hs-save:hover { background: #7a0f19; color: #fff; }
+</style>
+@endpush
 
 @push('scripts')
 <script>
@@ -143,6 +230,103 @@
             form.submit();
         });
     });
+})();
+
+// ===== Editor kotak detail bagan =====
+(function () {
+    var dataEl = document.getElementById('hsData');
+    if (!dataEl) return;
+    var data = JSON.parse(dataEl.textContent);
+    var spots = (data.spots || []).map(function (s) { return { x: +s.x, y: +s.y, w: +s.w, h: +s.h, ref: s.ref || '' }; });
+    var people = data.people || {};
+    var stage = document.getElementById('hsStage'), draw = document.getElementById('hsDraw');
+    var list = document.getElementById('hsList'), count = document.getElementById('hsCount');
+    var sel = -1, start = null;
+
+    function esc(t) { var d = document.createElement('div'); d.textContent = t == null ? '' : t; return d.innerHTML; }
+    function options(ref) {
+        var groups = { Pimpinan: '', Staff: '' };
+        Object.keys(people).forEach(function (k) {
+            var p = people[k], lbl = p.nama + ' — ' + p.jabatan + (p.aktif ? '' : ' (disembunyikan)');
+            groups[p.tipe] += '<option value="' + k + '"' + (k === ref ? ' selected' : '') + '>' + esc(lbl.length > 90 ? lbl.slice(0, 88) + '…' : lbl) + '</option>';
+        });
+        return '<option value="">— Pilih orang —</option>' +
+            '<optgroup label="Pimpinan (Profil Pimpinan)">' + groups.Pimpinan + '</optgroup>' +
+            '<optgroup label="Staff (Data Staff)">' + groups.Staff + '</optgroup>';
+    }
+    function render() {
+        stage.querySelectorAll('.hs-box').forEach(function (b) { b.remove(); });
+        spots.forEach(function (s, i) {
+            var b = document.createElement('div');
+            b.className = 'hs-box' + (s.ref ? '' : ' empty') + (i === sel ? ' sel' : '');
+            b.style.cssText = 'left:' + s.x + '%;top:' + s.y + '%;width:' + s.w + '%;height:' + s.h + '%';
+            b.title = s.ref && people[s.ref] ? people[s.ref].nama : 'Belum dipilih';
+            b.innerHTML = '<span class="n">' + (i + 1) + '</span>';
+            b.addEventListener('pointerdown', function (e) { e.stopPropagation(); select(i); });
+            stage.appendChild(b);
+        });
+        list.innerHTML = spots.length ? '' : '<div class="hs-empty"><i class="bi bi-bounding-box fs-3 d-block mb-1"></i>Belum ada kotak. Tarik di atas gambar bagan untuk membuat kotak pertama.</div>';
+        spots.forEach(function (s, i) {
+            var row = document.createElement('div');
+            row.className = 'hs-item' + (i === sel ? ' sel' : '');
+            row.innerHTML = '<span class="n">' + (i + 1) + '</span><select class="form-select form-select-sm">' + options(s.ref) + '</select>' +
+                '<button type="button" class="btn btn-sm btn-outline-danger" title="Hapus kotak"><i class="bi bi-trash"></i></button>';
+            row.querySelector('select').addEventListener('change', function () { s.ref = this.value; sel = i; render(); });
+            row.querySelector('select').addEventListener('focus', function () { if (sel !== i) { sel = i; paintSel(); } });
+            row.querySelector('button').addEventListener('click', function () { spots.splice(i, 1); sel = -1; render(); });
+            list.appendChild(row);
+        });
+        count.textContent = spots.length + ' kotak';
+    }
+    function paintSel() {
+        stage.querySelectorAll('.hs-box').forEach(function (b, i) { b.classList.toggle('sel', i === sel); });
+        list.querySelectorAll('.hs-item').forEach(function (r, i) { r.classList.toggle('sel', i === sel); });
+    }
+    function select(i) {
+        sel = i; paintSel();
+        var row = list.children[i];
+        if (row) { row.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }
+    }
+    function pt(e) {
+        var r = stage.getBoundingClientRect();
+        return { x: Math.min(100, Math.max(0, (e.clientX - r.left) / r.width * 100)), y: Math.min(100, Math.max(0, (e.clientY - r.top) / r.height * 100)) };
+    }
+    stage.addEventListener('pointerdown', function (e) {
+        if (e.button !== 0) return;
+        start = pt(e); stage.setPointerCapture(e.pointerId);
+        draw.classList.remove('d-none');
+        draw.style.cssText = 'left:' + start.x + '%;top:' + start.y + '%;width:0;height:0';
+    });
+    stage.addEventListener('pointermove', function (e) {
+        if (!start) return;
+        var p = pt(e);
+        draw.style.left = Math.min(p.x, start.x) + '%'; draw.style.top = Math.min(p.y, start.y) + '%';
+        draw.style.width = Math.abs(p.x - start.x) + '%'; draw.style.height = Math.abs(p.y - start.y) + '%';
+    });
+    stage.addEventListener('pointerup', function (e) {
+        if (!start) return;
+        var p = pt(e), s = start; start = null; draw.classList.add('d-none');
+        var w = Math.abs(p.x - s.x), h = Math.abs(p.y - s.y);
+        if (w < 0.8 || h < 0.8) { sel = -1; paintSel(); return; } // klik biasa = batal pilih
+        spots.push({ x: +Math.min(p.x, s.x).toFixed(3), y: +Math.min(p.y, s.y).toFixed(3), w: +w.toFixed(3), h: +h.toFixed(3), ref: '' });
+        sel = spots.length - 1; render();
+        var row = list.children[sel];
+        if (row) { row.scrollIntoView({ block: 'nearest' }); row.querySelector('select').focus(); }
+    });
+    document.addEventListener('keydown', function (e) {
+        if (sel < 0 || (e.key !== 'Delete' && e.key !== 'Backspace')) return;
+        if (/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName)) return;
+        e.preventDefault(); spots.splice(sel, 1); sel = -1; render();
+    });
+    document.getElementById('hsForm').addEventListener('submit', function (e) {
+        var empty = spots.filter(function (s) { return !s.ref; }).length;
+        if (empty && !confirm(empty + ' kotak belum dipilih orangnya dan tidak akan disimpan. Lanjutkan?')) { e.preventDefault(); return; }
+        document.getElementById('hsInput').value = JSON.stringify(spots.filter(function (s) { return s.ref; }));
+    });
+    render();
+    if (new URLSearchParams(location.search).get('tab') === 'titik') {
+        document.getElementById('titik').scrollIntoView();
+    }
 })();
 </script>
 @endpush

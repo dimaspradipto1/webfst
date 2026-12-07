@@ -38,6 +38,7 @@ use App\Http\Controllers\PusatInformasiHumasController;
 use App\Http\Controllers\SambutanDekanController;
 use App\Http\Controllers\SaranaController;
 use App\Http\Controllers\SeoController;
+use App\Http\Controllers\StaffController;
 use App\Http\Controllers\SocialMediaController;
 use App\Http\Controllers\StrukturOrganisasiController;
 use App\Http\Controllers\TemplateDokumenController;
@@ -238,6 +239,11 @@ Route::middleware(['auth', 'checkrole'])->group(function () {
         ->parameters(['admin-pimpinan' => 'pimpinan'])
         ->names('pimpinan')
         ->except('show');
+    Route::resource('admin-staff', StaffController::class)
+        ->parameters(['admin-staff' => 'staff'])
+        ->names('staff')
+        ->except('show');
+    Route::post('struktur-organisasi/hotspots', [StrukturOrganisasiController::class, 'saveHotspots'])->name('struktur-organisasi.hotspots');
     Route::resource('struktur-organisasi', StrukturOrganisasiController::class);
     Route::resource('partner', PartnerController::class);
     Route::resource('visimisi', VisiMisiController::class);

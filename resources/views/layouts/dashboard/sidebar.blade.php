@@ -62,10 +62,10 @@
           @if($isAdmin)
           <!-- 3. Profil (Sesuai Urutan & Dropdown Header) -->
           <li class="nav-item">
-            <a class="nav-link {{ Route::is('about.*') || Route::is('visimisi.*') || Route::is('sambutan-dekan.*') || Route::is('sambutan-rektor.*') || Route::is('pimpinan.*') || Route::is('struktur-organisasi.*') || Route::is('milestone.*') ? '' : 'collapsed' }}" data-bs-target="#profil-nav" data-bs-toggle="collapse" href="#">
+            <a class="nav-link {{ Route::is('about.*') || Route::is('visimisi.*') || Route::is('sambutan-dekan.*') || Route::is('sambutan-rektor.*') || Route::is('pimpinan.*') || Route::is('staff.*') || Route::is('struktur-organisasi.*') || Route::is('milestone.*') ? '' : 'collapsed' }}" data-bs-target="#profil-nav" data-bs-toggle="collapse" href="#">
               <i class="bi bi-building"></i><span>Profil</span><i class="bi bi-chevron-down ms-auto"></i>
             </a>
-            <ul id="profil-nav" class="nav-content collapse {{ Route::is('about.*') || Route::is('visimisi.*') || Route::is('sambutan-dekan.*') || Route::is('sambutan-rektor.*') || Route::is('pimpinan.*') || Route::is('struktur-organisasi.*') || Route::is('milestone.*') ? 'show' : '' }}" data-bs-parent="#sidebar-nav">
+            <ul id="profil-nav" class="nav-content collapse {{ Route::is('about.*') || Route::is('visimisi.*') || Route::is('sambutan-dekan.*') || Route::is('sambutan-rektor.*') || Route::is('pimpinan.*') || Route::is('staff.*') || Route::is('struktur-organisasi.*') || Route::is('milestone.*') ? 'show' : '' }}" data-bs-parent="#sidebar-nav">
               <li>
                 <a href="{{ route('about.index') }}" class="{{ Route::is('about.*') ? 'active' : '' }}">
                   <i class="bi bi-circle"></i><span>Tentang FST</span>
@@ -84,6 +84,11 @@
               <li>
                 <a href="{{ route('pimpinan.index') }}" class="{{ Route::is('pimpinan.*') ? 'active' : '' }}">
                   <i class="bi bi-circle"></i><span>Profil Pimpinan</span>
+                </a>
+              </li>
+              <li>
+                <a href="{{ route('staff.index') }}" class="{{ Route::is('staff.*') ? 'active' : '' }}">
+                  <i class="bi bi-circle"></i><span>Data Staff</span>
                 </a>
               </li>
               <li>

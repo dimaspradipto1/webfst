@@ -80,6 +80,13 @@ class PimpinanController extends Controller
         $this->deleteFoto($pimpinan);
         $pimpinan->delete();
 
+        // lepaskan kotak bagan struktur yang mengarah ke pimpinan ini
+        if ($struktur = \App\Models\StrukturOrganisasi::first()) {
+            $struktur->hotspots = collect($struktur->hotspots ?? [])
+                ->reject(fn ($h) => ($h['ref'] ?? '') === 'pimpinan:'.$pimpinan->id)->values()->all();
+            $struktur->save();
+        }
+
         return redirect()->route('pimpinan.index')
             ->with('success', 'Profil pimpinan berhasil dihapus.');
     }

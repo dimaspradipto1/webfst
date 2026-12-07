@@ -503,8 +503,9 @@ class FrontendController extends Controller
     public function strukturOrganisasi()
     {
         $struktur = StrukturOrganisasi::first();
+        $hotspots = $struktur?->resolvedHotspots() ?? [];
 
-        return view('layouts.frontend.struktur-organisasi', compact('struktur'));
+        return view('layouts.frontend.struktur-organisasi', compact('struktur', 'hotspots'));
     }
 
     public function kontak()
