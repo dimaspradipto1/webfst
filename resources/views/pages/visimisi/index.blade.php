@@ -202,8 +202,8 @@
             var row = btn.closest('[data-row]');
             if (btn.hasAttribute('data-del')) {
                 var ta = row.querySelector('textarea');
-                if (ta.value.trim() && !confirm('Hapus poin ini?')) return;
-                row.remove();
+                if (!ta.value.trim()) { row.remove(); return; }
+                swalConfirm('Hapus poin ini?', { text: 'Perubahan tersimpan setelah Anda menekan tombol Simpan.' }).then(function (ok) { if (ok) row.remove(); });
             } else if (btn.hasAttribute('data-up') && row.previousElementSibling) {
                 list.insertBefore(row, row.previousElementSibling);
             } else if (btn.hasAttribute('data-down') && row.nextElementSibling) {

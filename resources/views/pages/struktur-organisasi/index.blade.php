@@ -335,8 +335,13 @@
     document.getElementById('hsForm').addEventListener('submit', function (e) {
         var ok = function (s) { return s.ref || (s.label || '').trim(); };
         var empty = spots.filter(function (s) { return !ok(s); }).length;
-        if (empty && !confirm(empty + ' kotak belum dipilih orangnya / belum diberi label dan tidak akan disimpan. Lanjutkan?')) { e.preventDefault(); return; }
+        var form = this;
         document.getElementById('hsInput').value = JSON.stringify(spots.filter(ok));
+        if (!empty || form.dataset.swalConfirmed) return;
+        e.preventDefault();
+        swalConfirm(empty + ' kotak belum dipilih orangnya / belum diberi label dan tidak akan disimpan. Lanjutkan?', { danger: false }).then(function (go) {
+            if (go) { form.dataset.swalConfirmed = 'true'; form.submit(); }
+        });
     });
     // deteksi otomatis card pada gambar (di server)
     var msg = document.getElementById('hsMsg'), detBtn = document.getElementById('hsDetect');
@@ -366,7 +371,8 @@
         });
     });
     document.getElementById('hsClear').addEventListener('click', function () {
-        if (spots.length && confirm('Hapus semua kotak? (belum tersimpan sampai Anda menekan Simpan)')) { spots = []; sel = -1; render(); }
+        if (!spots.length) return;
+        swalConfirm('Hapus semua kotak?', { text: 'Belum tersimpan sampai Anda menekan Simpan Kotak Bagan.' }).then(function (ok) { if (ok) { spots = []; sel = -1; render(); } });
     });
 
     render();

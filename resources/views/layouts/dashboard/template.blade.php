@@ -255,7 +255,7 @@
                 text: 'Apakah Anda yakin ingin keluar dari sistem?',
                 icon: 'question',
                 showCancelButton: true,
-                confirmButtonColor: '#046B26',
+                confirmButtonColor: '#9f1521',
                 cancelButtonColor: '#6c757d',
                 confirmButtonText: '<i class="bi bi-box-arrow-right me-1"></i> Ya, Keluar',
                 cancelButtonText: 'Batal',
@@ -273,52 +273,80 @@
             return false;
         };
 
-        // Intercept DataTables & Form Deletions with SweetAlert2
-        $(document).on('submit', 'form', function (e) {
-            const form = this;
-            const isDelete = $(form).find('input[name="_method"][value="DELETE"]').length > 0;
-            const onsubmitAttr = form.getAttribute('onsubmit') || '';
-            const hasConfirm = onsubmitAttr.includes('confirm');
-            
-            if ((isDelete || hasConfirm) && !form.dataset.swalConfirmed) {
-                e.preventDefault();
-                e.stopImmediatePropagation();
-
-                let title = 'Apakah Anda yakin?';
-                let text = 'Data yang dihapus tidak dapat dikembalikan!';
-
-                // Extract custom message if present in onsubmit="return confirm('...')"
-                const match = onsubmitAttr.match(/confirm\(['"](.*?)['"]\)/);
-                if (match && match[1]) {
-                    title = match[1];
-                }
-
-                Swal.fire({
-                    title: title,
-                    text: text,
-                    icon: 'warning',
-                    showCancelButton: true,
-                    confirmButtonColor: '#dc3545',
-                    cancelButtonColor: '#6c757d',
-                    confirmButtonText: '<i class="bi bi-trash-fill me-1"></i> Ya, Hapus!',
-                    cancelButtonText: 'Batal',
-                    reverseButtons: true,
-                    customClass: {
-                        popup: 'rounded-4 shadow-lg border-0',
-                        confirmButton: 'px-4 py-2 rounded-3 fw-semibold',
-                        cancelButton: 'px-4 py-2 rounded-3 fw-semibold'
-                    }
-                }).then((result) => {
-                    if (result.isConfirmed) {
-                        form.dataset.swalConfirmed = 'true';
-                        form.removeAttribute('onsubmit');
-                        form.submit();
-                    }
-                });
-
-                return false;
+        // ── Helper SweetAlert2 global (pengganti confirm() & alert() bawaan browser) ──
+        const swalBase = {
+            reverseButtons: true,
+            buttonsStyling: true,
+            customClass: {
+                popup: 'rounded-4 shadow-lg border-0',
+                confirmButton: 'px-4 py-2 rounded-3 fw-semibold',
+                cancelButton: 'px-4 py-2 rounded-3 fw-semibold'
             }
-        });
+        };
+
+        /**
+         * Konfirmasi dengan SweetAlert. Mengembalikan Promise<boolean>.
+         * opts: { title, text, danger (bool), confirmText, icon }
+         */
+        window.swalConfirm = function (message, opts) {
+            opts = opts || {};
+            const danger = opts.danger !== false;
+            return Swal.fire(Object.assign({}, swalBase, {
+                title: opts.title || message,
+                text: opts.title ? message : (opts.text !== undefined ? opts.text : (danger ? 'Tindakan ini tidak dapat dibatalkan.' : '')),
+                icon: opts.icon || (danger ? 'warning' : 'question'),
+                showCancelButton: true,
+                focusCancel: danger,
+                confirmButtonColor: danger ? '#dc3545' : '#9f1521',
+                cancelButtonColor: '#6c757d',
+                confirmButtonText: opts.confirmText || (danger ? '<i class="bi bi-trash-fill me-1"></i> Ya, Hapus' : '<i class="bi bi-check-lg me-1"></i> Ya, Lanjutkan'),
+                cancelButtonText: 'Batal'
+            })).then(function (r) { return r.isConfirmed; });
+        };
+
+        window.swalAlert = function (message, icon) {
+            return Swal.fire(Object.assign({}, swalBase, {
+                text: String(message),
+                icon: icon || 'info',
+                confirmButtonColor: '#9f1521',
+                confirmButtonText: 'OK'
+            }));
+        };
+        // alert() bawaan diganti SweetAlert di seluruh halaman admin
+        window.alert = function (message) { window.swalAlert(message, 'warning'); };
+
+        // Ambil pesan dari onsubmit="return confirm('...')" (mendukung tanda kutip ter-escape)
+        function confirmMessageFrom(attr) {
+            const m = (attr || '').match(/confirm\(\s*(['"])((?:\\.|(?!\1)[^\\])*)\1\s*\)/);
+            if (!m) return null;
+            return m[2].replace(/\\(['"\\])/g, '$1').replace(/\\n/g, '\n');
+        }
+
+        // Semua form hapus / form ber-confirm memakai SweetAlert.
+        // Dipasang di fase CAPTURE agar berjalan SEBELUM onsubmit="return confirm(...)" milik form,
+        // sehingga dialog bawaan browser tidak pernah muncul.
+        document.addEventListener('submit', function (e) {
+            const form = e.target;
+            if (!(form instanceof HTMLFormElement) || form.dataset.swalConfirmed) return;
+
+            const onsubmitAttr = form.getAttribute('onsubmit') || '';
+            const custom = form.dataset.confirm || confirmMessageFrom(onsubmitAttr);
+            const isDelete = !!form.querySelector('input[name="_method"][value="DELETE"]');
+            if (!isDelete && !custom && !onsubmitAttr.includes('confirm(')) return;
+
+            e.preventDefault();
+            e.stopImmediatePropagation();
+
+            window.swalConfirm(custom || 'Apakah Anda yakin?', {
+                danger: isDelete || /hapus|delete/i.test(custom || ''),
+                text: isDelete ? 'Data yang dihapus tidak dapat dikembalikan.' : ''
+            }).then(function (ok) {
+                if (!ok) return;
+                form.dataset.swalConfirmed = 'true';
+                form.removeAttribute('onsubmit');
+                form.submit();
+            });
+        }, true);
     </script>
 
     <!-- TinyMCE CDN & Global Initialization -->

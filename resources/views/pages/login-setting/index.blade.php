@@ -444,7 +444,7 @@
 
         <div class="card login-cfg-card mt-4">
             <div class="card-body py-3 px-4 d-flex flex-wrap justify-content-between align-items-center gap-2">
-                <button type="button" class="btn btn-outline-danger rounded-pill px-4 fw-bold" onclick="if(confirm('Kembalikan tampilan halaman Login ke pengaturan standar awal?')) document.getElementById('resetLoginSettingForm').submit();">
+                <button type="button" class="btn btn-outline-danger rounded-pill px-4 fw-bold" onclick="swalConfirm('Kembalikan tampilan halaman Login ke pengaturan standar awal?', { danger: false, icon: 'warning', confirmText: 'Ya, Kembalikan' }).then(function (ok) { if (ok) document.getElementById('resetLoginSettingForm').submit(); });">
                     <i class="bi bi-arrow-counterclockwise me-1"></i> Reset ke Standar Awal
                 </button>
                 <div class="d-flex gap-2">

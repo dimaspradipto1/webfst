@@ -177,8 +177,10 @@ document.addEventListener('DOMContentLoaded', function () {
                 + '<button type="button" class="sg-del" title="Hapus saran">&times;</button>';
             el.querySelector('.sg-add').addEventListener('click', function () { add(t); });
             el.querySelector('.sg-del').addEventListener('click', function () {
-                if (!confirm('Hapus saran "' + t + '" dari daftar?')) return;
-                sgTags.splice(i, 1); renderSuggest(); saveSuggest();
+                swalConfirm('Hapus saran "' + t + '" dari daftar?', { text: '' }).then(function (ok) {
+                    if (!ok) return;
+                    sgTags.splice(i, 1); renderSuggest(); saveSuggest();
+                });
             });
             sgList.appendChild(el);
         });

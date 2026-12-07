@@ -830,7 +830,7 @@
                                         <a href="{{ route('homepage') }}" target="_blank" class="btn btn-outline-success fw-semibold py-2">
                                             <i class="bi bi-box-arrow-up-right me-1"></i> Lihat Beranda
                                         </a>
-                                        <button type="button" class="btn btn-outline-secondary fw-semibold py-2" onclick="if(confirm('Kembalikan urutan & visibilitas section ke bawaan?')) document.getElementById('resetLayoutForm').submit();">
+                                        <button type="button" class="btn btn-outline-secondary fw-semibold py-2" onclick="swalConfirm('Kembalikan urutan & visibilitas section ke bawaan?', { danger: false, icon: 'warning', confirmText: 'Ya, Kembalikan' }).then(function (ok) { if (ok) document.getElementById('resetLayoutForm').submit(); });">
                                             <i class="bi bi-arrow-counterclockwise me-1"></i> Reset Urutan Default
                                         </button>
                                     </div>
@@ -844,7 +844,7 @@
                 <hr class="my-4">
 
                 <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
-                    <button type="button" class="btn btn-outline-danger rounded-pill px-4 fw-bold" onclick="if(confirm('Kembalikan seluruh warna & tata letak ke standar awal?')) document.getElementById('resetThemeForm').submit();">
+                    <button type="button" class="btn btn-outline-danger rounded-pill px-4 fw-bold" onclick="swalConfirm('Kembalikan seluruh warna & tata letak ke standar awal?', { danger: false, icon: 'warning', confirmText: 'Ya, Kembalikan' }).then(function (ok) { if (ok) document.getElementById('resetThemeForm').submit(); });">
                         <i class="bi bi-arrow-counterclockwise me-1"></i> Reset Semua ke Standar Awal
                     </button>
 

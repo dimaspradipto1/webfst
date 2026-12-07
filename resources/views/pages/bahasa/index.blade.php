@@ -472,21 +472,24 @@
     }
 
     function submitSetDefault(url, nama) {
-        if (confirm('Jadikan "' + nama + '" sebagai bahasa default website?')) {
+        swalConfirm('Jadikan "' + nama + '" sebagai bahasa default website?', { danger: false }).then(function (ok) {
+            if (!ok) return;
             const form = document.getElementById('action-form');
             form.action = url;
             document.getElementById('action-method').value = 'POST';
             form.submit();
-        }
+        });
     }
 
     function confirmDeleteBahasa(url, nama) {
-        if (confirm('Apakah Anda yakin ingin menghapus bahasa "' + nama + '"?')) {
+        swalConfirm('Hapus bahasa "' + nama + '"?').then(function (ok) {
+            if (!ok) return;
             const form = document.getElementById('action-form');
             form.action = url;
             document.getElementById('action-method').value = 'DELETE';
+            form.dataset.swalConfirmed = 'true';
             form.submit();
-        }
+        });
     }
 </script>
 @endpush

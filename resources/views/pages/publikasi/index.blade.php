@@ -192,11 +192,11 @@ document.addEventListener('DOMContentLoaded', function () {
                 alert('Minimal harus menyisakan 1 menu publikasi.');
                 return;
             }
-            if (confirm('Yakin ingin menghapus menu publikasi ini?')) {
-                const card = btnRemove.closest('.publikasi-item');
-                card.remove();
+            swalConfirm('Hapus menu publikasi ini?', { text: 'Perubahan tersimpan setelah Anda menekan tombol Simpan.' }).then(function (ok) {
+                if (!ok) return;
+                btnRemove.closest('.publikasi-item').remove();
                 reindexItems();
-            }
+            });
         }
     });
 

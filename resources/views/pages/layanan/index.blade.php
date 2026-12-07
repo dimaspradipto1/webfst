@@ -199,11 +199,11 @@ document.addEventListener('DOMContentLoaded', function () {
                 alert('Minimal harus menyisakan 1 menu program studi.');
                 return;
             }
-            if (confirm('Yakin ingin menghapus menu prodi ini?')) {
-                const card = btnRemove.closest('.prodi-item');
-                card.remove();
+            swalConfirm('Hapus menu prodi ini?', { text: 'Perubahan tersimpan setelah Anda menekan tombol Simpan.' }).then(function (ok) {
+                if (!ok) return;
+                btnRemove.closest('.prodi-item').remove();
                 reindexItems();
-            }
+            });
         }
     });
 
