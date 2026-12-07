@@ -259,20 +259,6 @@ class FrontendController extends Controller
         return view('layouts.frontend.akademik', compact('item', 'pageTitle'));
     }
 
-    public function sistemAkademik()
-    {
-        $item = Akademik::firstOrCreate(['tipe' => 'sistem'], [
-            'judul' => 'Portal Sistem Informasi Akademik (SIAKAD & E-Learning)',
-            'subjudul' => 'Layanan portal digital terpadu untuk pengisian KRS, presensi, nilai, dan pembelajaran online.',
-            'deskripsi' => '<p>Sistem Informasi Akademik (SIAKAD) FST Universitas Ibnu Sina memfasilitasi mahasiswa dan dosen dalam proses administrasi perkuliahan secara daring, cepat, dan transparan.</p>',
-            'link_url' => 'https://siakad.uis.ac.id',
-            'is_active' => true,
-        ]);
-        $pageTitle = 'Sistem Akademik & Portal Online';
-
-        return view('layouts.frontend.akademik', compact('item', 'pageTitle'));
-    }
-
     public function dosen(Request $request)
     {
         $prodis = Layanan::where('aktif', true)->orderBy('urutan')->get();

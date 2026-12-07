@@ -32,12 +32,6 @@ class AkademikController extends Controller
             'deskripsi' => '<p>Buku Pedoman Akademik merupakan acuan utama bagi seluruh civitas akademika FST UIS dalam menjalankan aktivitas belajar-mengajar, tata tertib perkuliahan, evaluasi hasil belajar, dan layanan kemahasiswaan.</p>',
             'link_url' => '',
         ],
-        'sistem' => [
-            'judul' => 'Portal Sistem Informasi Akademik (SIAKAD & E-Learning)',
-            'subjudul' => 'Layanan portal digital terpadu untuk pengisian KRS, presensi, nilai, dan pembelajaran online.',
-            'deskripsi' => '<p>Sistem Informasi Akademik (SIAKAD) FST Universitas Ibnu Sina memfasilitasi mahasiswa dan dosen dalam proses administrasi perkuliahan secara daring, cepat, dan transparan.</p>',
-            'link_url' => 'https://siakad.uis.ac.id',
-        ],
     ];
 
     /**
@@ -91,18 +85,9 @@ class AkademikController extends Controller
         return view('pages.akademik.edit', compact('item', 'pageTitle', 'tipe'));
     }
 
-    public function sistem(): View
-    {
-        $item = $this->getOrCreateItem('sistem');
-        $pageTitle = 'Sistem Akademik';
-        $tipe = 'sistem';
-
-        return view('pages.akademik.edit', compact('item', 'pageTitle', 'tipe'));
-    }
-
     public function update(AkademikRequest $request, string $tipe): RedirectResponse
     {
-        if (! in_array($tipe, ['kurikulum', 'kalender', 'pedoman', 'sistem'])) {
+        if (! in_array($tipe, ['kurikulum', 'kalender', 'pedoman'])) {
             abort(404);
         }
 
@@ -137,7 +122,6 @@ class AkademikController extends Controller
             'kurikulum' => 'akademik.kurikulum',
             'kalender' => 'akademik.kalender',
             'pedoman' => 'akademik.pedoman',
-            'sistem' => 'akademik.sistem',
             default => 'akademik.kurikulum',
         };
 

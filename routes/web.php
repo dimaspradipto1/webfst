@@ -74,7 +74,7 @@ Route::controller(FrontendController::class)->group(function () {
     Route::get('/kurikulum', 'kurikulum')->name('homepage.kurikulum');
     Route::get('/kalender-akademik', 'kalenderAkademik')->name('homepage.kalender-akademik');
     Route::get('/pedoman-akademik', 'pedomanAkademik')->name('homepage.pedoman-akademik');
-    Route::get('/sistem-akademik', 'sistemAkademik')->name('homepage.sistem-akademik');
+    Route::permanentRedirect('/sistem-akademik', '/kurikulum'); // menu Sistem Akademik dihapus
     Route::get('/layanan', 'layanan')->name('homepage.layanan');
     Route::get('/layanan/{slug}', 'layananDetail')->name('homepage.layanan.detail');
     Route::get('/fasilitas/{slug}', 'fasilitasDetail')->name('homepage.fasilitas.detail');
@@ -191,7 +191,6 @@ Route::middleware(['auth', 'checkrole'])->group(function () {
         Route::get('kurikulum', [AkademikController::class, 'kurikulum'])->name('kurikulum');
         Route::get('kalender', [AkademikController::class, 'kalender'])->name('kalender');
         Route::get('pedoman', [AkademikController::class, 'pedoman'])->name('pedoman');
-        Route::get('sistem', [AkademikController::class, 'sistem'])->name('sistem');
         Route::put('{tipe}', [AkademikController::class, 'update'])->name('update');
     });
 

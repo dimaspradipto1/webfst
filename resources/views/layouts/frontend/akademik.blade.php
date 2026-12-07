@@ -101,9 +101,6 @@
             <a href="{{ route('homepage.pedoman-akademik') }}" class="nav-akademik-link {{ request()->routeIs('homepage.pedoman-akademik') ? 'active' : '' }}">
               <i class="bi bi-book"></i> Pedoman Akademik
             </a>
-            <a href="{{ route('homepage.sistem-akademik') }}" class="nav-akademik-link {{ request()->routeIs('homepage.sistem-akademik') ? 'active' : '' }}">
-              <i class="bi bi-laptop"></i> Sistem Akademik
-            </a>
           </nav>
         </div>
 

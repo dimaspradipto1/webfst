@@ -125,11 +125,6 @@
                   <i class="bi bi-circle"></i><span>Pedoman Akademik</span>
                 </a>
               </li>
-              <li>
-                <a href="{{ route('akademik.sistem') }}" class="{{ Route::is('akademik.sistem') ? 'active' : '' }}">
-                  <i class="bi bi-circle"></i><span>Sistem Akademik</span>
-                </a>
-              </li>
             </ul>
           </li>
 

@@ -43,7 +43,6 @@ class SeoController extends Controller
             'homepage.kurikulum' => ['monthly', '0.7'],
             'homepage.kalender-akademik' => ['monthly', '0.6'],
             'homepage.pedoman-akademik' => ['monthly', '0.6'],
-            'homepage.sistem-akademik' => ['monthly', '0.5'],
             'homepage.news' => ['daily', '0.9'],
             'homepage.galeri' => ['weekly', '0.6'],
             'homepage.prestasi' => ['weekly', '0.7'],

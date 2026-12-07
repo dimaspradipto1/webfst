@@ -237,7 +237,7 @@
                             $menuItems = [
                                 ['key' => 'beranda',       'pv' => 'pvMenuBeranda',       'suffix' => '',   'hint' => 'Halaman utama beranda'],
                                 ['key' => 'profil',        'pv' => 'pvMenuProfil',        'suffix' => ' ▾', 'hint' => 'Dropdown Tentang, Visi Misi, Sambutan, Struktur, Sejarah'],
-                                ['key' => 'akademik',      'pv' => 'pvMenuAkademik',      'suffix' => ' ▾', 'hint' => 'Dropdown Kurikulum, Kalender, Pedoman, Sistem Akademik'],
+                                ['key' => 'akademik',      'pv' => 'pvMenuAkademik',      'suffix' => ' ▾', 'hint' => 'Dropdown Kurikulum, Kalender, Pedoman Akademik'],
                                 ['key' => 'fakultas',      'pv' => 'pvMenuFakultas',      'suffix' => ' ▾', 'hint' => 'Dropdown Daftar Program Studi'],
                                 ['key' => 'kemahasiswaan', 'pv' => 'pvMenuKemahasiswaan', 'suffix' => ' ▾', 'hint' => 'Dropdown Prestasi, Ormawa, Galeri, Testimoni'],
                                 ['key' => 'publikasi',     'pv' => 'pvMenuPublikasi',     'suffix' => ' ▾', 'hint' => 'Dropdown Jurnal & Publikasi Ilmiah'],
