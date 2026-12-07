@@ -115,12 +115,6 @@ body,.main{ background:var(--bg)!important; font-family:'Plus Jakarta Sans',sans
 .pb-orange{ background:#fff7ed; color:var(--orange-dk); border:1.5px solid #fed7aa; }
 .pb-orange:hover{ background:var(--orange); color:#fff; }
 
-/* SHORTCUTS */
-.sc-wrap{ display:grid; grid-template-columns:repeat(auto-fill,minmax(118px,1fr)); gap:14px; padding:24px; }
-.sc{ display:flex; flex-direction:column; align-items:center; padding:20px 10px; border-radius:18px; gap:10px; background:var(--purple-xs); border:1.5px solid #e3d0f2; text-decoration:none; color:var(--txt); font-size:12.5px; font-weight:700; text-align:center; transition:all .22s; }
-.sc:hover{ background:#046B26; border-color:var(--purple-dk); color:#fff; transform:translateY(-5px); box-shadow:0 12px 32px rgba(4,107,38,.35); }
-.sc-ic{ width:50px; height:50px; border-radius:14px; background:rgba(4,107,38,.12); color:var(--purple); display:flex; align-items:center; justify-content:center; font-size:22px; transition:all .22s; }
-.sc:hover .sc-ic{ background:rgba(255,255,255,.2); color:#fff; }
 
 /* ACTION ITEMS */
 .ai-list{ display:flex; flex-direction:column; gap:10px; }
@@ -350,26 +344,6 @@ body,.main{ background:var(--bg)!important; font-family:'Plus Jakarta Sans',sans
   </div>
 </div>
 
-<div class="panel">
-  <div class="panel-head">
-    <h3><span class="panel-head-ic" style="background:rgba(4,107,38,.12);color:#046B26;"><i class="bi bi-grid-fill"></i></span> Pintasan Akses Cepat Administrator</h3>
-    <span style="font-size:12px;color:var(--txt2);font-weight:600;">{{ now()->format('H:i') }} WIB</span>
-  </div>
-  <div class="sc-wrap">
-    <a href="{{ route('news.create') }}"                class="sc"><div class="sc-ic"><i class="bi bi-pencil-square"></i></div>Tulis Berita</a>
-    <a href="{{ route('dosen.index') }}"                class="sc"><div class="sc-ic"><i class="bi bi-person-workspace"></i></div>Kelola Dosen</a>
-    <a href="{{ route('organisasi-mahasiswa.index') }}"  class="sc"><div class="sc-ic"><i class="bi bi-building"></i></div>Organisasi</a>
-    <a href="{{ route('kurikulum.index') }}"             class="sc"><div class="sc-ic"><i class="bi bi-journal-bookmark-fill"></i></div>Kurikulum</a>
-    <a href="{{ route('testimonial.index') }}"           class="sc"><div class="sc-ic"><i class="bi bi-chat-heart-fill"></i></div>Testimoni</a>
-    <a href="{{ route('banner.index') }}"                class="sc"><div class="sc-ic"><i class="bi bi-image-fill"></i></div>Banner Hero</a>
-    <a href="{{ route('gallery.index') }}"               class="sc"><div class="sc-ic"><i class="bi bi-images"></i></div>Galeri</a>
-    <a href="{{ route('news.index') }}"                  class="sc"><div class="sc-ic"><i class="bi bi-trophy-fill"></i></div>Berita Prestasi</a>
-    <a href="{{ route('faculty-stat.index') }}"          class="sc"><div class="sc-ic"><i class="bi bi-bar-chart-fill"></i></div>Statistik FST</a>
-    <a href="{{ route('topbar.index') }}"                class="sc"><div class="sc-ic"><i class="bi bi-sliders"></i></div>Topbar</a>
-    <a href="{{ route('user.index') }}"                  class="sc"><div class="sc-ic"><i class="bi bi-person-gear"></i></div>Pengguna</a>
-    <a href="{{ url('/') }}" target="_blank"             class="sc"><div class="sc-ic"><i class="bi bi-globe2"></i></div>Buka Website</a>
-  </div>
-</div>
 
 {{-- â•â• ORGANISASI â•â• --}}
 @elseif($isOrganisasi && !$isAdmin)
