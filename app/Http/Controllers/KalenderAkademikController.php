@@ -29,6 +29,7 @@ class KalenderAkademikController extends Controller
         $kalender = new KalenderAkademik([
             'tahun_mulai' => $terakhir ? $terakhir + 1 : (int) now()->format('Y'),
             'bulan_mulai' => KalenderAkademik::orderByDesc('tahun_mulai')->value('bulan_mulai') ?? 9,
+            'bulan_genap' => KalenderAkademik::orderByDesc('tahun_mulai')->value('bulan_genap') ?? 3,
             'is_active' => true,
         ]);
 
@@ -183,6 +184,7 @@ class KalenderAkademikController extends Controller
         $data = $request->validate([
             'tahun_mulai' => ['required', 'integer', 'between:2000,2100', Rule::unique('kalender_akademiks', 'tahun_mulai')->ignore($kalender?->id)],
             'bulan_mulai' => ['required', 'integer', 'between:1,12'],
+            'bulan_genap' => ['required', 'integer', 'between:1,12', 'different:bulan_mulai'],
             'keterangan' => ['nullable', 'string'],
             'file_pdf' => ['nullable', 'file', 'mimes:pdf', 'max:10240'],
             'link_pdf' => ['nullable', 'url:http,https', 'max:500'],
@@ -195,6 +197,7 @@ class KalenderAkademikController extends Controller
             'jadwal_rutin.*.baris.*.label' => ['nullable', 'string', 'max:80'],
         ], [
             'tahun_mulai.unique' => 'Kalender untuk tahun akademik tersebut sudah ada.',
+            'bulan_genap.different' => 'Awal Semester Genap harus berbeda dengan awal Semester Gasal.',
             'file_pdf.mimes' => 'File kalender harus berformat PDF.',
             'file_pdf.max' => 'Ukuran file PDF maksimal 10 MB.',
             'link_pdf.url' => 'Link PDF harus berupa tautan lengkap (https://...).',

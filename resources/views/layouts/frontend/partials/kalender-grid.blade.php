@@ -6,6 +6,7 @@
 @php
     $pick = $pick ?? false;
     $todayStr = now(\App\Models\KalenderAkademik::TZ)->toDateString();
+    $offGenap = $kalender->offsetGenap();
     $hari = ['MIN', 'SEN', 'SEL', 'RAB', 'KAM', 'JUM', 'SAB'];
 @endphp
 <div class="kal-grid">
@@ -16,7 +17,7 @@
         $isNowMonth = substr($todayStr, 0, 7) === $m->format('Y-m');
         $notes = $kegiatan->filter(fn ($k) => $k->tanggal_mulai->lte($mEnd) && $k->akhir()->gte($m));
     @endphp
-    <div class="kal-month {{ $isNowMonth ? 'is-now' : '' }}" id="bulan-{{ $m->format('Y-m') }}" data-sem="{{ $loop->index < 6 ? 1 : 2 }}">
+    <div class="kal-month {{ $isNowMonth ? 'is-now' : '' }}" id="bulan-{{ $m->format('Y-m') }}" data-sem="{{ $loop->index < $offGenap ? 1 : 2 }}">
       <div class="kal-mhead">
         <span>{{ $m->translatedFormat('F') }}@if ($isNowMonth)<em>BULAN INI</em>@endif</span>
         <b>{{ $m->year }}</b>

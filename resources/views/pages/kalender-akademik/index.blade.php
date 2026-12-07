@@ -63,6 +63,8 @@
                             @unless ($k->is_active)<span class="ia-badge off"><i class="bi bi-eye-slash"></i>Disembunyikan</span>@endunless
                         </div>
                         <ul class="kal-ta-meta">
+                            <li><i class="bi bi-1-circle"></i><span><b>Gasal</b> · {{ $k->periodeSemester(1) }}</span></li>
+                            <li><i class="bi bi-2-circle"></i><span><b>Genap</b> · {{ $k->periodeSemester(2) }}</span></li>
                             <li><i class="bi bi-list-check"></i>{{ $k->kegiatan_count }} kegiatan</li>
                             <li><i class="bi bi-file-earmark-pdf"></i>{{ $k->pdf_url ? 'PDF tersedia' : 'PDF belum ada' }}{{ $k->link_pdf_en ? ' · English' : '' }}</li>
                             <li><i class="bi bi-clock-history"></i>Diperbarui {{ $k->updated_at?->diffForHumans() }}</li>

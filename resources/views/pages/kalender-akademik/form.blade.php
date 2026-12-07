@@ -167,27 +167,49 @@
             <div class="card ia-card mb-3">
                 <div class="card-body">
                     <h6 class="ia-sec"><i class="bi bi-gear"></i> Pengaturan</h6>
-                    <div class="row g-2 mb-3">
-                        <div class="col-7">
-                            <label class="form-label fw-semibold" for="tahun_mulai">Tahun Akademik <span class="text-danger">*</span></label>
-                            <select id="tahun_mulai" name="tahun_mulai" class="form-select @error('tahun_mulai') is-invalid @enderror">
-                                @php $selTa = (int) old('tahun_mulai', $kalender->tahun_mulai); @endphp
-                                @foreach (range(min($thisYear - 6, $selTa), max($thisYear + 3, $selTa)) as $y)
-                                    <option value="{{ $y }}" @selected($selTa === $y)>{{ $y }}/{{ $y + 1 }}</option>
-                                @endforeach
-                            </select>
+                    @php
+                        $selTa = (int) old('tahun_mulai', $kalender->tahun_mulai);
+                        $selGasal = (int) old('bulan_mulai', $kalender->bulan_mulai ?: 9);
+                        $selGenap = (int) old('bulan_genap', $kalender->bulan_genap ?: (($selGasal + 5) % 12) + 1);
+                    @endphp
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold" for="tahun_mulai">Tahun Akademik <span class="text-danger">*</span></label>
+                        <select id="tahun_mulai" name="tahun_mulai" class="form-select @error('tahun_mulai') is-invalid @enderror">
+                            @foreach (range(min($thisYear - 6, $selTa), max($thisYear + 3, $selTa)) as $y)
+                                <option value="{{ $y }}" @selected($selTa === $y)>{{ $y }}/{{ $y + 1 }}</option>
+                            @endforeach
+                        </select>
+                    </div>
+
+                    <label class="form-label fw-semibold mb-2">Semester <span class="text-danger">*</span></label>
+                    <div class="kal-sem-box mb-3">
+                        <div class="kal-sem-row">
+                            <span class="kal-sem-tag gasal">Gasal</span>
+                            <div class="flex-fill">
+                                <label class="small text-muted mb-1" for="bulan_mulai">Mulai bulan</label>
+                                <select id="bulan_mulai" name="bulan_mulai" class="form-select form-select-sm">
+                                    @foreach ($bulanNama as $b => $nm)
+                                        <option value="{{ $b }}" @selected($selGasal === $b)>{{ $nm }}</option>
+                                    @endforeach
+                                </select>
+                            </div>
+                            <div class="kal-sem-range" id="semGasalTxt"></div>
                         </div>
-                        <div class="col-5">
-                            <label class="form-label fw-semibold" for="bulan_mulai">Mulai Bulan</label>
-                            <select id="bulan_mulai" name="bulan_mulai" class="form-select">
-                                @foreach ($bulanNama as $b => $nm)
-                                    <option value="{{ $b }}" @selected((int) old('bulan_mulai', $kalender->bulan_mulai) === $b)>{{ $nm }}</option>
-                                @endforeach
-                            </select>
+                        <div class="kal-sem-row">
+                            <span class="kal-sem-tag genap">Genap</span>
+                            <div class="flex-fill">
+                                <label class="small text-muted mb-1" for="bulan_genap">Mulai bulan</label>
+                                <select id="bulan_genap" name="bulan_genap" class="form-select form-select-sm @error('bulan_genap') is-invalid @enderror">
+                                    @foreach ($bulanNama as $b => $nm)
+                                        <option value="{{ $b }}" @selected($selGenap === $b)>{{ $nm }}</option>
+                                    @endforeach
+                                </select>
+                            </div>
+                            <div class="kal-sem-range" id="semGenapTxt"></div>
                         </div>
                     </div>
                     @if ($isEdit && $kegiatan->count())
-                        <div class="ia-help mt-n2 mb-3"><i class="bi bi-exclamation-circle"></i> Mengubah tahun/bulan tidak memindahkan tanggal kegiatan yang sudah ada.</div>
+                        <div class="ia-help mt-n2 mb-3"><i class="bi bi-exclamation-circle"></i> Mengubah tahun/semester tidak memindahkan tanggal kegiatan yang sudah ada.</div>
                     @endif
 
                     <div class="kal-active-box">
@@ -331,6 +353,13 @@
     .kal-file > i { color: #D92D20; font-size: 18px; }
     .rt-grp { border: 1px solid #f1d6da; border-radius: 12px; padding: 12px 14px; margin-bottom: 12px; background: #fffafa; }
     .rt-row { display: grid; grid-template-columns: 140px 1fr 34px; gap: 6px; margin-bottom: 6px; }
+    .kal-sem-box { border: 1px solid #f1d6da; border-radius: 12px; overflow: hidden; }
+    .kal-sem-row { display: flex; align-items: flex-end; gap: 10px; padding: 10px 12px; background: #fffafa; }
+    .kal-sem-row + .kal-sem-row { border-top: 1px dashed #f1d6da; background: #fff; }
+    .kal-sem-tag { flex: none; align-self: center; font-size: 11.5px; font-weight: 800; letter-spacing: .4px; padding: 4px 10px; border-radius: 999px; min-width: 62px; text-align: center; }
+    .kal-sem-tag.gasal { background: #FED802; color: #3b2a00; }
+    .kal-sem-tag.genap { background: #9f1521; color: #fff; }
+    .kal-sem-range { flex: none; width: 92px; font-size: 11.5px; font-weight: 700; color: #475467; line-height: 1.3; text-align: right; padding-bottom: 4px; }
     .kal-or { display: flex; align-items: center; gap: 10px; margin: 14px 0 10px; color: #98a2b3; font-size: 12px; }
     .kal-or::before, .kal-or::after { content: ""; flex: 1; height: 1px; background: #eaecf0; }
 </style>
@@ -342,6 +371,28 @@
 document.getElementById('kalForm').addEventListener('submit', function () {
     if (window.tinymce) tinymce.triggerSave();
 }, true);
+
+// Periode semester otomatis: Gasal = awal Gasal s.d. sebelum Genap; Genap = awal Genap s.d. akhir TA
+(function () {
+    var bln = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+    var ta = document.getElementById('tahun_mulai'), g1 = document.getElementById('bulan_mulai'), g2 = document.getElementById('bulan_genap');
+    function txt(y, m) { return bln[(m - 1) % 12] + ' ' + y; }
+    function upd() {
+        var y = +ta.value, a = +g1.value, b = +g2.value;
+        var off = ((b - a) + 12) % 12;
+        var ok = off >= 1;
+        if (!ok) off = 6;
+        function at(n) { var mm = a - 1 + n; return { y: y + Math.floor(mm / 12), m: (mm % 12) + 1 }; }
+        var s1 = at(0), e1 = at(off - 1), s2 = at(off), e2 = at(11);
+        document.getElementById('semGasalTxt').innerHTML = txt(s1.y, s1.m) + ' –<br>' + txt(e1.y, e1.m) + '<br><small class="text-muted">' + off + ' bulan</small>';
+        document.getElementById('semGenapTxt').innerHTML = ok
+            ? txt(s2.y, s2.m) + ' –<br>' + txt(e2.y, e2.m) + '<br><small class="text-muted">' + (12 - off) + ' bulan</small>'
+            : '<span class="text-danger">Harus beda dari Gasal</span>';
+        g2.classList.toggle('is-invalid', !ok);
+    }
+    [ta, g1, g2].forEach(function (el) { el.addEventListener('change', upd); });
+    upd();
+})();
 
 // Jadwal rutin bulanan (input berada di luar <form>, memakai atribut form="kalForm")
 (function () {

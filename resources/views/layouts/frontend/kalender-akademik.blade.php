@@ -291,7 +291,7 @@
     });
     if (location.hash === '#daftar') document.querySelector('.kal-view [data-view="list"]').click();
 
-    // Filter semester (Ganjil / Genap / Setahun)
+    // Filter semester (Gasal / Genap / Setahun)
     function semester(v) {
         document.querySelectorAll('.kal-sem button').forEach(function (x) { x.classList.toggle('active', x.dataset.sem === v); });
         cal.querySelectorAll('.kal-month').forEach(function (m) { m.hidden = v !== 'all' && m.dataset.sem !== v; });

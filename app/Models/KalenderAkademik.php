@@ -14,11 +14,12 @@ class KalenderAkademik extends Model
 
     protected $table = 'kalender_akademiks';
 
-    protected $fillable = ['tahun_mulai', 'bulan_mulai', 'keterangan', 'jadwal_rutin', 'file_pdf', 'file_nama', 'link_pdf', 'link_pdf_en', 'is_active'];
+    protected $fillable = ['tahun_mulai', 'bulan_mulai', 'bulan_genap', 'keterangan', 'jadwal_rutin', 'file_pdf', 'file_nama', 'link_pdf', 'link_pdf_en', 'is_active'];
 
     protected $casts = [
         'tahun_mulai' => 'integer',
         'bulan_mulai' => 'integer',
+        'bulan_genap' => 'integer',
         'is_active' => 'boolean',
         'jadwal_rutin' => 'array',
     ];
@@ -81,14 +82,47 @@ class KalenderAkademik extends Model
         return array_map(fn ($i) => $m->copy()->addMonths($i), range(0, 11));
     }
 
-    /** Label semester: 1 → "Ganjil (Sept - Feb)", 2 → "Genap (Mar - Agt)" */
+    /** Jumlah bulan Semester Gasal (1–11); Genap dimulai setelahnya. Bawaan 6. */
+    public function offsetGenap(): int
+    {
+        if (! $this->bulan_genap) {
+            return 6;
+        }
+        $off = ($this->bulan_genap - ($this->bulan_mulai ?: 9) + 12) % 12;
+
+        return $off >= 1 ? $off : 6;
+    }
+
+    /** [awal, akhir] semester 1 (Gasal) / 2 (Genap) */
+    public function rentangSemester(int $sem): array
+    {
+        $off = $this->offsetGenap();
+        $a = $this->mulai()->addMonths($sem === 1 ? 0 : $off);
+        $b = $sem === 1 ? $this->mulai()->addMonths($off)->subDay() : $this->selesai();
+
+        return [$a, $b];
+    }
+
+    public static function namaSemester(int $sem): string
+    {
+        return $sem === 1 ? 'Gasal' : 'Genap';
+    }
+
+    /** "Gasal (Sept - Feb)" / "Genap (Mar - Agt)" */
     public function labelSemester(int $sem): string
     {
-        $a = $this->mulai()->addMonths($sem === 1 ? 0 : 6);
-        $b = $a->copy()->addMonths(5);
+        [$a, $b] = $this->rentangSemester($sem);
         $pendek = fn ($d) => $d->month === 9 ? 'Sept' : $d->translatedFormat('M');
 
-        return ($sem === 1 ? 'Ganjil' : 'Genap') . ' (' . $pendek($a) . ' - ' . $pendek($b) . ')';
+        return self::namaSemester($sem) . ' (' . $pendek($a) . ' - ' . $pendek($b) . ')';
+    }
+
+    /** "September 2026 – Februari 2027" */
+    public function periodeSemester(int $sem): string
+    {
+        [$a, $b] = $this->rentangSemester($sem);
+
+        return $a->translatedFormat('F Y') . ' – ' . $b->translatedFormat('F Y');
     }
 
     /** Semester yang sedang berjalan (1/2); bila TA belum/sudah lewat → 1. */
@@ -99,7 +133,7 @@ class KalenderAkademik extends Model
         }
         $today = Carbon::parse(now(self::TZ)->toDateString());
 
-        return $today->lt($this->mulai()->addMonths(6)) ? 1 : 2;
+        return $today->lt($this->rentangSemester(2)[0]) ? 1 : 2;
     }
 
     public function getPdfUrlAttribute(): ?string
