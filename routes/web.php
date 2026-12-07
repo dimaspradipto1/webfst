@@ -39,6 +39,9 @@ use App\Http\Controllers\SambutanDekanController;
 use App\Http\Controllers\SaranaController;
 use App\Http\Controllers\SeoController;
 use App\Http\Controllers\StaffController;
+use App\Http\Controllers\InformasiController;
+use App\Http\Controllers\PengumumanController;
+use App\Http\Controllers\AgendaController;
 use App\Http\Controllers\SocialMediaController;
 use App\Http\Controllers\StrukturOrganisasiController;
 use App\Http\Controllers\TemplateDokumenController;
@@ -113,6 +116,15 @@ Route::controller(FrontendController::class)->group(function () {
 | Auth Routes
 |--------------------------------------------------------------------------
 */
+// Pengumuman & Agenda (publik)
+Route::controller(InformasiController::class)->group(function () {
+    Route::get('/pengumuman', 'pengumuman')->name('homepage.pengumuman');
+    Route::get('/pengumuman/{slug}', 'pengumumanDetail')->name('homepage.pengumuman.detail');
+    Route::get('/agenda', 'agenda')->name('homepage.agenda');
+    Route::get('/agenda/{slug}', 'agendaDetail')->name('homepage.agenda.detail');
+    Route::get('/agenda/{slug}/kalender.ics', 'agendaIcs')->name('homepage.agenda.ics');
+});
+
 Route::controller(AuthController::class)->group(function () {
     Route::get('/login', 'login')->name('login');
     Route::post('/loginproses', 'loginproses')->name('loginproses');
@@ -146,6 +158,12 @@ Route::middleware(['auth', 'checkrole'])->group(function () {
     Route::get('news/export-excel', [NewsController::class, 'exportExcel'])->name('news.export-excel');
     Route::post('news/import-excel', [NewsController::class, 'importExcel'])->name('news.import-excel');
     Route::resource('news', NewsController::class);
+
+    // Pengumuman & Agenda
+    Route::resource('admin-pengumuman', PengumumanController::class)
+        ->parameters(['admin-pengumuman' => 'pengumuman'])->names('pengumuman')->except('show');
+    Route::resource('admin-agenda', AgendaController::class)
+        ->parameters(['admin-agenda' => 'agenda'])->names('agenda')->except('show');
 
     // Kategori Berita
     Route::get('admin-news-category', [NewsCategoryController::class, 'index'])->name('news-category.index');

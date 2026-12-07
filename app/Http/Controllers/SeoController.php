@@ -44,6 +44,8 @@ class SeoController extends Controller
             'homepage.kalender-akademik' => ['monthly', '0.6'],
             'homepage.pedoman-akademik' => ['monthly', '0.6'],
             'homepage.news' => ['daily', '0.9'],
+            'homepage.pengumuman' => ['daily', '0.8'],
+            'homepage.agenda' => ['daily', '0.8'],
             'homepage.galeri' => ['weekly', '0.6'],
             'homepage.prestasi' => ['weekly', '0.7'],
             'homepage.organisasi' => ['monthly', '0.6'],
@@ -64,6 +66,15 @@ class SeoController extends Controller
         $this->safe(function () use ($add, $img) {
             foreach (News::where('status', 'published')->latest('published_at')->get(['id', 'slug', 'thumbnail', 'updated_at']) as $n) {
                 $add(route('homepage.news.detail', $n->slug ?: $n->id), $n->updated_at, 'monthly', '0.7', $img($n->thumbnail));
+            }
+        });
+
+        $this->safe(function () use ($add) {
+            foreach (\App\Models\Pengumuman::tampil()->latest('terbit_at')->get(['slug', 'updated_at']) as $p) {
+                $add(route('homepage.pengumuman.detail', $p->slug), $p->updated_at, 'monthly', '0.6');
+            }
+            foreach (\App\Models\Agenda::tampil()->latest('tanggal_mulai')->get() as $a) {
+                $add(route('homepage.agenda.detail', $a->slug), $a->updated_at, 'weekly', '0.6', $a->poster_url);
             }
         });
 

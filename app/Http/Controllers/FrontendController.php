@@ -86,14 +86,26 @@ class FrontendController extends Controller
             ]);
         }
 
-        $announcements = News::where('status', 'published')
-            ->where(function ($q) {
-                $q->where('category', 'like', '%Pengumuman%')
-                    ->orWhere('title', 'like', '%Pengumuman%');
-            })
-            ->latest()
-            ->take(5)
-            ->get();
+        // Pengumuman & Agenda dari modul khusus (fallback ke berita berkategori Pengumuman)
+        $announcements = \App\Models\Pengumuman::tampil()->aktif()->urut()->take(3)->get();
+        if ($announcements->isEmpty()) {
+            $announcements = News::where('status', 'published')
+                ->where(function ($q) {
+                    $q->where('category', 'like', '%Pengumuman%')
+                        ->orWhere('title', 'like', '%Pengumuman%');
+                })
+                ->latest()
+                ->take(3)
+                ->get();
+        }
+        $agendas = \App\Models\Agenda::tampil()->belumSelesai()
+            ->orderBy('tanggal_mulai')->orderBy('waktu_mulai')->take(3)->get();
+        $agendaSelesai = false;
+        if ($agendas->isEmpty()) {
+            $agendas = \App\Models\Agenda::tampil()->sudahSelesai()
+                ->orderByDesc('tanggal_mulai')->take(3)->get();
+            $agendaSelesai = $agendas->isNotEmpty();
+        }
         $faqs = Faq::take(6)->get();
         $galeriQuery = fn () => Gallery::where(function ($q) {
             $q->where('kategori', 'universitas')->orWhereNull('kategori');
@@ -161,6 +173,8 @@ class FrontendController extends Controller
             'latestNews',
             'search',
             'announcements',
+            'agendas',
+            'agendaSelesai',
             'faqs',
             'galleries',
             'galeriStats',

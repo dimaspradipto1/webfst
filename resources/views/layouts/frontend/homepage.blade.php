@@ -1103,24 +1103,25 @@
           </div>
 
           <div class="announcement-list">
-            @if(isset($announcements) && $announcements->count() > 0)
-              @foreach($announcements as $ann)
-                <a href="{{ route('homepage.news.detail', $ann->slug ?? $ann->id) }}" class="announcement-card-box">
-                  <div class="announcement-card-title">{{ $ann->title }}</div>
-                  <div class="announcement-card-date">{{ $ann->created_at ? $ann->created_at->format('d F Y') : '-' }}</div>
-                </a>
-              @endforeach
-            @else
-              {{-- Default Item Pengumuman Fakultas --}}
+            @forelse($announcements ?? [] as $ann)
+              @php
+                $isP = $ann instanceof \App\Models\Pengumuman;
+                $annTgl = $isP ? $ann->tanggal->timezone('Asia/Jakarta') : ($ann->published_at ?? $ann->created_at);
+              @endphp
+              <a href="{{ $isP ? route('homepage.pengumuman.detail', $ann->slug) : route('homepage.news.detail', $ann->slug ?? $ann->id) }}" class="announcement-card-box">
+                <div class="announcement-card-title">
+                  @if($isP && $ann->is_penting)<i class="bi bi-pin-angle-fill me-1" style="color:#9f1521"></i>@endif{{ $isP ? $ann->judul : $ann->title }}
+                </div>
+                <div class="announcement-card-date">{{ $annTgl ? \Illuminate\Support\Carbon::parse($annTgl)->translatedFormat('d F Y') : '-' }}@if($isP) · {{ $ann->kategori }}@endif</div>
+              </a>
+            @empty
               <div class="announcement-card-box">
-                <div class="announcement-card-title">Pengumuman Pengisian KRS dan validasi KRS Tahun Akademik 2026/2027 Gasal</div>
-                <div class="announcement-card-date">15 August 2026</div>
+                <div class="announcement-card-title">Belum ada pengumuman terbaru.</div>
               </div>
-              <div class="announcement-card-box">
-                <div class="announcement-card-title">Pengumuman Semester Antara TA. 2025-2026</div>
-                <div class="announcement-card-date">1 August 2026</div>
-              </div>
-            @endif
+            @endforelse
+            <div class="mt-3">
+              <a href="{{ route('homepage.pengumuman') }}" class="btn-agenda-pill">Lihat Semua Pengumuman</a>
+            </div>
           </div>
         </div>
 
@@ -1132,29 +1133,23 @@
           </div>
 
           <div class="agenda-list">
-            <div class="agenda-row mb-3">
-              <div class="agenda-time-text">20 - 31 Juli 2026:</div>
-              <div class="agenda-badge-card">
-                Pendaftaran Semester Antara
-              </div>
-            </div>
-
-            <div class="agenda-row mb-3">
-              <div class="agenda-time-text">03 - 28 Agustus 2026:</div>
-              <div class="agenda-badge-card">
-                Perkuliahan Semester Antara
-              </div>
-            </div>
-
-            <div class="agenda-row mb-3">
-              <div class="agenda-time-text">31 Agustus - 05 September 2026:</div>
-              <div class="agenda-badge-card">
-                Penyerahan Nilai Semester Antara
-              </div>
-            </div>
+            @forelse($agendas ?? [] as $ag)
+              <a href="{{ route('homepage.agenda.detail', $ag->slug) }}" class="agenda-row mb-3 d-block text-decoration-none">
+                <div class="agenda-time-text">{{ $ag->rentang_tanggal }}:</div>
+                <div class="agenda-badge-card">
+                  {{ $ag->judul }}
+                  @if($ag->status_waktu === 'berlangsung')<span class="badge ms-1" style="background:#9f1521;font-size:10px;vertical-align:middle">Berlangsung</span>@endif
+                </div>
+              </a>
+            @empty
+              <p class="text-muted small mb-3">Belum ada agenda terjadwal.</p>
+            @endforelse
+            @if(!empty($agendaSelesai))
+              <p class="text-muted small mb-0"><i class="bi bi-info-circle me-1"></i>Agenda yang telah selesai.</p>
+            @endif
 
             <div class="mt-3">
-              <a href="{{ route('homepage.news', ['category' => 'Pengumuman & Agenda']) }}" class="btn-agenda-pill">
+              <a href="{{ route('homepage.agenda') }}" class="btn-agenda-pill">
                 Lihat Seluruh Agenda
               </a>
             </div>

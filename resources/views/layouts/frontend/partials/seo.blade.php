@@ -114,6 +114,8 @@
       'homepage.prestasi.detail' => ['Prestasi Mahasiswa', 'homepage.prestasi'],
       'homepage.organisasi.detail' => ['Organisasi Mahasiswa', 'homepage.organisasi'],
       'homepage.pimpinan.detail' => ['Profil Pimpinan', 'homepage.pimpinan'],
+      'homepage.pengumuman.detail' => ['Pengumuman', 'homepage.pengumuman'],
+      'homepage.agenda.detail' => ['Agenda', 'homepage.agenda'],
   ];
   $crumbs = [['Beranda', $homeUrl]];
   $routeName = optional(request()->route())->getName();
