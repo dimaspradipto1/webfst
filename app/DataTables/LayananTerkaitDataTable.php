@@ -23,13 +23,13 @@ class LayananTerkaitDataTable extends DataTable
             ->addColumn('DT_RowIndex', '')
             ->addColumn('logo', function ($item) {
                 if ($item->logo_url) {
-                    return '<div class="d-flex align-items-center justify-content-center" style="width:52px; height:52px;">
+                    return '<div class="d-flex align-items-center justify-content-center mx-auto" style="width:52px; height:52px;">
                                 <img src="'.e($item->logo_url).'" alt="'.e($item->nama).'" style="max-width:50px; max-height:50px; width:auto; height:auto; object-fit:contain; display:block;">
                             </div>';
                 }
                 $icon = $item->icon ?: 'bi-link-45deg';
 
-                return '<div class="d-flex align-items-center justify-content-center" style="width:52px; height:52px; font-size:26px; color:#046B26;">
+                return '<div class="d-flex align-items-center justify-content-center mx-auto" style="width:52px; height:52px; font-size:26px; color:#046B26;">
                             <i class="bi '.e($icon).'"></i>
                         </div>';
             })
