@@ -208,6 +208,22 @@
           </li>
           @endif
 
+          @if($isAdmin)
+          <!-- 6b. Portal (E-Dokumen) -->
+          <li class="nav-item">
+              <a class="nav-link {{ Route::is('e-dokumen.*') ? '' : 'collapsed' }}" data-bs-target="#portal-nav" data-bs-toggle="collapse" href="#">
+                  <i class="bi bi-grid-1x2"></i><span>Portal</span><i class="bi bi-chevron-down ms-auto"></i>
+              </a>
+              <ul id="portal-nav" class="nav-content collapse {{ Route::is('e-dokumen.*') ? 'show' : '' }}" data-bs-parent="#sidebar-nav">
+                  <li>
+                      <a href="{{ route('e-dokumen.index') }}" class="{{ Route::is('e-dokumen.*') ? 'active' : '' }}">
+                          <i class="bi bi-circle"></i><span>E-Dokumen</span>
+                      </a>
+                  </li>
+              </ul>
+          </li>
+          @endif
+
           @if($isAdmin || $isPenulis)
           <!-- 7. Informasi (Berita & Pengumuman) -->
           <li class="nav-item">

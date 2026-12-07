@@ -179,6 +179,16 @@
         </li>
         @endif
 
+        <!-- Portal Dropdown -->
+        <li class="nav-item dropdown">
+          <a class="nav-link nav-link-custom dropdown-toggle {{ request()->routeIs('homepage.e-dokumen*') ? 'active' : '' }}" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+            Portal <i class="bi bi-chevron-down ms-1" style="font-size: 10px;"></i>
+          </a>
+          <ul class="dropdown-menu dropdown-menu-custom">
+            <li><a class="dropdown-item dropdown-item-custom {{ request()->routeIs('homepage.e-dokumen*') ? 'active' : '' }}" href="{{ route('homepage.e-dokumen') }}"><i class="bi bi-folder2-open"></i> E-Dokumen</a></li>
+          </ul>
+        </li>
+
         <!-- Informasi Dropdown -->
         @if($ns->show_informasi)
         <li class="nav-item dropdown">

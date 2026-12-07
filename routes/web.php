@@ -39,6 +39,7 @@ use App\Http\Controllers\SambutanDekanController;
 use App\Http\Controllers\SaranaController;
 use App\Http\Controllers\SeoController;
 use App\Http\Controllers\StaffController;
+use App\Http\Controllers\EDokumenController;
 use App\Http\Controllers\InformasiController;
 use App\Http\Controllers\KalenderAkademikController;
 use App\Http\Controllers\PengumumanController;
@@ -126,6 +127,10 @@ Route::controller(InformasiController::class)->group(function () {
     Route::get('/agenda/{slug}/kalender.ics', 'agendaIcs')->name('homepage.agenda.ics');
 });
 
+// Portal: E-Dokumen (publik)
+Route::get('/e-dokumen', [EDokumenController::class, 'publik'])->name('homepage.e-dokumen');
+Route::get('/e-dokumen/{dokumen}/buka', [EDokumenController::class, 'buka'])->whereNumber('dokumen')->name('homepage.e-dokumen.buka');
+
 Route::controller(AuthController::class)->group(function () {
     Route::get('/login', 'login')->name('login');
     Route::post('/loginproses', 'loginproses')->name('loginproses');
@@ -161,6 +166,11 @@ Route::middleware(['auth', 'checkrole'])->group(function () {
     Route::resource('news', NewsController::class);
 
     // Pengumuman & Agenda
+    // Portal: E-Dokumen
+    Route::patch('admin-e-dokumen/{dokumen}/aktif', [EDokumenController::class, 'toggle'])->name('e-dokumen.toggle');
+    Route::resource('admin-e-dokumen', EDokumenController::class)
+        ->parameters(['admin-e-dokumen' => 'dokumen'])->names('e-dokumen')->except('show');
+
     Route::resource('admin-pengumuman', PengumumanController::class)
         ->parameters(['admin-pengumuman' => 'pengumuman'])->names('pengumuman')->except('show');
     Route::resource('admin-agenda', AgendaController::class)

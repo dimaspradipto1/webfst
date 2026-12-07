@@ -52,6 +52,7 @@ class SeoController extends Controller
             'homepage.testimoni' => ['monthly', '0.5'],
             'homepage.faq' => ['monthly', '0.6'],
             'homepage.unduhan' => ['monthly', '0.5'],
+            'homepage.e-dokumen' => ['monthly', '0.6'],
             'homepage.humas' => ['monthly', '0.4'],
             'homepage.kontak' => ['yearly', '0.7'],
         ];
