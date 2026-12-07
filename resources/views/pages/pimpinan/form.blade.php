@@ -69,7 +69,7 @@
         <div class="col-lg-8">
             <div class="card pm-form-card h-100">
                 <div class="card-body">
-                    <h6 class="pm-sec"><i class="bi bi-person-vcard me-1"></i> Data Pimpinan</h6>
+                    <h6 class="pm-sec"><i class="bi bi-person-badge me-1"></i> Data Pimpinan</h6>
                     <div class="row g-3">
                         <div class="col-12">
                             <label class="form-label fw-semibold" for="nama">Nama Lengkap &amp; Gelar <span class="text-danger">*</span></label>
@@ -84,7 +84,7 @@
                             <label class="form-label fw-semibold" for="unit">Keterangan Unit <span class="badge bg-secondary fw-normal" style="font-size:10px">Opsional</span></label>
                             <input type="text" id="unit" name="unit" class="form-control" value="{{ old('unit', $pimpinan->unit) }}" placeholder="Contoh: Universitas Ibnu Sina">
                         </div>
-                        <div class="col-md-5">
+                        <div class="col-md-6">
                             <label class="form-label fw-semibold" for="kelompok">Kelompok / Baris Tampil <span class="text-danger">*</span></label>
                             <select id="kelompok" name="kelompok" class="form-select">
                                 @foreach ($kelompok as $key => $label)
@@ -92,7 +92,7 @@
                                 @endforeach
                             </select>
                         </div>
-                        <div class="col-md-3">
+                        <div class="col-md-2">
                             <label class="form-label fw-semibold" for="urutan">Urutan</label>
                             <input type="number" id="urutan" name="urutan" min="0" class="form-control" value="{{ old('urutan', $pimpinan->urutan) }}">
                         </div>
@@ -111,8 +111,12 @@
         <div class="col-12">
             <div class="card pm-form-card">
                 <div class="card-body">
-                    <h6 class="pm-sec"><i class="bi bi-file-earmark-person me-1"></i> Profil Lengkap <small class="text-muted fw-normal">(tampil saat "Lihat Profil" diklik)</small></h6>
-                    <div class="form-text mb-2">Tulis judul bagian dengan huruf tebal (mis. <strong>Pengalaman Kerja</strong>, <strong>Pengalaman Organisasi</strong>, <strong>Pendidikan</strong>) lalu isi dengan daftar berpoin.</div>
+                    <h6 class="pm-sec"><i class="bi bi-file-earmark-person me-1"></i> Profil Lengkap</h6>
+                    <div class="pm-help">
+                        <i class="bi bi-lightbulb-fill"></i>
+                        <div>Tampil saat tombol <strong>Lihat Profil</strong> diklik. Tulis judul bagian dengan huruf <strong>tebal</strong>
+                            (mis. Pengalaman Kerja, Pengalaman Organisasi, Pendidikan), lalu isi dengan daftar berpoin.</div>
+                    </div>
                     <textarea id="profil" name="profil" rows="14" class="form-control tinymce-editor">{{ old('profil', $pimpinan->profil) }}</textarea>
                 </div>
             </div>
@@ -134,7 +138,13 @@
 @push('styles')
 <style>
     .pm-form-card { border: 0; border-radius: 14px; box-shadow: 0 2px 10px rgba(16,24,40,.06); }
-    .pm-sec { font-weight: 800; color: #9f1521; margin-bottom: 14px; padding-left: 10px; border-left: 4px solid #FED802; }
+    .pm-form-card > .card-body { padding: 22px 24px 24px; }
+    .pm-sec { display: flex; align-items: center; gap: 6px; font-size: 16px; font-weight: 800; color: #9f1521;
+              margin: 0 0 16px; padding: 2px 0 2px 12px; border-left: 4px solid #FED802; line-height: 1.3; }
+    .pm-help { display: flex; gap: 10px; align-items: flex-start; margin-bottom: 14px; padding: 10px 14px; border-radius: 10px;
+               background: #fff8d6; border: 1px solid #f5dd6b; color: #5c4a00; font-size: 13.5px; line-height: 1.55; }
+    .pm-help > i { color: #c9a400; font-size: 16px; margin-top: 1px; }
+    .pm-form-card .tox-tinymce { border-radius: 10px !important; }
     .pm-photo-prev { width: 100%; max-width: 260px; margin: 0 auto; aspect-ratio: 9 / 15; border-radius: 14px; overflow: hidden;
                      border: 3px solid #9f1521; background: linear-gradient(160deg, #b81a28, #6d0d16); display: grid; place-items: center; }
     .pm-photo-prev img { width: 100%; height: 100%; object-fit: cover; object-position: top; }
