@@ -9,16 +9,6 @@ class EDokumen extends Model
 {
     protected $table = 'e_dokumens';
 
-    /** kategori => ikon */
-    public const KATEGORI = [
-        'Pedoman' => 'bi-journal-bookmark',
-        'Panduan' => 'bi-book',
-        'SOP' => 'bi-diagram-3',
-        'Formulir' => 'bi-ui-checks',
-        'Surat Keputusan' => 'bi-file-earmark-ruled',
-        'Lainnya' => 'bi-folder2',
-    ];
-
     protected $fillable = ['nama', 'kategori', 'deskripsi', 'link_url', 'file_path', 'file_nama', 'file_size', 'urutan', 'is_active', 'dilihat'];
 
     protected $casts = [
@@ -50,7 +40,7 @@ class EDokumen extends Model
 
     public function getIkonAttribute(): string
     {
-        return self::KATEGORI[$this->kategori] ?? 'bi-file-earmark-text';
+        return $this->file_path ? 'bi-file-earmark-arrow-down' : 'bi-file-earmark-text';
     }
 
     /** PDF / Google Drive / Tautan */

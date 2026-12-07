@@ -32,15 +32,6 @@
                         <label class="form-label fw-semibold" for="nama">Nama Dokumen <span class="text-danger">*</span></label>
                         <input type="text" id="nama" name="nama" maxlength="255" required class="form-control form-control-lg @error('nama') is-invalid @enderror" value="{{ old('nama', $dokumen->nama) }}" placeholder="Contoh: Panduan Penulisan Skripsi">
                     </div>
-                    <div class="mb-3">
-                        <label class="form-label fw-semibold">Kategori <span class="text-danger">*</span></label>
-                        <div class="ia-seg ia-seg-wrap">
-                            @foreach (\App\Models\EDokumen::KATEGORI as $k => $ic)
-                                <input type="radio" name="kategori" value="{{ $k }}" id="kat_{{ $loop->index }}" @checked(old('kategori', $dokumen->kategori) === $k)>
-                                <label for="kat_{{ $loop->index }}"><i class="bi {{ $ic }}"></i> {{ $k }}</label>
-                            @endforeach
-                        </div>
-                    </div>
                     <div>
                         <label class="form-label fw-semibold" for="deskripsi">Keterangan Singkat <span class="text-muted fw-normal">(opsional)</span></label>
                         <textarea id="deskripsi" name="deskripsi" rows="2" maxlength="500" class="form-control" placeholder="Contoh: Berlaku mulai Tahun Akademik 2026/2027">{{ old('deskripsi', $dokumen->deskripsi) }}</textarea>

@@ -6,7 +6,6 @@ use App\Models\EDokumen;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
-use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
 class EDokumenController extends Controller
@@ -16,12 +15,10 @@ class EDokumenController extends Controller
     public function index(Request $request): View
     {
         $q = trim((string) $request->query('q', ''));
-        $kategori = $request->query('kategori');
         $status = $request->query('status');
 
         $items = EDokumen::query()
             ->when($q !== '', fn ($w) => $w->where(fn ($x) => $x->where('nama', 'like', "%{$q}%")->orWhere('deskripsi', 'like', "%{$q}%")))
-            ->when($kategori, fn ($w) => $w->where('kategori', $kategori))
             ->when($status === 'aktif', fn ($w) => $w->where('is_active', true))
             ->when($status === 'nonaktif', fn ($w) => $w->where('is_active', false))
             ->urut()->get();
@@ -33,12 +30,12 @@ class EDokumenController extends Controller
             'dilihat' => (int) EDokumen::sum('dilihat'),
         ];
 
-        return view('pages.e-dokumen.index', compact('items', 'stats', 'q', 'kategori', 'status'));
+        return view('pages.e-dokumen.index', compact('items', 'stats', 'q', 'status'));
     }
 
     public function create(): View
     {
-        $dokumen = new EDokumen(['kategori' => 'Panduan', 'is_active' => true, 'urutan' => (int) EDokumen::max('urutan') + 1]);
+        $dokumen = new EDokumen(['is_active' => true, 'urutan' => (int) EDokumen::max('urutan') + 1]);
 
         return view('pages.e-dokumen.form', compact('dokumen'));
     }
@@ -86,14 +83,12 @@ class EDokumenController extends Controller
     {
         $data = $request->validate([
             'nama' => ['required', 'string', 'max:255'],
-            'kategori' => ['required', Rule::in(array_keys(EDokumen::KATEGORI))],
             'deskripsi' => ['nullable', 'string', 'max:500'],
             'link_url' => ['nullable', 'url:http,https', 'max:500'],
             'file' => ['nullable', 'file', 'mimes:pdf,doc,docx,xls,xlsx,ppt,pptx', 'max:20480'],
             'urutan' => ['nullable', 'integer', 'min:0', 'max:100000'],
         ], [
             'nama.required' => 'Nama dokumen wajib diisi.',
-            'kategori.in' => 'Pilih kategori dokumen yang tersedia.',
             'link_url.url' => 'Link dokumen harus berupa tautan lengkap, contoh: https://drive.google.com/...',
             'file.mimes' => 'File harus berformat PDF, Word, Excel, atau PowerPoint.',
             'file.max' => 'Ukuran file maksimal 20 MB.',
@@ -126,15 +121,11 @@ class EDokumenController extends Controller
     public function publik(Request $request): View
     {
         $q = trim((string) $request->query('q', ''));
-        $kategori = $request->query('kategori');
-        $base = EDokumen::tampil();
-        $counts = (clone $base)->selectRaw('kategori, count(*) as n')->groupBy('kategori')->pluck('n', 'kategori');
-        $items = (clone $base)
+        $items = EDokumen::tampil()
             ->when($q !== '', fn ($w) => $w->where(fn ($x) => $x->where('nama', 'like', "%{$q}%")->orWhere('deskripsi', 'like', "%{$q}%")))
-            ->when($kategori && isset(EDokumen::KATEGORI[$kategori]), fn ($w) => $w->where('kategori', $kategori))
             ->urut()->get();
 
-        return view('layouts.frontend.e-dokumen', compact('items', 'counts', 'q', 'kategori'));
+        return view('layouts.frontend.e-dokumen', compact('items', 'q'));
     }
 
     /** Hitung kunjungan lalu arahkan ke dokumen. */

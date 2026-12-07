@@ -45,12 +45,6 @@
             @endforeach
         </div>
         <input type="hidden" name="status" value="{{ $status }}">
-        <select name="kategori" class="form-select form-select-sm" style="width:auto" onchange="this.form.submit()">
-            <option value="">Semua kategori</option>
-            @foreach (array_keys(\App\Models\EDokumen::KATEGORI) as $k)
-                <option value="{{ $k }}" @selected($kategori === $k)>{{ $k }}</option>
-            @endforeach
-        </select>
         <div class="input-group input-group-sm ms-auto" style="max-width:280px">
             <input type="search" name="q" value="{{ $q }}" class="form-control" placeholder="Cari dokumen...">
             <button class="btn btn-outline-secondary"><i class="bi bi-search"></i></button>
@@ -81,7 +75,7 @@
                                     <span class="ed-adm-ic"><i class="bi {{ $d->ikon }}"></i></span>
                                     <div>
                                         <a href="{{ route('e-dokumen.edit', $d) }}" class="ia-title">{{ $d->nama }}</a>
-                                        <div class="ia-meta"><span class="ia-badge kat">{{ $d->kategori }}</span> @if ($d->deskripsi) · {{ \Illuminate\Support\Str::limit($d->deskripsi, 70) }}@endif</div>
+                                        @if ($d->deskripsi)<div class="ia-meta">{{ \Illuminate\Support\Str::limit($d->deskripsi, 70) }}</div>@endif
                                     </div>
                                 </div>
                             </td>
