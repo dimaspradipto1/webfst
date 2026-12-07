@@ -35,7 +35,7 @@
 
   // ── Kontainer ──
   $CL = 1.6; $CW = .62; $CH = 30;
-  $palette = ['#9f1521', '#fed802', '#e5e7eb', '#5c0b13', '#9f1521', '#64748b', '#fed802', '#d97706'];
+  $palette = ['#039B23', '#fed802', '#e5e7eb', '#5c0b13', '#9f1521', '#64748b', '#fed802', '#d97706'];
   $cont = function ($ac, $bc, $z0, $col, $item = null) use ($CL, $CW, $CH, $K, $blk, $faceB, $faceA) {
       $a0 = $ac - $CL / 2; $a1 = $ac + $CL / 2; $b0 = $bc - $CW / 2; $b1 = $bc + $CW / 2;
       $len = round($CL * $K, 1); $wid = round($CW * $K, 1);
