@@ -1,5 +1,5 @@
 {{-- Foto pimpinan (fallback inisial). Param: $p (Pimpinan) --}}
-<div class="pmp-photo">
+<div class="pmp-photo {{ $p->foto_url ? 'has-img' : '' }}">
   @if($p->foto_url)
     <img src="{{ $p->foto_url }}" alt="{{ $p->nama }}" loading="lazy">
   @else

@@ -18,7 +18,8 @@
   max-width: 330px; margin: 0 auto;
   display: flex; flex-direction: column; align-items: center;
   text-align: center;
-  padding: 14px 14px 22px;
+  padding: 0 0 22px;
+  overflow: hidden;
   border-radius: 20px;
   background: #fff;
   border: 1px solid #f1e3e5;
@@ -43,10 +44,7 @@
   transition: transform .6s ease;
 }
 .pmp-card:hover .pmp-photo img { transform: scale(1.04); }
-.pmp-photo::after {          /* aksen kuning di pojok bawah */
-  content: ""; position: absolute; right: 0; bottom: 0;
-  width: 34%; height: 7px; background: #FED802;
-}
+
 .pmp-initial {
   position: absolute; inset: 0;
   display: grid; place-items: center;
@@ -118,3 +116,9 @@
   .pmp-section { padding: 44px 0 52px; }
   .pmp-name { font-size: 15.5px; }
 }
+
+/* Foto penuh selebar kartu, tampil utuh (tanpa dipotong) */
+.pmp-card .pmp-photo { border-radius: 0; margin-bottom: 18px; }
+.pmp-photo.has-img { aspect-ratio: auto; background: #f3f4f6; }
+.pmp-photo.has-img img { height: auto; }
+.pmp-body { padding: 0 16px; }
