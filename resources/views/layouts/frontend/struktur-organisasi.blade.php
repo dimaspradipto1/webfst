@@ -33,7 +33,7 @@
   <div class="container">
     <div class="text-center mb-5" data-aos="fade-up">
       <div class="section-label mx-auto">Tata Kelola Fakultas</div>
-      <h2 class="section-title">Bagan <em>Kepemimpinan & Organisasi</em> UIS</h2>
+      <h2 class="section-title">Bagan <em>Kepemimpinan & Organisasi</em> Fakultas Sains dan Teknologi</h2>
       <div class="divider-line centered"></div>
       <p class="section-desc mx-auto">
         Tata kelola yang profesional, transparan, dan akuntabel di bawah pimpinan Pimpinan serta Ketua Program Studi Fakultas Sains dan Teknologi.
