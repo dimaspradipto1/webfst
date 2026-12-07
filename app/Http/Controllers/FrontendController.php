@@ -245,18 +245,16 @@ class FrontendController extends Controller
         ));
     }
 
-    public function kalenderAkademik()
+    public function kalenderAkademik(Request $request)
     {
-        $item = Akademik::firstOrCreate(['tipe' => 'kalender'], [
-            'judul' => 'Kalender Akademik Tahun Akademik 2026/2027',
-            'subjudul' => 'Jadwal perkuliahan, registrasi, UTS, UAS, dan kegiatan akademik fakultas.',
-            'deskripsi' => '<p>Kalender Akademik memuat seluruh linimasa kegiatan perkuliahan Semester Ganjil dan Genap, termasuk masa registrasi ulang, pengisian KRS, bimbingan akademik, hingga yudisium dan wisuda.</p>',
-            'link_url' => '',
-            'is_active' => true,
-        ]);
+        $daftar = \App\Models\KalenderAkademik::aktif()->orderByDesc('tahun_mulai')->get();
+        $kalender = $daftar->firstWhere('tahun_mulai', (int) $request->query('ta'))
+            ?? \App\Models\KalenderAkademik::berjalan($daftar);
+        $kegiatan = $kalender ? $kalender->kegiatan()->get() : collect();
+        $peta = \App\Models\KalenderAkademik::petaHari($kegiatan);
         $pageTitle = 'Kalender Akademik';
 
-        return view('layouts.frontend.akademik', compact('item', 'pageTitle'));
+        return view('layouts.frontend.kalender-akademik', compact('daftar', 'kalender', 'kegiatan', 'peta', 'pageTitle'));
     }
 
     public function pedomanAkademik()

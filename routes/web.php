@@ -40,6 +40,7 @@ use App\Http\Controllers\SaranaController;
 use App\Http\Controllers\SeoController;
 use App\Http\Controllers\StaffController;
 use App\Http\Controllers\InformasiController;
+use App\Http\Controllers\KalenderAkademikController;
 use App\Http\Controllers\PengumumanController;
 use App\Http\Controllers\AgendaController;
 use App\Http\Controllers\SocialMediaController;
@@ -207,7 +208,17 @@ Route::middleware(['auth', 'checkrole'])->group(function () {
     // Akademik Routes
     Route::prefix('admin-akademik')->name('akademik.')->group(function () {
         Route::get('kurikulum', [AkademikController::class, 'kurikulum'])->name('kurikulum');
-        Route::get('kalender', [AkademikController::class, 'kalender'])->name('kalender');
+        Route::get('kalender', [KalenderAkademikController::class, 'index'])->name('kalender');
+        Route::get('kalender/tambah', [KalenderAkademikController::class, 'create'])->name('kalender.create');
+        Route::post('kalender', [KalenderAkademikController::class, 'store'])->name('kalender.store');
+        Route::get('kalender/{kalender}/edit', [KalenderAkademikController::class, 'edit'])->name('kalender.edit');
+        Route::put('kalender/{kalender}', [KalenderAkademikController::class, 'update'])->name('kalender.update');
+        Route::delete('kalender/{kalender}', [KalenderAkademikController::class, 'destroy'])->name('kalender.destroy');
+        Route::patch('kalender/{kalender}/aktif', [KalenderAkademikController::class, 'toggle'])->name('kalender.toggle');
+        Route::post('kalender/{kalender}/libur-nasional', [KalenderAkademikController::class, 'isiLibur'])->name('kalender.libur');
+        Route::post('kalender/{kalender}/kegiatan', [KalenderAkademikController::class, 'storeKegiatan'])->name('kalender.kegiatan.store');
+        Route::put('kalender/{kalender}/kegiatan/{kegiatan}', [KalenderAkademikController::class, 'updateKegiatan'])->name('kalender.kegiatan.update');
+        Route::delete('kalender/{kalender}/kegiatan/{kegiatan}', [KalenderAkademikController::class, 'destroyKegiatan'])->name('kalender.kegiatan.destroy');
         Route::get('pedoman', [AkademikController::class, 'pedoman'])->name('pedoman');
         Route::put('{tipe}', [AkademikController::class, 'update'])->name('update');
     });

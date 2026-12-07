@@ -116,7 +116,7 @@
                 </a>
               </li>
               <li>
-                <a href="{{ route('akademik.kalender') }}" class="{{ Route::is('akademik.kalender') ? 'active' : '' }}">
+                <a href="{{ route('akademik.kalender') }}" class="{{ Route::is('akademik.kalender*') ? 'active' : '' }}">
                   <i class="bi bi-circle"></i><span>Kalender Akademik</span>
                 </a>
               </li>

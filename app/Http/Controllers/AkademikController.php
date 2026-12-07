@@ -67,15 +67,6 @@ class AkademikController extends Controller
         return view('pages.akademik.edit', compact('item', 'pageTitle', 'tipe'));
     }
 
-    public function kalender(): View
-    {
-        $item = $this->getOrCreateItem('kalender');
-        $pageTitle = 'Kalender Akademik';
-        $tipe = 'kalender';
-
-        return view('pages.akademik.edit', compact('item', 'pageTitle', 'tipe'));
-    }
-
     public function pedoman(): View
     {
         $item = $this->getOrCreateItem('pedoman');
