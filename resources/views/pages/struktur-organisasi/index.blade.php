@@ -27,7 +27,7 @@
                     <div class="mb-4">
                         <label for="url_struktur" class="form-label fw-bold">Pilih Gambar Struktur Organisasi</label>
                         <input class="form-control @error('url_struktur') is-invalid @enderror" type="file" id="url_struktur" name="url_struktur" accept="image/png,image/jpeg,image/webp">
-                        <div class="form-text text-muted">Format: <strong>PNG</strong> (disarankan), JPG, atau WebP. Ukuran maksimal: <strong>20 MB</strong>.</div>
+                        <div class="form-text text-muted">Format: <strong>PNG</strong> (disarankan), JPG, atau WebP. Maks. <strong>20 MB</strong>. Gunakan resolusi tinggi (lebar ≥ 3840 px / 4K) agar tetap tajam saat diperbesar di website.</div>
                         @error('url_struktur')
                             <div class="invalid-feedback">{{ $message }}</div>
                         @enderror
@@ -96,7 +96,7 @@
     var hidden = document.getElementById('struktur_b64');
     var btn = document.getElementById('strukturSubmit');
     var prev = document.getElementById('strukturPrev');
-    var MAX_SIDE = 5000, sending = false;
+    var MAX_SIDE = 8000, sending = false; // jaga resolusi tinggi (4K+) agar zoom tetap tajam
 
     input.addEventListener('change', function () {
         var f = input.files && input.files[0];
