@@ -294,7 +294,7 @@
     // Filter semester (Gasal / Genap / Setahun)
     function semester(v) {
         document.querySelectorAll('.kal-sem button').forEach(function (x) { x.classList.toggle('active', x.dataset.sem === v); });
-        cal.querySelectorAll('.kal-month').forEach(function (m) { m.hidden = v !== 'all' && m.dataset.sem !== v; });
+        cal.querySelectorAll('.kal-month').forEach(function (m) { m.hidden = v !== 'all' && m.dataset.sem.split(' ').indexOf(v) === -1; });
     }
     document.querySelectorAll('.kal-sem button').forEach(function (b) {
         b.addEventListener('click', function () { semester(b.dataset.sem); });

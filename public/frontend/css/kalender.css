@@ -206,3 +206,7 @@
 .kal-wd div:first-child { background: #e9e9e9; }
 @media print { .kal-d.wkend { -webkit-print-color-adjust: exact; print-color-adjust: exact; } }
 .kal-legend button i, .kal-notes li i, .kal-ket-head i { box-shadow: inset 0 0 0 1px rgba(0,0,0,.12); }
+
+/* Kegiatan kampus: tanggal tidak diwarnai, cukup titik penanda */
+.kal-d.dot::after { content: ""; position: absolute; bottom: 3px; left: 50%; transform: translateX(-50%); width: 5px; height: 5px; border-radius: 50%; background: #0E9384; }
+@media print { .kal-d.dot::after { -webkit-print-color-adjust: exact; print-color-adjust: exact; } }

@@ -1,12 +1,12 @@
 {{--
-  Grid 12 bulan Kalender Akademik.
+  Grid bulanan Kalender Akademik (awal Semester Gasal s.d. akhir Semester Genap).
   Variabel: $kalender (KalenderAkademik), $kegiatan (Collection KalenderKegiatan), $peta (array tanggal → kegiatan),
             $pick (bool, opsional: tanggal bisa diklik untuk menambah kegiatan — admin)
 --}}
 @php
     $pick = $pick ?? false;
     $todayStr = now(\App\Models\KalenderAkademik::TZ)->toDateString();
-    $offGenap = $kalender->offsetGenap();
+    $tanpaWarna = \App\Models\KalenderJenis::TANPA_WARNA_SEL;
     $hari = ['MIN', 'SEN', 'SEL', 'RAB', 'KAM', 'JUM', 'SAB'];
 @endphp
 <div class="kal-grid">
@@ -17,7 +17,7 @@
         $isNowMonth = substr($todayStr, 0, 7) === $m->format('Y-m');
         $notes = $kegiatan->filter(fn ($k) => $k->tanggal_mulai->lte($mEnd) && $k->akhir()->gte($m));
     @endphp
-    <div class="kal-month {{ $isNowMonth ? 'is-now' : '' }}" id="bulan-{{ $m->format('Y-m') }}" data-sem="{{ $loop->index < $offGenap ? 1 : 2 }}">
+    <div class="kal-month {{ $isNowMonth ? 'is-now' : '' }}" id="bulan-{{ $m->format('Y-m') }}" data-sem="{{ implode(' ', $kalender->semesterBulan($m)) }}">
       <div class="kal-mhead">
         <span>{{ $m->translatedFormat('F') }}@if ($isNowMonth)<em>BULAN INI</em>@endif</span>
         <b>{{ $m->year }}</b>
@@ -36,6 +36,9 @@
               // Sabtu/Ahad: abu-abu; warna "Kuliah" tidak berlaku di akhir pekan
               $wk = ! $out && in_array($d->dayOfWeek, [0, 6], true);
               $cEvs = $wk ? array_values(array_filter($evs, fn ($e) => $e->jenis !== 'perkuliahan')) : $evs;
+              // Kegiatan kampus/administrasi tidak mewarnai tanggal (cukup titik penanda + daftar di bawah bulan)
+              $cEvs = array_values(array_filter($cEvs, fn ($e) => ! in_array($e->jenis, $tanpaWarna, true)));
+              $dot = ! $out && ! $cEvs && $evs;
               // Kuliah hanya warna latar: kalah oleh kegiatan lain di hari yang sama
               if (count($cEvs) > 1) {
                   $lain = array_values(array_filter($cEvs, fn ($e) => $e->jenis !== 'perkuliahan'));
@@ -52,7 +55,7 @@
                   $jenis = implode(' ', array_unique(array_map(fn ($e) => $e->jenis, $evs)));
               }
           @endphp
-          <div class="kal-d c{{ $i % 7 }} {{ $out ? 'out' : '' }} {{ $d->dayOfWeek === 0 ? 'sun' : '' }} {{ $wk && ! $cEvs ? 'wkend' : '' }} {{ $evs ? 'has' : '' }} {{ ! $out && $key === $todayStr ? 'today' : '' }} {{ $pick && ! $out ? 'pick' : '' }}"
+          <div class="kal-d c{{ $i % 7 }} {{ $out ? 'out' : '' }} {{ $d->dayOfWeek === 0 ? 'sun' : '' }} {{ $wk && ! $cEvs ? 'wkend' : '' }} {{ $evs ? 'has' : '' }} {{ ! empty($dot) ? 'dot' : '' }} {{ ! $out && $key === $todayStr ? 'today' : '' }} {{ $pick && ! $out ? 'pick' : '' }}"
                @if ($style) style="{{ $style }}" @endif
                @if ($tip) data-tip="{{ $tip }}" @endif
                @if (! $out) data-date="{{ $key }}" data-jenis="{{ $jenis }}" @endif

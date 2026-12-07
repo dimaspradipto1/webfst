@@ -122,7 +122,7 @@
                 <div class="card-body">
                     <h6 class="ia-sec"><i class="bi bi-info-circle"></i> Langkah Membuat Kalender</h6>
                     <ol class="small text-muted mb-0 ps-3" style="line-height:1.9">
-                        <li>Tentukan <strong>tahun akademik</strong> dan <strong>bulan awal</strong> (biasanya September).</li>
+                        <li>Tentukan <strong>tahun akademik</strong> serta periode <strong>Semester Gasal</strong> &amp; <strong>Genap</strong> (dari tanggal – sampai tanggal).</li>
                         <li>Unggah file PDF resmi atau tempel link Google Drive (opsional, bisa menyusul).</li>
                         <li>Klik <strong>Simpan</strong>, lalu tambahkan kegiatan: perkuliahan, registrasi &amp; KRS, UTS/UAS, libur, yudisium/wisuda.</li>
                         <li>Aktifkan agar kalender tampil di website.</li>
@@ -169,8 +169,9 @@
                     <h6 class="ia-sec"><i class="bi bi-gear"></i> Pengaturan</h6>
                     @php
                         $selTa = (int) old('tahun_mulai', $kalender->tahun_mulai);
-                        $selGasal = (int) old('bulan_mulai', $kalender->bulan_mulai ?: 9);
-                        $selGenap = (int) old('bulan_genap', $kalender->bulan_genap ?: (($selGasal + 5) % 12) + 1);
+                        [$s1a, $s1b] = $kalender->rentangSemester(1);
+                        [$s2a, $s2b] = $kalender->rentangSemester(2);
+                        $tgl = fn ($f, $d) => old($f, $d->format('Y-m-d'));
                     @endphp
                     <div class="mb-3">
                         <label class="form-label fw-semibold" for="tahun_mulai">Tahun Akademik <span class="text-danger">*</span></label>
@@ -183,30 +184,25 @@
 
                     <label class="form-label fw-semibold mb-2">Semester <span class="text-danger">*</span></label>
                     <div class="kal-sem-box mb-3">
-                        <div class="kal-sem-row">
-                            <span class="kal-sem-tag gasal">Gasal</span>
-                            <div class="flex-fill">
-                                <label class="small text-muted mb-1" for="bulan_mulai">Mulai bulan</label>
-                                <select id="bulan_mulai" name="bulan_mulai" class="form-select form-select-sm">
-                                    @foreach ($bulanNama as $b => $nm)
-                                        <option value="{{ $b }}" @selected($selGasal === $b)>{{ $nm }}</option>
-                                    @endforeach
-                                </select>
+                        @foreach ([['gasal', 'Gasal', $s1a, $s1b], ['genap', 'Genap', $s2a, $s2b]] as [$kd, $nm, $da, $db])
+                            <div class="kal-sem-row d-block">
+                                <div class="d-flex align-items-center justify-content-between mb-2">
+                                    <span class="kal-sem-tag {{ $kd }}">Semester {{ $nm }}</span>
+                                    <small class="text-muted" id="sem{{ $nm }}Txt"></small>
+                                </div>
+                                <div class="row g-2">
+                                    <div class="col-6">
+                                        <label class="small text-muted mb-1" for="{{ $kd }}_mulai">Dari tanggal</label>
+                                        <input type="date" id="{{ $kd }}_mulai" name="{{ $kd }}_mulai" required class="form-control form-control-sm @error($kd . '_mulai') is-invalid @enderror" value="{{ $tgl($kd . '_mulai', $da) }}">
+                                    </div>
+                                    <div class="col-6">
+                                        <label class="small text-muted mb-1" for="{{ $kd }}_selesai">Sampai tanggal</label>
+                                        <input type="date" id="{{ $kd }}_selesai" name="{{ $kd }}_selesai" required class="form-control form-control-sm @error($kd . '_selesai') is-invalid @enderror" value="{{ $tgl($kd . '_selesai', $db) }}">
+                                    </div>
+                                </div>
                             </div>
-                            <div class="kal-sem-range" id="semGasalTxt"></div>
-                        </div>
-                        <div class="kal-sem-row">
-                            <span class="kal-sem-tag genap">Genap</span>
-                            <div class="flex-fill">
-                                <label class="small text-muted mb-1" for="bulan_genap">Mulai bulan</label>
-                                <select id="bulan_genap" name="bulan_genap" class="form-select form-select-sm @error('bulan_genap') is-invalid @enderror">
-                                    @foreach ($bulanNama as $b => $nm)
-                                        <option value="{{ $b }}" @selected($selGenap === $b)>{{ $nm }}</option>
-                                    @endforeach
-                                </select>
-                            </div>
-                            <div class="kal-sem-range" id="semGenapTxt"></div>
-                        </div>
+                        @endforeach
+                        <div class="ia-help m-0 px-3 py-2 border-top bg-white"><i class="bi bi-info-circle"></i> Kalender di website menampilkan bulan dari awal Gasal sampai akhir Genap.</div>
                     </div>
                     @if ($isEdit && $kegiatan->count())
                         <div class="ia-help mt-n2 mb-3"><i class="bi bi-exclamation-circle"></i> Mengubah tahun/semester tidak memindahkan tanggal kegiatan yang sudah ada.</div>
@@ -372,26 +368,29 @@ document.getElementById('kalForm').addEventListener('submit', function () {
     if (window.tinymce) tinymce.triggerSave();
 }, true);
 
-// Periode semester otomatis: Gasal = awal Gasal s.d. sebelum Genap; Genap = awal Genap s.d. akhir TA
+// Lama tiap semester (dari–sampai)
 (function () {
-    var bln = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
-    var ta = document.getElementById('tahun_mulai'), g1 = document.getElementById('bulan_mulai'), g2 = document.getElementById('bulan_genap');
-    function txt(y, m) { return bln[(m - 1) % 12] + ' ' + y; }
-    function upd() {
-        var y = +ta.value, a = +g1.value, b = +g2.value;
-        var off = ((b - a) + 12) % 12;
-        var ok = off >= 1;
-        if (!ok) off = 6;
-        function at(n) { var mm = a - 1 + n; return { y: y + Math.floor(mm / 12), m: (mm % 12) + 1 }; }
-        var s1 = at(0), e1 = at(off - 1), s2 = at(off), e2 = at(11);
-        document.getElementById('semGasalTxt').innerHTML = txt(s1.y, s1.m) + ' –<br>' + txt(e1.y, e1.m) + '<br><small class="text-muted">' + off + ' bulan</small>';
-        document.getElementById('semGenapTxt').innerHTML = ok
-            ? txt(s2.y, s2.m) + ' –<br>' + txt(e2.y, e2.m) + '<br><small class="text-muted">' + (12 - off) + ' bulan</small>'
-            : '<span class="text-danger">Harus beda dari Gasal</span>';
-        g2.classList.toggle('is-invalid', !ok);
+    function el(id) { return document.getElementById(id); }
+    function upd(nm, kd) {
+        var a = el(kd + '_mulai').value, b = el(kd + '_selesai').value, t = el('sem' + nm + 'Txt');
+        if (!a || !b) { t.textContent = ''; return; }
+        var hari = Math.round((new Date(b) - new Date(a)) / 864e5) + 1;
+        t.innerHTML = hari > 0 ? '±' + Math.round(hari / 30.44) + ' bulan · ' + Math.round(hari / 7) + ' minggu' : '<span class="text-danger">Tanggal tidak valid</span>';
     }
-    [ta, g1, g2].forEach(function (el) { el.addEventListener('change', upd); });
-    upd();
+    [['Gasal', 'gasal'], ['Genap', 'genap']].forEach(function (x) {
+        ['_mulai', '_selesai'].forEach(function (f) { el(x[1] + f).addEventListener('change', function () { upd(x[0], x[1]); }); });
+        upd(x[0], x[1]);
+    });
+    // Ganti Tahun Akademik saat menambah → geser tanggal semester mengikuti selisih tahun
+    var ta = el('tahun_mulai'), prev = +ta.value;
+    ta.addEventListener('change', function () {
+        var d = +ta.value - prev; prev = +ta.value;
+        ['gasal_mulai', 'gasal_selesai', 'genap_mulai', 'genap_selesai'].forEach(function (id) {
+            var v = el(id).value; if (!v) return;
+            el(id).value = (+v.slice(0, 4) + d) + v.slice(4);
+        });
+        upd('Gasal', 'gasal'); upd('Genap', 'genap');
+    });
 })();
 
 // Jadwal rutin bulanan (input berada di luar <form>, memakai atribut form="kalForm")

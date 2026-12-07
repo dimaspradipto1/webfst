@@ -25,11 +25,17 @@ class KalenderAkademikController extends Controller
 
     public function create(): View
     {
-        $terakhir = KalenderAkademik::max('tahun_mulai');
+        $lalu = KalenderAkademik::orderByDesc('tahun_mulai')->first();
+        $tahun = $lalu ? $lalu->tahun_mulai + 1 : (int) now()->format('Y');
+        // Usulan periode: TA sebelumnya digeser 1 tahun, atau bawaan Sep–Feb & Mar–Agu
+        [$g1, $g2] = $lalu ? [$lalu->rentangSemester(1), $lalu->rentangSemester(2)] : [
+            [Carbon::create($tahun - 1, 9, 1), Carbon::create($tahun, 2, 1)->endOfMonth()],
+            [Carbon::create($tahun, 3, 1), Carbon::create($tahun, 8, 31)],
+        ];
         $kalender = new KalenderAkademik([
-            'tahun_mulai' => $terakhir ? $terakhir + 1 : (int) now()->format('Y'),
-            'bulan_mulai' => KalenderAkademik::orderByDesc('tahun_mulai')->value('bulan_mulai') ?? 9,
-            'bulan_genap' => KalenderAkademik::orderByDesc('tahun_mulai')->value('bulan_genap') ?? 3,
+            'tahun_mulai' => $tahun,
+            'gasal_mulai' => $g1[0]->addYear(), 'gasal_selesai' => $g1[1]->addYear(),
+            'genap_mulai' => $g2[0]->addYear(), 'genap_selesai' => $g2[1]->addYear(),
             'is_active' => true,
         ]);
 
@@ -183,8 +189,10 @@ class KalenderAkademikController extends Controller
     {
         $data = $request->validate([
             'tahun_mulai' => ['required', 'integer', 'between:2000,2100', Rule::unique('kalender_akademiks', 'tahun_mulai')->ignore($kalender?->id)],
-            'bulan_mulai' => ['required', 'integer', 'between:1,12'],
-            'bulan_genap' => ['required', 'integer', 'between:1,12', 'different:bulan_mulai'],
+            'gasal_mulai' => ['required', 'date'],
+            'gasal_selesai' => ['required', 'date', 'after:gasal_mulai'],
+            'genap_mulai' => ['required', 'date', 'after:gasal_mulai'],
+            'genap_selesai' => ['required', 'date', 'after:genap_mulai', 'after_or_equal:gasal_selesai'],
             'keterangan' => ['nullable', 'string'],
             'file_pdf' => ['nullable', 'file', 'mimes:pdf', 'max:10240'],
             'link_pdf' => ['nullable', 'url:http,https', 'max:500'],
@@ -197,13 +205,28 @@ class KalenderAkademikController extends Controller
             'jadwal_rutin.*.baris.*.label' => ['nullable', 'string', 'max:80'],
         ], [
             'tahun_mulai.unique' => 'Kalender untuk tahun akademik tersebut sudah ada.',
-            'bulan_genap.different' => 'Awal Semester Genap harus berbeda dengan awal Semester Gasal.',
+            'gasal_mulai.required' => 'Tanggal mulai Semester Gasal wajib diisi.',
+            'gasal_selesai.required' => 'Tanggal selesai Semester Gasal wajib diisi.',
+            'genap_mulai.required' => 'Tanggal mulai Semester Genap wajib diisi.',
+            'genap_selesai.required' => 'Tanggal selesai Semester Genap wajib diisi.',
+            'gasal_selesai.after' => 'Tanggal selesai Semester Gasal harus setelah tanggal mulainya.',
+            'genap_mulai.after' => 'Semester Genap harus dimulai setelah awal Semester Gasal.',
+            'genap_selesai.after' => 'Tanggal selesai Semester Genap harus setelah tanggal mulainya.',
+            'genap_selesai.after_or_equal' => 'Semester Genap harus berakhir setelah Semester Gasal berakhir.',
             'file_pdf.mimes' => 'File kalender harus berformat PDF.',
             'file_pdf.max' => 'Ukuran file PDF maksimal 10 MB.',
             'link_pdf.url' => 'Link PDF harus berupa tautan lengkap (https://...).',
             'link_pdf_en.url' => 'Link versi bahasa Inggris harus berupa tautan lengkap (https://...).',
         ]);
         $data += array_fill_keys(['keterangan', 'link_pdf', 'link_pdf_en'], null);
+
+        $a = Carbon::parse($data['gasal_mulai']);
+        if ($a->diffInMonths(Carbon::parse($data['genap_selesai'])) >= 18) {
+            throw ValidationException::withMessages(['genap_selesai' => 'Periode satu tahun akademik maksimal 18 bulan.']);
+        }
+        // Kolom lama tetap diisi (kompatibilitas)
+        $data['bulan_mulai'] = $a->month;
+        $data['bulan_genap'] = Carbon::parse($data['genap_mulai'])->month;
 
         // Jadwal rutin bulanan: buang grup/baris kosong
         $data['jadwal_rutin'] = collect($data['jadwal_rutin'] ?? [])

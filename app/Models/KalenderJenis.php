@@ -14,6 +14,9 @@ class KalenderJenis extends Model
 
     protected $casts = ['urutan' => 'integer'];
 
+    /** Jenis yang tidak mewarnai sel tanggal (hanya titik penanda), mis. kegiatan kampus/administrasi */
+    public const TANPA_WARNA_SEL = ['kegiatan'];
+
     private static ?Collection $cache = null;
 
     /** @return Collection<int, self> urut prioritas */
