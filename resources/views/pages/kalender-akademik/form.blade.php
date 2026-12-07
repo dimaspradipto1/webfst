@@ -110,6 +110,7 @@
                         @foreach ($jenisList as $j => [$jl, $jc])
                             <button type="button" style="cursor:default"><i style="background:{{ $jc }}"></i>{{ $jl }}</button>
                         @endforeach
+                        <button type="button" style="cursor:default"><i style="background:#D9D9D9"></i>Sabtu/Ahad</button>
                     </div>
                     <div id="kalAdminGrid">
                         @include('layouts.frontend.partials.kalender-grid', ['kalender' => $kalender, 'kegiatan' => $kegiatan, 'peta' => $peta, 'pick' => true])
@@ -318,11 +319,11 @@
     .kg-table-wrap { max-height: 520px; overflow: auto; border: 1px solid #f0f1f3; border-radius: 10px; }
     .kg-table-wrap thead th { position: sticky; top: 0; z-index: 1; }
     .kg-jenis { display: inline-flex; align-items: center; gap: 5px; font-size: 11.5px; font-weight: 700; color: #475467; }
-    .kg-jenis i { width: 10px; height: 10px; border-radius: 3px; background: var(--c); display: inline-block; }
+    .kg-jenis i { width: 10px; height: 10px; border-radius: 3px; background: var(--c); display: inline-block; box-shadow: inset 0 0 0 1px rgba(0,0,0,.15); }
     .kg-jenis-pick { display: flex; flex-wrap: wrap; gap: 6px; }
     .kg-jenis-pick input { display: none; }
     .kg-jenis-pick label { display: inline-flex; align-items: center; gap: 7px; border: 1.5px solid #e4e7ec; border-radius: 10px; padding: 6px 11px; font-size: 12.5px; font-weight: 600; color: #475467; cursor: pointer; margin: 0; }
-    .kg-jenis-pick label i { width: 14px; height: 14px; border-radius: 4px; background: var(--c); }
+    .kg-jenis-pick label i { width: 14px; height: 14px; border-radius: 4px; background: var(--c); box-shadow: inset 0 0 0 1px rgba(0,0,0,.15); }
     .kg-jenis-pick input:checked + label { border-color: var(--c); box-shadow: 0 0 0 2px color-mix(in srgb, var(--c) 25%, transparent); color: #1f2937; font-weight: 700; }
     .kal-active-box { background: #f6fef9; border: 1px solid #c8ebd4; border-radius: 12px; padding: 12px 14px; }
     .kal-active-box .form-check-input:checked { background-color: #046B26; border-color: #046B26; }

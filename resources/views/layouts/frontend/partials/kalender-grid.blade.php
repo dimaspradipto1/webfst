@@ -32,16 +32,26 @@
               $style = '';
               $tip = null;
               $jenis = '';
-              if ($evs) {
-                  $warna = array_values(array_unique(array_map(fn ($e) => $e->warna, $evs)));
+              // Sabtu/Ahad: abu-abu; warna "Kuliah" tidak berlaku di akhir pekan
+              $wk = ! $out && in_array($d->dayOfWeek, [0, 6], true);
+              $cEvs = $wk ? array_values(array_filter($evs, fn ($e) => $e->jenis !== 'perkuliahan')) : $evs;
+              // Kuliah hanya warna latar: kalah oleh kegiatan lain di hari yang sama
+              if (count($cEvs) > 1) {
+                  $lain = array_values(array_filter($cEvs, fn ($e) => $e->jenis !== 'perkuliahan'));
+                  $cEvs = $lain ?: $cEvs;
+              }
+              if ($cEvs) {
+                  $warna = array_values(array_unique(array_map(fn ($e) => $e->warna, $cEvs)));
                   $style = count($warna) > 1
-                      ? 'background:linear-gradient(135deg,' . $warna[0] . ' 0 50%,' . $warna[1] . ' 50% 100%);color:' . $evs[0]->warna_teks
-                      : 'background:' . $warna[0] . ';color:' . $evs[0]->warna_teks;
+                      ? 'background:linear-gradient(135deg,' . $warna[0] . ' 0 50%,' . $warna[1] . ' 50% 100%);color:' . $cEvs[0]->warna_teks
+                      : 'background:' . $warna[0] . ';color:' . $cEvs[0]->warna_teks;
+              }
+              if ($evs) {
                   $tip = $d->translatedFormat('l, j F Y') . "\n" . implode("\n", array_map(fn ($e) => '• ' . $e->nama, $evs));
                   $jenis = implode(' ', array_unique(array_map(fn ($e) => $e->jenis, $evs)));
               }
           @endphp
-          <div class="kal-d c{{ $i % 7 }} {{ $out ? 'out' : '' }} {{ $d->dayOfWeek === 0 ? 'sun' : '' }} {{ $evs ? 'has' : '' }} {{ ! $out && $key === $todayStr ? 'today' : '' }} {{ $pick && ! $out ? 'pick' : '' }}"
+          <div class="kal-d c{{ $i % 7 }} {{ $out ? 'out' : '' }} {{ $d->dayOfWeek === 0 ? 'sun' : '' }} {{ $wk && ! $cEvs ? 'wkend' : '' }} {{ $evs ? 'has' : '' }} {{ ! $out && $key === $todayStr ? 'today' : '' }} {{ $pick && ! $out ? 'pick' : '' }}"
                @if ($style) style="{{ $style }}" @endif
                @if ($tip) data-tip="{{ $tip }}" @endif
                @if (! $out) data-date="{{ $key }}" data-jenis="{{ $jenis }}" @endif

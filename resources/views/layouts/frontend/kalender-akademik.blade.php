@@ -161,11 +161,9 @@
 
           <div class="kal-legend" id="kalLegend">
             @foreach (\App\Models\KalenderJenis::semua() as $jn)
-              @if ($kegiatan->contains('jenis', $jn->kode))
-                <button type="button" data-jenis="{{ $jn->kode }}"><i style="background:{{ $jn->warna }}"></i>{{ $jn->nama }}</button>
-              @endif
+              <button type="button" data-jenis="{{ $jn->kode }}"><i style="background:{{ $jn->warna }}"></i>{{ $jn->nama }}</button>
             @endforeach
-            <button type="button" data-jenis="_sun" style="cursor:default"><i style="background:#fff;border:2px solid #fde2e4"></i><span style="color:#D92D20">Minggu</span></button>
+            <button type="button" data-jenis="_sun" style="cursor:default"><i style="background:#D9D9D9"></i>Sabtu/Ahad</button>
             @if ($kegiatan->count())<span class="kal-legend-hint d-none d-md-inline"><i class="bi bi-hand-index"></i> Klik keterangan untuk menyorot, arahkan kursor ke tanggal untuk detail.</span>@endif
           </div>
 
