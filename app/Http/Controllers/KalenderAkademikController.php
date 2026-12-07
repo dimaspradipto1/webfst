@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\KalenderAkademik;
+use App\Models\KalenderJenis;
 use App\Models\KalenderKegiatan;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -111,6 +112,70 @@ class KalenderAkademikController extends Controller
         return redirect()->route('akademik.kalender.edit', $kalender)->with('success', 'Kegiatan dihapus.')->withFragment('kegiatan');
     }
 
+    // ── Keterangan warna (jenis kegiatan) ──
+
+    public function jenis(): View
+    {
+        $items = KalenderJenis::orderBy('urutan')->orderBy('id')->get();
+        $pakai = KalenderKegiatan::selectRaw('jenis, count(*) as n')->groupBy('jenis')->pluck('n', 'jenis');
+
+        return view('pages.kalender-akademik.jenis', compact('items', 'pakai'));
+    }
+
+    public function simpanJenis(Request $request): RedirectResponse
+    {
+        $request->validate([
+            'jenis' => ['nullable', 'array'],
+            'jenis.*.nama' => ['required', 'string', 'max:100'],
+            'jenis.*.warna' => ['required', 'regex:/^#[0-9a-fA-F]{6}$/'],
+            'jenis.*.urutan' => ['nullable', 'integer', 'min:0', 'max:60000'],
+            'baru' => ['nullable', 'array', 'max:20'],
+            'baru.*.nama' => ['nullable', 'string', 'max:100'],
+            'baru.*.warna' => ['nullable', 'regex:/^#[0-9a-fA-F]{6}$/'],
+            'baru.*.urutan' => ['nullable', 'integer', 'min:0', 'max:60000'],
+        ], [
+            'jenis.*.nama.required' => 'Nama keterangan tidak boleh kosong.',
+            'jenis.*.warna.regex' => 'Format warna harus heksadesimal, contoh #9f1521.',
+            'baru.*.warna.regex' => 'Format warna harus heksadesimal, contoh #9f1521.',
+        ]);
+
+        foreach ((array) $request->input('jenis', []) as $id => $row) {
+            KalenderJenis::whereKey($id)->update([
+                'nama' => trim($row['nama']),
+                'warna' => strtoupper($row['warna']),
+                'urutan' => (int) ($row['urutan'] ?? 0),
+            ]);
+        }
+        $tambah = 0;
+        foreach ((array) $request->input('baru', []) as $row) {
+            $nama = trim((string) ($row['nama'] ?? ''));
+            if ($nama === '') {
+                continue;
+            }
+            $base = \Illuminate\Support\Str::slug($nama, '_') ?: 'jenis';
+            $kode = $base;
+            for ($i = 2; KalenderJenis::where('kode', $kode)->exists(); $i++) {
+                $kode = $base . '_' . $i;
+            }
+            KalenderJenis::create(['kode' => substr($kode, 0, 40), 'nama' => $nama, 'warna' => strtoupper($row['warna'] ?? '#0E9384'), 'urutan' => (int) ($row['urutan'] ?? 999)]);
+            $tambah++;
+        }
+        KalenderJenis::lupakan();
+
+        return redirect()->route('akademik.kalender.jenis')->with('success', 'Keterangan warna disimpan' . ($tambah ? " ({$tambah} keterangan baru)" : '') . '.');
+    }
+
+    public function hapusJenis(KalenderJenis $jenis): RedirectResponse
+    {
+        $n = KalenderKegiatan::where('jenis', $jenis->kode)->count();
+        if ($n > 0) {
+            return back()->withErrors(['jenis' => "“{$jenis->nama}” masih dipakai {$n} kegiatan. Pindahkan kegiatan tersebut ke keterangan lain terlebih dahulu."]);
+        }
+        $jenis->delete();
+
+        return back()->with('success', "Keterangan “{$jenis->nama}” dihapus.");
+    }
+
     // ── Validasi ──
 
     private function validated(Request $request, ?KalenderAkademik $kalender = null): array
@@ -122,6 +187,12 @@ class KalenderAkademikController extends Controller
             'file_pdf' => ['nullable', 'file', 'mimes:pdf', 'max:10240'],
             'link_pdf' => ['nullable', 'url:http,https', 'max:500'],
             'link_pdf_en' => ['nullable', 'url:http,https', 'max:500'],
+            'jadwal_rutin' => ['nullable', 'array', 'max:12'],
+            'jadwal_rutin.*.judul' => ['nullable', 'string', 'max:80'],
+            'jadwal_rutin.*.catatan' => ['nullable', 'string', 'max:150'],
+            'jadwal_rutin.*.baris' => ['nullable', 'array', 'max:10'],
+            'jadwal_rutin.*.baris.*.tanggal' => ['nullable', 'string', 'max:40'],
+            'jadwal_rutin.*.baris.*.label' => ['nullable', 'string', 'max:80'],
         ], [
             'tahun_mulai.unique' => 'Kalender untuk tahun akademik tersebut sudah ada.',
             'file_pdf.mimes' => 'File kalender harus berformat PDF.',
@@ -130,6 +201,17 @@ class KalenderAkademikController extends Controller
             'link_pdf_en.url' => 'Link versi bahasa Inggris harus berupa tautan lengkap (https://...).',
         ]);
         $data += array_fill_keys(['keterangan', 'link_pdf', 'link_pdf_en'], null);
+
+        // Jadwal rutin bulanan: buang grup/baris kosong
+        $data['jadwal_rutin'] = collect($data['jadwal_rutin'] ?? [])
+            ->map(fn ($g) => [
+                'judul' => trim((string) ($g['judul'] ?? '')),
+                'catatan' => trim((string) ($g['catatan'] ?? '')),
+                'baris' => collect($g['baris'] ?? [])
+                    ->map(fn ($b) => ['tanggal' => trim((string) ($b['tanggal'] ?? '')), 'label' => trim((string) ($b['label'] ?? ''))])
+                    ->filter(fn ($b) => $b['tanggal'] !== '' || $b['label'] !== '')->values()->all(),
+            ])
+            ->filter(fn ($g) => $g['judul'] !== '')->values()->all() ?: null;
 
         unset($data['file_pdf']);
         if ($request->hasFile('file_pdf')) {
@@ -153,7 +235,8 @@ class KalenderAkademikController extends Controller
     {
         $data = $request->validate([
             'nama' => ['required', 'string', 'max:255'],
-            'jenis' => ['required', Rule::in(array_keys(KalenderKegiatan::JENIS))],
+            'jenis' => ['required', Rule::in(KalenderJenis::pluck('kode')->all())],
+            'jenjang' => ['required', Rule::in(array_keys(KalenderKegiatan::JENJANG))],
             'tanggal_mulai' => ['required', 'date'],
             'tanggal_selesai' => ['nullable', 'date', 'after_or_equal:tanggal_mulai'],
             'keterangan' => ['nullable', 'string', 'max:500'],
@@ -163,6 +246,7 @@ class KalenderAkademikController extends Controller
             'tanggal_selesai.after_or_equal' => 'Tanggal selesai tidak boleh sebelum tanggal mulai.',
         ]);
         $data += ['tanggal_selesai' => null, 'keterangan' => null];
+        $data['jenjang'] ??= 'semua';
 
         $a = Carbon::parse($data['tanggal_mulai']);
         $b = $data['tanggal_selesai'] ? Carbon::parse($data['tanggal_selesai']) : $a;

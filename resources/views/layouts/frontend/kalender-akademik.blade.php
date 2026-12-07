@@ -62,24 +62,24 @@
 
 <section class="kal-section">
   <div class="container">
-    <div class="kal-topnav">
-      <nav class="kal-pills" aria-label="Menu akademik">
-        <a href="{{ route('homepage.kurikulum') }}"><i class="bi bi-journal-text"></i> Kurikulum</a>
-        <a href="{{ route('homepage.kalender-akademik') }}" class="active"><i class="bi bi-calendar-check"></i> Kalender Akademik</a>
-        <a href="{{ route('homepage.pedoman-akademik') }}"><i class="bi bi-book"></i> Pedoman Akademik</a>
-      </nav>
-      @if ($daftar->count() > 1)
-        <form class="kal-ta" method="GET" action="{{ route('homepage.kalender-akademik') }}">
-          <label for="kalTa">Tahun Akademik</label>
-          <select id="kalTa" name="ta" class="form-select" onchange="this.form.submit()">
-            @foreach ($daftar as $d)
-              <option value="{{ $d->tahun_mulai }}" @selected($kalender && $d->id === $kalender->id)>{{ $d->label }}</option>
-            @endforeach
-          </select>
-          <noscript><button class="kal-btn kal-btn-main">Tampilkan</button></noscript>
-        </form>
-      @endif
-    </div>
+    @if ($kalender)
+      @php $semNow = $kalender->semesterSekarang(); @endphp
+      <div class="kal-topnav">
+        <nav class="kal-pills" aria-label="Jenjang pendidikan">
+          @foreach ($jenjangTab as $jt)
+            <a href="{{ route('homepage.kalender-akademik', array_filter(['ta' => request('ta'), 'jenjang' => $jt === 's1' ? null : $jt])) }}" class="{{ $jenjang === $jt ? 'active' : '' }}">
+              <i class="bi {{ $jt === 's2' ? 'bi-book' : 'bi-mortarboard' }}"></i> {{ \App\Models\KalenderKegiatan::JENJANG[$jt] }}
+            </a>
+          @endforeach
+        </nav>
+        <div class="kal-sem" role="group" aria-label="Pilih semester">
+          <span>Semester:</span>
+          <button type="button" data-sem="1" class="{{ $semNow === 1 ? 'active' : '' }}">{{ $kalender->labelSemester(1) }}</button>
+          <button type="button" data-sem="2" class="{{ $semNow === 2 ? 'active' : '' }}">{{ $kalender->labelSemester(2) }}</button>
+          <button type="button" data-sem="all">Setahun</button>
+        </div>
+      </div>
+    @endif
 
     @if (! $kalender)
       <div class="kal-empty" data-aos="fade-up">
@@ -130,9 +130,23 @@
           @endif
 
           <div class="kal-toolbar">
+            <div class="d-flex flex-wrap gap-2 align-items-center">
+            @if ($daftar->count() > 1)
+              <form class="kal-ta" method="GET" action="{{ route('homepage.kalender-akademik') }}">
+                <label for="kalTa" class="visually-hidden">Tahun Akademik</label>
+                <select id="kalTa" name="ta" class="form-select" onchange="this.form.submit()">
+                  @foreach ($daftar as $d)
+                    <option value="{{ $d->tahun_mulai }}" @selected($d->id === $kalender->id)>TA {{ $d->label }}</option>
+                  @endforeach
+                </select>
+                @if ($jenjang !== 's1')<input type="hidden" name="jenjang" value="{{ $jenjang }}">@endif
+                <noscript><button class="kal-btn kal-btn-main">Tampilkan</button></noscript>
+              </form>
+            @endif
             <div class="kal-view" role="tablist">
               <button type="button" class="active" data-view="calendar"><i class="bi bi-calendar3"></i> Kalender</button>
               <button type="button" data-view="list"><i class="bi bi-list-ul"></i> Daftar Kegiatan <small class="opacity-75">({{ $kegiatan->count() }})</small></button>
+            </div>
             </div>
             <div class="kal-actions">
               @if ($kalender->pdf_url)
@@ -146,9 +160,9 @@
           </div>
 
           <div class="kal-legend" id="kalLegend">
-            @foreach (\App\Models\KalenderKegiatan::JENIS as $j => [$jl, $jc])
-              @if ($kegiatan->contains('jenis', $j))
-                <button type="button" data-jenis="{{ $j }}"><i style="background:{{ $jc }}"></i>{{ $jl }}</button>
+            @foreach (\App\Models\KalenderJenis::semua() as $jn)
+              @if ($kegiatan->contains('jenis', $jn->kode))
+                <button type="button" data-jenis="{{ $jn->kode }}"><i style="background:{{ $jn->warna }}"></i>{{ $jn->nama }}</button>
               @endif
             @endforeach
             <button type="button" data-jenis="_sun" style="cursor:default"><i style="background:#fff;border:2px solid #fde2e4"></i><span style="color:#D92D20">Minggu</span></button>
@@ -167,7 +181,7 @@
                   <div class="tg">{{ $k->rentang }}<small>{{ $k->tanggal_mulai->translatedFormat('l') }}{{ $k->jumlah_hari > 1 ? ' · ' . $k->jumlah_hari . ' hari' : '' }}</small></div>
                   <div class="nm">{{ $k->nama }}
                     @if ($k->keterangan)<small>{{ $k->keterangan }}</small>@endif
-                    <span class="jn" style="background:{{ $k->warna }}1f;color:{{ $k->jenis === 'perkuliahan' ? '#7a5c00' : $k->warna }}"><i class="bi {{ $k->ikon }}"></i>{{ $k->label_jenis }}</span>
+                    <span class="jn" style="background:{{ $k->warna }}1f;color:{{ $k->warna_teks === '#ffffff' ? $k->warna : '#5c4a00' }}"><i class="bi {{ $k->ikon }}"></i>{{ $k->label_jenis }}</span>
                   </div>
                   <span class="kal-st {{ $k->status_waktu }}">{{ ['mendatang' => 'Akan datang', 'berlangsung' => 'Berlangsung', 'selesai' => 'Selesai'][$k->status_waktu] }}</span>
                 </div>
@@ -179,43 +193,79 @@
         </div>
       </div>
 
-      <div class="kal-info">
-        <div class="kal-box" data-aos="fade-up">
-          <h3><i class="bi bi-info-circle"></i> Tentang Kalender Akademik</h3>
-          <div class="desc">
-            @if ($kalender->keterangan)
-              {!! $kalender->keterangan !!}
-            @else
-              <p>Kalender Akademik memuat linimasa kegiatan akademik Semester Ganjil dan Genap Tahun Akademik {{ $label }}.</p>
-            @endif
-            <p class="small text-muted mb-0"><i class="bi bi-exclamation-circle me-1"></i>Jadwal dapat berubah sesuai kebijakan universitas dan ketetapan libur nasional pemerintah. Acuan resmi adalah dokumen PDF yang diterbitkan fakultas.</p>
-          </div>
-        </div>
-        <div class="kal-box" data-aos="fade-up" data-aos-delay="80">
-          <h3><i class="bi bi-file-earmark-pdf"></i> Dokumen Kalender Akademik</h3>
-          <div class="kal-doc current">
-            <div class="ic"><i class="bi bi-file-earmark-pdf-fill"></i></div>
-            <div class="tt"><b>Kalender Akademik {{ $label }}</b><span>{{ $kalender->pdf_url ? 'File PDF terbaru' : 'File PDF belum tersedia' }}</span></div>
-            <div class="lk">
-              @if ($kalender->pdf_url)<a href="{{ $kalender->pdf_url }}" target="_blank" rel="noopener">PDF</a>@endif
-              @if ($kalender->link_pdf_en)<a href="{{ $kalender->link_pdf_en }}" target="_blank" rel="noopener">English</a>@endif
+      @php
+          $rutin = collect($kalender->jadwal_rutin ?? [])->filter(fn ($g) => ! empty($g['judul']));
+          $perJenis = \App\Models\KalenderJenis::semua()->map(fn ($jn) => [$jn, $kegiatan->where('jenis', $jn->kode)->values()])->filter(fn ($x) => $x[1]->count());
+      @endphp
+      <div class="kal-ket" data-aos="fade-up">
+        <h2 class="kal-ket-title">Keterangan:</h2>
+        @if ($kalender->keterangan)
+          <div class="kal-ket-intro">{!! $kalender->keterangan !!}</div>
+        @endif
+        <div class="row g-4">
+          <div class="col-lg-8">
+            <div class="kal-ket-cards">
+              @forelse ($perJenis as [$jn, $list])
+                <div class="kal-ket-card" style="--c: {{ $jn->warna }}">
+                  <div class="kal-ket-head"><i></i><b>{{ $jn->nama }}</b></div>
+                  <ul>
+                    @foreach ($list as $k)
+                      <li>
+                        @if (strcasecmp(trim($k->nama), trim($jn->nama)) !== 0)<span class="nm">{{ $k->nama }}</span> <span class="ar">➜</span> @endif
+                        <span class="tg">{{ $k->rentang }}</span>
+                        @if ($k->label_jenjang)<em>{{ $k->label_jenjang }}</em>@endif
+                      </li>
+                    @endforeach
+                  </ul>
+                </div>
+              @empty
+                <div class="kal-ket-card" style="--c:#d0d5dd"><div class="kal-ket-head"><i></i><b>Belum ada kegiatan</b></div><ul><li>Kegiatan akademik akan ditampilkan di sini.</li></ul></div>
+              @endforelse
             </div>
           </div>
-          @if ($arsip->count())
-            <div class="kal-arsip-title">Arsip</div>
-            @foreach ($arsip as $a)
-              <div class="kal-doc">
-                <div class="ic" style="background:#f2f4f7;color:#667085"><i class="bi bi-archive"></i></div>
-                <div class="tt"><b>Kalender Akademik {{ $a->label }}</b><span>{{ $a->periode }}</span></div>
+          <div class="col-lg-4">
+            @if ($rutin->count())
+              <div class="kal-rutin">
+                @foreach ($rutin as $g)
+                  <div class="kal-rutin-grp">
+                    <h3>{{ $g['judul'] }}</h3>
+                    @foreach ($g['baris'] ?? [] as $br)
+                      <div class="kal-rutin-row"><b>{{ $br['tanggal'] }}</b><span>{{ $br['label'] }}</span></div>
+                    @endforeach
+                    @if (! empty($g['catatan']))<p>{{ $g['catatan'] }}</p>@endif
+                  </div>
+                @endforeach
+              </div>
+            @endif
+
+            <div class="kal-box">
+              <h3><i class="bi bi-file-earmark-pdf"></i> Dokumen Kalender Akademik</h3>
+              <div class="kal-doc current">
+                <div class="ic"><i class="bi bi-file-earmark-pdf-fill"></i></div>
+                <div class="tt"><b>Kalender Akademik {{ $label }}</b><span>{{ $kalender->pdf_url ? 'File PDF terbaru' : 'File PDF belum tersedia' }}</span></div>
                 <div class="lk">
-                  <a href="{{ route('homepage.kalender-akademik', ['ta' => $a->tahun_mulai]) }}">Lihat</a>
-                  @if ($a->pdf_url)<a href="{{ $a->pdf_url }}" target="_blank" rel="noopener">PDF</a>@endif
-                  @if ($a->link_pdf_en)<a href="{{ $a->link_pdf_en }}" target="_blank" rel="noopener">English</a>@endif
+                  @if ($kalender->pdf_url)<a href="{{ $kalender->pdf_url }}" target="_blank" rel="noopener">PDF</a>@endif
+                  @if ($kalender->link_pdf_en)<a href="{{ $kalender->link_pdf_en }}" target="_blank" rel="noopener">English</a>@endif
                 </div>
               </div>
-            @endforeach
-          @endif
+              @if ($arsip->count())
+                <div class="kal-arsip-title">Arsip</div>
+                @foreach ($arsip as $a)
+                  <div class="kal-doc">
+                    <div class="ic" style="background:#f2f4f7;color:#667085"><i class="bi bi-archive"></i></div>
+                    <div class="tt"><b>Kalender Akademik {{ $a->label }}</b><span>{{ $a->periode }}</span></div>
+                    <div class="lk">
+                      <a href="{{ route('homepage.kalender-akademik', ['ta' => $a->tahun_mulai]) }}">Lihat</a>
+                      @if ($a->pdf_url)<a href="{{ $a->pdf_url }}" target="_blank" rel="noopener">PDF</a>@endif
+                      @if ($a->link_pdf_en)<a href="{{ $a->link_pdf_en }}" target="_blank" rel="noopener">English</a>@endif
+                    </div>
+                  </div>
+                @endforeach
+              @endif
+            </div>
+          </div>
         </div>
+        <p class="kal-ket-note"><i class="bi bi-exclamation-circle me-1"></i>Jadwal dapat berubah sesuai kebijakan universitas dan ketetapan libur nasional pemerintah. Acuan resmi adalah dokumen PDF yang diterbitkan fakultas.</p>
       </div>
     @endif
   </div>
@@ -243,6 +293,17 @@
         });
     });
     if (location.hash === '#daftar') document.querySelector('.kal-view [data-view="list"]').click();
+
+    // Filter semester (Ganjil / Genap / Setahun)
+    function semester(v) {
+        document.querySelectorAll('.kal-sem button').forEach(function (x) { x.classList.toggle('active', x.dataset.sem === v); });
+        cal.querySelectorAll('.kal-month').forEach(function (m) { m.hidden = v !== 'all' && m.dataset.sem !== v; });
+    }
+    document.querySelectorAll('.kal-sem button').forEach(function (b) {
+        b.addEventListener('click', function () { semester(b.dataset.sem); });
+    });
+    var semAktif = document.querySelector('.kal-sem button.active');
+    if (semAktif) semester(semAktif.dataset.sem);
 
     // Sorot jenis kegiatan dari legenda
     var aktif = null;

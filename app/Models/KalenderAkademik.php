@@ -14,12 +14,13 @@ class KalenderAkademik extends Model
 
     protected $table = 'kalender_akademiks';
 
-    protected $fillable = ['tahun_mulai', 'bulan_mulai', 'keterangan', 'file_pdf', 'file_nama', 'link_pdf', 'link_pdf_en', 'is_active'];
+    protected $fillable = ['tahun_mulai', 'bulan_mulai', 'keterangan', 'jadwal_rutin', 'file_pdf', 'file_nama', 'link_pdf', 'link_pdf_en', 'is_active'];
 
     protected $casts = [
         'tahun_mulai' => 'integer',
         'bulan_mulai' => 'integer',
         'is_active' => 'boolean',
+        'jadwal_rutin' => 'array',
     ];
 
     public function kegiatan(): HasMany
@@ -78,6 +79,27 @@ class KalenderAkademik extends Model
         $m = $this->mulai();
 
         return array_map(fn ($i) => $m->copy()->addMonths($i), range(0, 11));
+    }
+
+    /** Label semester: 1 → "Ganjil (Sept - Feb)", 2 → "Genap (Mar - Agt)" */
+    public function labelSemester(int $sem): string
+    {
+        $a = $this->mulai()->addMonths($sem === 1 ? 0 : 6);
+        $b = $a->copy()->addMonths(5);
+        $pendek = fn ($d) => $d->month === 9 ? 'Sept' : $d->translatedFormat('M');
+
+        return ($sem === 1 ? 'Ganjil' : 'Genap') . ' (' . $pendek($a) . ' - ' . $pendek($b) . ')';
+    }
+
+    /** Semester yang sedang berjalan (1/2); bila TA belum/sudah lewat → 1. */
+    public function semesterSekarang(): int
+    {
+        if ($this->status_waktu !== 'berjalan') {
+            return 1;
+        }
+        $today = Carbon::parse(now(self::TZ)->toDateString());
+
+        return $today->lt($this->mulai()->addMonths(6)) ? 1 : 2;
     }
 
     public function getPdfUrlAttribute(): ?string

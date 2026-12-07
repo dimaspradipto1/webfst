@@ -210,6 +210,9 @@ Route::middleware(['auth', 'checkrole'])->group(function () {
         Route::get('kurikulum', [AkademikController::class, 'kurikulum'])->name('kurikulum');
         Route::get('kalender', [KalenderAkademikController::class, 'index'])->name('kalender');
         Route::get('kalender/tambah', [KalenderAkademikController::class, 'create'])->name('kalender.create');
+        Route::get('kalender/keterangan', [KalenderAkademikController::class, 'jenis'])->name('kalender.jenis');
+        Route::post('kalender/keterangan', [KalenderAkademikController::class, 'simpanJenis'])->name('kalender.jenis.simpan');
+        Route::delete('kalender/keterangan/{jenis}', [KalenderAkademikController::class, 'hapusJenis'])->name('kalender.jenis.hapus');
         Route::post('kalender', [KalenderAkademikController::class, 'store'])->name('kalender.store');
         Route::get('kalender/{kalender}/edit', [KalenderAkademikController::class, 'edit'])->name('kalender.edit');
         Route::put('kalender/{kalender}', [KalenderAkademikController::class, 'update'])->name('kalender.update');

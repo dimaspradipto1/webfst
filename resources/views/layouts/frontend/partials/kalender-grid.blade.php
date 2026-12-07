@@ -16,7 +16,7 @@
         $isNowMonth = substr($todayStr, 0, 7) === $m->format('Y-m');
         $notes = $kegiatan->filter(fn ($k) => $k->tanggal_mulai->lte($mEnd) && $k->akhir()->gte($m));
     @endphp
-    <div class="kal-month {{ $isNowMonth ? 'is-now' : '' }}" id="bulan-{{ $m->format('Y-m') }}">
+    <div class="kal-month {{ $isNowMonth ? 'is-now' : '' }}" id="bulan-{{ $m->format('Y-m') }}" data-sem="{{ $loop->index < 6 ? 1 : 2 }}">
       <div class="kal-mhead">
         <span>{{ $m->translatedFormat('F') }}@if ($isNowMonth)<em>BULAN INI</em>@endif</span>
         <b>{{ $m->year }}</b>

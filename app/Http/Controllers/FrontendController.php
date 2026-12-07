@@ -250,11 +250,15 @@ class FrontendController extends Controller
         $daftar = \App\Models\KalenderAkademik::aktif()->orderByDesc('tahun_mulai')->get();
         $kalender = $daftar->firstWhere('tahun_mulai', (int) $request->query('ta'))
             ?? \App\Models\KalenderAkademik::berjalan($daftar);
-        $kegiatan = $kalender ? $kalender->kegiatan()->get() : collect();
+        $semuaKegiatan = $kalender ? $kalender->kegiatan()->get() : collect();
+        // Tab jenjang: Pascasarjana muncul bila ada kegiatan khusus S2/S3
+        $jenjangTab = $semuaKegiatan->contains('jenjang', 's2') ? ['s1', 's2'] : ['s1'];
+        $jenjang = in_array($request->query('jenjang'), $jenjangTab, true) ? $request->query('jenjang') : 's1';
+        $kegiatan = $semuaKegiatan->filter(fn ($k) => in_array($k->jenjang ?: 'semua', ['semua', $jenjang], true))->values();
         $peta = \App\Models\KalenderAkademik::petaHari($kegiatan);
         $pageTitle = 'Kalender Akademik';
 
-        return view('layouts.frontend.kalender-akademik', compact('daftar', 'kalender', 'kegiatan', 'peta', 'pageTitle'));
+        return view('layouts.frontend.kalender-akademik', compact('daftar', 'kalender', 'kegiatan', 'peta', 'pageTitle', 'jenjang', 'jenjangTab'));
     }
 
     public function pedomanAkademik()

@@ -2,7 +2,9 @@
 
 @php
     $isEdit = $kalender->exists;
-    $jenisList = \App\Models\KalenderKegiatan::JENIS;
+    $jenisList = \App\Models\KalenderJenis::semua()->mapWithKeys(fn ($j) => [$j->kode => [$j->nama, $j->warna]])->all();
+    $defaultJenis = array_key_exists('perkuliahan', $jenisList) ? 'perkuliahan' : array_key_first($jenisList);
+    $rutin = old('jadwal_rutin', $kalender->jadwal_rutin ?: []);
     $bulanNama = collect(range(1, 12))->mapWithKeys(fn ($b) => [$b => \Illuminate\Support\Carbon::create(2000, $b, 1)->translatedFormat('F')]);
     $thisYear = (int) now()->format('Y');
     $kegErr = old('_kegiatan') && $errors->any();
@@ -45,6 +47,7 @@
                             @csrf
                             <button class="btn btn-sm btn-outline-danger" title="Tambahkan 1 Jan, 1 Mei, 1 Jun, 17 Agu, 25 Des"><i class="bi bi-flag"></i> Isi Libur Nasional Tetap</button>
                         </form>
+                        <a href="{{ route('akademik.kalender.jenis') }}" class="btn btn-sm btn-outline-secondary" title="Atur nama & warna keterangan"><i class="bi bi-palette"></i> Keterangan Warna</a>
                         <button type="button" class="btn btn-sm ia-btn" data-kg-add><i class="bi bi-plus-lg"></i> Tambah Kegiatan</button>
                     </div>
 
@@ -73,6 +76,7 @@
                                             <td>
                                                 <div class="fw-semibold">{{ $k->nama }}</div>
                                                 <span class="kg-jenis" style="--c:{{ $k->warna }}"><i></i>{{ $k->label_jenis }}</span>
+                                                @if ($k->label_jenjang)<span class="ia-badge kat ms-1" style="font-size:10.5px">{{ $k->jenjang === 's2' ? 'S2/S3' : 'S1/D3' }}</span>@endif
                                                 @if ($k->keterangan)<div class="ia-meta mt-1">{{ $k->keterangan }}</div>@endif
                                             </td>
                                             <td>
@@ -81,7 +85,7 @@
                                                         data-kg-edit="{{ route('akademik.kalender.kegiatan.update', [$kalender, $k]) }}"
                                                         data-id="{{ $k->id }}" data-nama="{{ $k->nama }}" data-jenis="{{ $k->jenis }}"
                                                         data-mulai="{{ $k->tanggal_mulai->format('Y-m-d') }}" data-selesai="{{ optional($k->tanggal_selesai)->format('Y-m-d') }}"
-                                                        data-keterangan="{{ $k->keterangan }}"><i class="bi bi-pencil"></i></button>
+                                                        data-keterangan="{{ $k->keterangan }}" data-jenjang="{{ $k->jenjang ?: 'semua' }}"><i class="bi bi-pencil"></i></button>
                                                     <form action="{{ route('akademik.kalender.kegiatan.destroy', [$kalender, $k]) }}" method="POST" data-confirm="Hapus kegiatan “{{ $k->nama }}”?">
                                                         @csrf @method('DELETE')
                                                         <button class="btn btn-danger btn-sm" title="Hapus"><i class="bi bi-trash"></i></button>
@@ -129,9 +133,28 @@
 
         <div class="card ia-card mb-4">
             <div class="card-body">
+                <div class="d-flex flex-wrap align-items-center gap-2 mb-1">
+                    <h6 class="ia-sec mb-0 me-auto"><i class="bi bi-arrow-repeat"></i> Jadwal Rutin Bulanan</h6>
+                    <button type="button" class="btn btn-sm btn-outline-secondary" id="rtAdd"><i class="bi bi-plus-lg"></i> Tambah Jadwal</button>
+                </div>
+                <div class="ia-help mb-3">Tampil di kotak kanan bagian Keterangan website, mis. <strong>Seminar Proposal</strong> atau <strong>Yudisium</strong> yang berlangsung setiap bulan. Disimpan bersama tombol <strong>Simpan Pengaturan</strong>.</div>
+                <div id="rtList">
+                    @foreach ($rutin as $gi => $g)
+                        @include('pages.kalender-akademik._rutin', ['gi' => $gi, 'g' => $g])
+                    @endforeach
+                </div>
+                <div class="ia-empty py-3 {{ count($rutin) ? 'd-none' : '' }}" id="rtEmpty"><i class="bi bi-arrow-repeat" style="font-size:28px"></i>Belum ada jadwal rutin.</div>
+                <div class="text-end mt-2"><button type="submit" form="kalForm" class="btn btn-sm ia-btn"><i class="bi bi-save me-1"></i> Simpan Jadwal Rutin</button></div>
+                <template id="rtTpl">@include('pages.kalender-akademik._rutin', ['gi' => '__G__', 'g' => ['judul' => '', 'catatan' => 'Setiap bulan, pada hari kerja', 'baris' => [['tanggal' => '', 'label' => 'Pendaftaran'], ['tanggal' => '', 'label' => 'Pelaksanaan']]]])</template>
+                <template id="rtRowTpl">@include('pages.kalender-akademik._rutin-baris', ['gi' => '__G__', 'bi' => '__B__', 'b' => ['tanggal' => '', 'label' => '']])</template>
+            </div>
+        </div>
+
+        <div class="card ia-card mb-4">
+            <div class="card-body">
                 <h6 class="ia-sec"><i class="bi bi-card-text"></i> Keterangan</h6>
                 <textarea id="keterangan" name="keterangan" form="kalForm" class="tinymce-editor">{{ old('keterangan', $kalender->keterangan) }}</textarea>
-                <div class="ia-help">Tampil di bagian “Tentang Kalender Akademik” pada website.</div>
+                <div class="ia-help">Paragraf pengantar di bagian “Keterangan” pada website.</div>
             </div>
         </div>
     </div>
@@ -244,8 +267,8 @@
                 <div class="mb-3">
                     <label class="form-label fw-semibold">Jenis <span class="text-danger">*</span></label>
                     <div class="kg-jenis-pick">
-                        @foreach ($jenisList as $j => [$jl, $jc, $jt, $ji])
-                            <input type="radio" name="jenis" value="{{ $j }}" id="kgj_{{ $j }}" @checked(($kegErr ? old('jenis') : 'perkuliahan') === $j)>
+                        @foreach ($jenisList as $j => [$jl, $jc])
+                            <input type="radio" name="jenis" value="{{ $j }}" id="kgj_{{ $j }}" @checked(($kegErr ? old('jenis') : $defaultJenis) === $j)>
                             <label for="kgj_{{ $j }}" style="--c:{{ $jc }}"><i></i>{{ $jl }}</label>
                         @endforeach
                     </div>
@@ -261,6 +284,16 @@
                     </div>
                 </div>
                 <div class="ia-help mb-3" id="kgDurasi">Kosongkan tanggal selesai untuk kegiatan satu hari.</div>
+                <div class="mb-3">
+                    <label class="form-label fw-semibold">Berlaku untuk Jenjang</label>
+                    <div class="ia-seg ia-seg-wrap">
+                        @foreach (\App\Models\KalenderKegiatan::JENJANG as $jk => $jl)
+                            <input type="radio" name="jenjang" value="{{ $jk }}" id="kgjj_{{ $jk }}" @checked(($kegErr ? old('jenjang', 'semua') : 'semua') === $jk)>
+                            <label for="kgjj_{{ $jk }}">{{ $jl }}</label>
+                        @endforeach
+                    </div>
+                    <div class="ia-help">Tab “Pascasarjana” di website muncul bila ada kegiatan khusus S2/S3.</div>
+                </div>
                 <div>
                     <label class="form-label fw-semibold" for="kgKet">Keterangan <span class="text-muted fw-normal">(opsional)</span></label>
                     <input type="text" class="form-control" id="kgKet" name="keterangan" maxlength="500" value="{{ $kegErr ? old('keterangan') : '' }}" placeholder="Contoh: Khusus mahasiswa semester 1">
@@ -306,6 +339,8 @@
     .kal-active-box .form-check-input:checked { background-color: #046B26; border-color: #046B26; }
     .kal-file { display: flex; align-items: center; gap: 8px; padding: 8px 10px; background: #fdf7f8; border: 1px solid #f1d6da; border-radius: 10px; font-size: 13px; }
     .kal-file > i { color: #D92D20; font-size: 18px; }
+    .rt-grp { border: 1px solid #f1d6da; border-radius: 12px; padding: 12px 14px; margin-bottom: 12px; background: #fffafa; }
+    .rt-row { display: grid; grid-template-columns: 140px 1fr 34px; gap: 6px; margin-bottom: 6px; }
     .kal-or { display: flex; align-items: center; gap: 10px; margin: 14px 0 10px; color: #98a2b3; font-size: 12px; }
     .kal-or::before, .kal-or::after { content: ""; flex: 1; height: 1px; background: #eaecf0; }
 </style>
@@ -317,6 +352,29 @@
 document.getElementById('kalForm').addEventListener('submit', function () {
     if (window.tinymce) tinymce.triggerSave();
 }, true);
+
+// Jadwal rutin bulanan (input berada di luar <form>, memakai atribut form="kalForm")
+(function () {
+    var list = document.getElementById('rtList'), empty = document.getElementById('rtEmpty');
+    var seq = Date.now();
+    function sync() { empty.classList.toggle('d-none', list.children.length > 0); }
+    document.getElementById('rtAdd').addEventListener('click', function () {
+        var html = document.getElementById('rtTpl').innerHTML.replace(/__G__/g, 'g' + (seq++));
+        list.insertAdjacentHTML('beforeend', html);
+        sync();
+        list.lastElementChild.querySelector('input').focus();
+    });
+    list.addEventListener('click', function (e) {
+        var del = e.target.closest('[data-rt-del]');
+        if (del) { del.closest(del.dataset.rtDel).remove(); sync(); return; }
+        var add = e.target.closest('[data-rt-row]');
+        if (add) {
+            var grp = add.closest('.rt-grp');
+            var html = document.getElementById('rtRowTpl').innerHTML.replace(/__G__/g, grp.dataset.g).replace(/__B__/g, 'b' + (seq++));
+            grp.querySelector('.rt-rows').insertAdjacentHTML('beforeend', html);
+        }
+    });
+})();
 </script>
 @endpush
 
@@ -357,8 +415,10 @@ document.addEventListener('DOMContentLoaded', function () {
         $('kgMulai').value = data.mulai || '';
         $('kgSelesai').value = data.selesai || '';
         $('kgKet').value = data.keterangan || '';
-        var r = f.querySelector('input[name="jenis"][value="' + (data.jenis || 'perkuliahan') + '"]');
+        var r = f.querySelector('input[name="jenis"][value="' + (data.jenis || @json($defaultJenis)) + '"]');
         if (r) r.checked = true;
+        var jj = f.querySelector('input[name="jenjang"][value="' + (data.jenjang || 'semua') + '"]');
+        if (jj) jj.checked = true;
         f.querySelectorAll('.alert').forEach(function (a) { a.remove(); });
         durasi();
         modal.show();
@@ -368,7 +428,7 @@ document.addEventListener('DOMContentLoaded', function () {
     document.querySelectorAll('[data-kg-add]').forEach(function (b) { b.addEventListener('click', function () { open({}); }); });
     document.querySelectorAll('[data-kg-edit]').forEach(function (b) {
         b.addEventListener('click', function () {
-            open({ url: b.dataset.kgEdit, nama: b.dataset.nama, jenis: b.dataset.jenis, mulai: b.dataset.mulai, selesai: b.dataset.selesai, keterangan: b.dataset.keterangan });
+            open({ url: b.dataset.kgEdit, nama: b.dataset.nama, jenis: b.dataset.jenis, mulai: b.dataset.mulai, selesai: b.dataset.selesai, keterangan: b.dataset.keterangan, jenjang: b.dataset.jenjang });
         });
     });
     document.querySelectorAll('#kalAdminGrid .kal-d.pick').forEach(function (d) {

@@ -23,6 +23,7 @@
         <div class="ia-stat g"><i class="bi bi-star"></i><div><b>{{ $berjalan?->label ?? '–' }}</b><span>Tampil default</span></div></div>
     </div>
     <a href="{{ route('homepage.kalender-akademik') }}" target="_blank" class="btn ia-btn-ghost"><i class="bi bi-box-arrow-up-right me-1"></i> Lihat di Website</a>
+    <a href="{{ route('akademik.kalender.jenis') }}" class="btn ia-btn-ghost"><i class="bi bi-palette me-1"></i> Keterangan Warna</a>
     <a href="{{ route('akademik.kalender.create') }}" class="btn ia-btn"><i class="bi bi-plus-lg me-1"></i> Tambah Tahun Akademik</a>
 </div>
 

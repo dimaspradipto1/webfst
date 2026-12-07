@@ -10,18 +10,19 @@ class KalenderKegiatan extends Model
 {
     protected $table = 'kalender_kegiatans';
 
-    /** jenis => [label, warna latar, warna teks, ikon]; urutan = prioritas tampil di sel tanggal */
-    public const JENIS = [
-        'libur' => ['Libur Nasional', '#D92D20', '#ffffff', 'bi-flag-fill'],
-        'cuti' => ['Cuti Bersama / Libur Semester', '#FDA4AF', '#7a0f19', 'bi-cup-hot-fill'],
-        'ujian' => ['UTS / UAS', '#F79009', '#ffffff', 'bi-clipboard-check-fill'],
-        'wisuda' => ['Yudisium & Wisuda', '#1570EF', '#ffffff', 'bi-mortarboard-fill'],
-        'registrasi' => ['Registrasi & KRS', '#046B26', '#ffffff', 'bi-pencil-square'],
-        'lainnya' => ['Kegiatan Akademik Lain', '#0E9384', '#ffffff', 'bi-star-fill'],
-        'perkuliahan' => ['Perkuliahan', '#FED802', '#3b2a00', 'bi-book-fill'],
+    /** Ikon bawaan untuk jenis standar */
+    public const IKON = [
+        'libur' => 'bi-flag-fill', 'cuti' => 'bi-cup-hot-fill', 'ujian' => 'bi-clipboard-check-fill',
+        'wisuda' => 'bi-mortarboard-fill', 'registrasi' => 'bi-pencil-square', 'perkuliahan' => 'bi-book-fill',
     ];
 
-    protected $fillable = ['kalender_akademik_id', 'nama', 'jenis', 'tanggal_mulai', 'tanggal_selesai', 'keterangan'];
+    public const JENJANG = [
+        'semua' => 'Semua Jenjang',
+        's1' => 'Sarjana & Diploma (S1 / D3)',
+        's2' => 'Pascasarjana (S2 / S3)',
+    ];
+
+    protected $fillable = ['kalender_akademik_id', 'nama', 'jenis', 'jenjang', 'tanggal_mulai', 'tanggal_selesai', 'keterangan'];
 
     protected $casts = [
         'tanggal_mulai' => 'date',
@@ -38,36 +39,39 @@ class KalenderKegiatan extends Model
         return ($this->tanggal_selesai ?? $this->tanggal_mulai)->copy();
     }
 
-    public function getInfoAttribute(): array
+    public function getJenisModelAttribute(): ?KalenderJenis
     {
-        return self::JENIS[$this->jenis] ?? self::JENIS['lainnya'];
+        return KalenderJenis::cari($this->jenis);
     }
 
     public function getLabelJenisAttribute(): string
     {
-        return $this->info[0];
+        return $this->jenis_model?->nama ?? ucfirst((string) $this->jenis);
     }
 
     public function getWarnaAttribute(): string
     {
-        return $this->info[1];
+        return $this->jenis_model?->warna ?? '#98A2B3';
     }
 
     public function getWarnaTeksAttribute(): string
     {
-        return $this->info[2];
+        return KalenderJenis::kontras($this->warna);
     }
 
     public function getIkonAttribute(): string
     {
-        return $this->info[3];
+        return self::IKON[$this->jenis] ?? 'bi-calendar-event-fill';
     }
 
     public function getPrioritasAttribute(): int
     {
-        $i = array_search($this->jenis, array_keys(self::JENIS), true);
+        return $this->jenis_model?->urutan ?? 9999;
+    }
 
-        return $i === false ? 99 : $i;
+    public function getLabelJenjangAttribute(): ?string
+    {
+        return $this->jenjang && $this->jenjang !== 'semua' ? (self::JENJANG[$this->jenjang] ?? null) : null;
     }
 
     public function getJumlahHariAttribute(): int
