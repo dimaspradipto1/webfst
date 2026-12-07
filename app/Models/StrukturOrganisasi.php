@@ -70,15 +70,22 @@ class StrukturOrganisasi extends Model
 
         return collect($this->hotspots ?? [])
             ->map(function ($h) use ($people) {
-                $p = $people[$h['ref'] ?? ''] ?? null;
-                if (! $p || ! $p['aktif']) {
-                    return null;
-                }
-
-                return [
+                $box = [
                     'x' => (float) $h['x'], 'y' => (float) $h['y'],
                     'w' => (float) $h['w'], 'h' => (float) $h['h'],
-                ] + $p;
+                ];
+                $p = $people[$h['ref'] ?? ''] ?? null;
+                if ($p && $p['aktif']) {
+                    return $box + $p;
+                }
+
+                // kotak tanpa orang (mis. SENAT, HIMA, Mahasiswa) cukup tampil dengan labelnya
+                $label = trim((string) ($h['label'] ?? ''));
+
+                return $label === '' ? null : $box + [
+                    'tipe' => 'Info', 'nama' => $label, 'jabatan' => '', 'unit' => null, 'foto' => null,
+                    'inisial' => null, 'ringkas' => '', 'url' => null, 'email' => null, 'aktif' => true,
+                ];
             })
             ->filter()
             ->values()

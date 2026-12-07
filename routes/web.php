@@ -243,6 +243,7 @@ Route::middleware(['auth', 'checkrole'])->group(function () {
         ->names('staff')
         ->except('show');
     Route::post('struktur-organisasi/hotspots', [StrukturOrganisasiController::class, 'saveHotspots'])->name('struktur-organisasi.hotspots');
+    Route::post('struktur-organisasi/deteksi', [StrukturOrganisasiController::class, 'detectHotspots'])->name('struktur-organisasi.detect');
     Route::resource('struktur-organisasi', StrukturOrganisasiController::class);
     Route::resource('partner', PartnerController::class);
     Route::resource('visimisi', VisiMisiController::class);

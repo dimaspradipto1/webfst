@@ -108,7 +108,7 @@
     <div class="hs-head">
         <div>
             <h5 class="mb-1"><i class="bi bi-bounding-box-circles me-2"></i>Kotak Detail Bagan</h5>
-            <div class="hs-sub">Tarik (klik &amp; geser) di atas gambar untuk menandai satu kotak jabatan, lalu pilih orangnya. Di website, kotak ini akan terangkat saat diarahkan kursor dan menampilkan detail di sampingnya.</div>
+            <div class="hs-sub">Klik <strong>Deteksi Otomatis</strong> atau tarik (klik &amp; geser) di atas gambar untuk menandai card, lalu pilih orangnya — atau isi label untuk card tanpa orang (SENAT, HIMA, Mahasiswa). Di website, card akan membesar saat diarahkan kursor dan menampilkan detail; diklik untuk membuka modal informasi.</div>
         </div>
         <span class="hs-count" id="hsCount">0 kotak</span>
     </div>
@@ -129,6 +129,11 @@
                 <div class="small text-muted mt-2"><i class="bi bi-mouse me-1"></i> Klik kotak untuk memilihnya · tekan <kbd>Delete</kbd> untuk menghapus kotak terpilih.</div>
             </div>
             <div class="col-xl-4">
+                <div class="d-flex gap-2 mb-2">
+                    <button type="button" class="btn hs-detect flex-grow-1" id="hsDetect"><i class="bi bi-magic me-1"></i> Deteksi Otomatis</button>
+                    <button type="button" class="btn btn-outline-secondary" id="hsClear" title="Hapus semua kotak"><i class="bi bi-eraser"></i></button>
+                </div>
+                <div class="small text-muted mb-2" id="hsMsg">Deteksi Otomatis menandai semua card bergaris tepi pada gambar, lalu Anda tinggal memilih orangnya.</div>
                 <div class="hs-list" id="hsList"></div>
                 <form action="{{ route('struktur-organisasi.hotspots') }}" method="POST" id="hsForm" class="mt-3">
                     @csrf
@@ -157,6 +162,7 @@
     .hs-stage img { width: 100%; height: auto; display: block; pointer-events: none; }
     .hs-box { position: absolute; border: 2px solid #9f1521; background: rgba(159,21,33,.14); border-radius: 4px; cursor: pointer; }
     .hs-box.empty { border-style: dashed; border-color: #c2410c; background: rgba(194,65,12,.12); }
+    .hs-box.lbl { border-color: #0f766e; background: rgba(15,118,110,.12); }
     .hs-box.sel { border-color: #FED802; background: rgba(254,216,2,.22); box-shadow: 0 0 0 2px #9f1521; z-index: 2; }
     .hs-box .n { position: absolute; top: -10px; left: -10px; min-width: 20px; height: 20px; padding: 0 5px; border-radius: 999px; background: #9f1521; color: #fff; font: 700 11px/20px system-ui, sans-serif; text-align: center; }
     .hs-box.sel .n { background: #FED802; color: #3b0a0f; }
@@ -167,6 +173,10 @@
     .hs-item.sel { border-color: #9f1521; box-shadow: 0 0 0 2px rgba(159,21,33,.15); background: #fffdf2; }
     .hs-item .n { flex: none; width: 24px; height: 24px; border-radius: 999px; background: #9f1521; color: #fff; font-weight: 700; font-size: 12px; display: grid; place-items: center; }
     .hs-item select { flex: 1; min-width: 0; font-size: 13px; }
+    .hs-detect { background: #FED802; color: #3b0a0f; font-weight: 700; }
+    .hs-detect:hover { background: #e9c600; color: #3b0a0f; }
+    .hs-item { flex-wrap: wrap; }
+    .hs-item .hs-label { flex: 1 0 100%; margin-left: 32px; width: calc(100% - 32px); font-size: 12.5px; }
     .hs-save { background: #9f1521; color: #fff; font-weight: 700; padding: 10px; }
     .hs-save:hover { background: #7a0f19; color: #fff; }
 </style>
@@ -237,7 +247,7 @@
     var dataEl = document.getElementById('hsData');
     if (!dataEl) return;
     var data = JSON.parse(dataEl.textContent);
-    var spots = (data.spots || []).map(function (s) { return { x: +s.x, y: +s.y, w: +s.w, h: +s.h, ref: s.ref || '' }; });
+    var spots = (data.spots || []).map(function (s) { return { x: +s.x, y: +s.y, w: +s.w, h: +s.h, ref: s.ref || '', label: s.label || '' }; });
     var people = data.people || {};
     var stage = document.getElementById('hsStage'), draw = document.getElementById('hsDraw');
     var list = document.getElementById('hsList'), count = document.getElementById('hsCount');
@@ -258,9 +268,9 @@
         stage.querySelectorAll('.hs-box').forEach(function (b) { b.remove(); });
         spots.forEach(function (s, i) {
             var b = document.createElement('div');
-            b.className = 'hs-box' + (s.ref ? '' : ' empty') + (i === sel ? ' sel' : '');
+            b.className = 'hs-box' + (s.ref ? '' : (s.label ? ' lbl' : ' empty')) + (i === sel ? ' sel' : '');
             b.style.cssText = 'left:' + s.x + '%;top:' + s.y + '%;width:' + s.w + '%;height:' + s.h + '%';
-            b.title = s.ref && people[s.ref] ? people[s.ref].nama : 'Belum dipilih';
+            b.title = s.ref && people[s.ref] ? people[s.ref].nama : (s.label || 'Belum dipilih');
             b.innerHTML = '<span class="n">' + (i + 1) + '</span>';
             b.addEventListener('pointerdown', function (e) { e.stopPropagation(); select(i); });
             stage.appendChild(b);
@@ -270,7 +280,11 @@
             var row = document.createElement('div');
             row.className = 'hs-item' + (i === sel ? ' sel' : '');
             row.innerHTML = '<span class="n">' + (i + 1) + '</span><select class="form-select form-select-sm">' + options(s.ref) + '</select>' +
-                '<button type="button" class="btn btn-sm btn-outline-danger" title="Hapus kotak"><i class="bi bi-trash"></i></button>';
+                '<button type="button" class="btn btn-sm btn-outline-danger" title="Hapus kotak"><i class="bi bi-trash"></i></button>' +
+                '<input type="text" class="form-control form-control-sm hs-label" maxlength="150" placeholder="Label (untuk kotak tanpa orang, mis. SENAT)">';
+            row.querySelector('.hs-label').value = s.label;
+            row.querySelector('.hs-label').addEventListener('input', function () { s.label = this.value; var b = stage.querySelectorAll('.hs-box')[i]; if (b) { b.classList.toggle('lbl', !s.ref && !!s.label.trim()); b.classList.toggle('empty', !s.ref && !s.label.trim()); } });
+            row.querySelector('.hs-label').addEventListener('focus', function () { if (sel !== i) { sel = i; paintSel(); } });
             row.querySelector('select').addEventListener('change', function () { s.ref = this.value; sel = i; render(); });
             row.querySelector('select').addEventListener('focus', function () { if (sel !== i) { sel = i; paintSel(); } });
             row.querySelector('button').addEventListener('click', function () { spots.splice(i, 1); sel = -1; render(); });
@@ -319,10 +333,42 @@
         e.preventDefault(); spots.splice(sel, 1); sel = -1; render();
     });
     document.getElementById('hsForm').addEventListener('submit', function (e) {
-        var empty = spots.filter(function (s) { return !s.ref; }).length;
-        if (empty && !confirm(empty + ' kotak belum dipilih orangnya dan tidak akan disimpan. Lanjutkan?')) { e.preventDefault(); return; }
-        document.getElementById('hsInput').value = JSON.stringify(spots.filter(function (s) { return s.ref; }));
+        var ok = function (s) { return s.ref || (s.label || '').trim(); };
+        var empty = spots.filter(function (s) { return !ok(s); }).length;
+        if (empty && !confirm(empty + ' kotak belum dipilih orangnya / belum diberi label dan tidak akan disimpan. Lanjutkan?')) { e.preventDefault(); return; }
+        document.getElementById('hsInput').value = JSON.stringify(spots.filter(ok));
     });
+    // deteksi otomatis card pada gambar (di server)
+    var msg = document.getElementById('hsMsg'), detBtn = document.getElementById('hsDetect');
+    function overlap(a, b) {
+        var ix = Math.max(0, Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x)), iy = Math.max(0, Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y));
+        return ix * iy / Math.min(a.w * a.h, b.w * b.h);
+    }
+    detBtn.addEventListener('click', function () {
+        detBtn.disabled = true;
+        detBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span> Mendeteksi...';
+        fetch('{{ route('struktur-organisasi.detect') }}', {
+            method: 'POST',
+            headers: { 'X-CSRF-TOKEN': '{{ csrf_token() }}', 'Accept': 'application/json' }
+        }).then(function (r) { return r.json(); }).then(function (res) {
+            var added = 0;
+            (res.boxes || []).forEach(function (b) {
+                if (spots.some(function (s) { return overlap(s, b) > 0.5; })) return; // sudah ada
+                spots.push({ x: b.x, y: b.y, w: b.w, h: b.h, ref: '', label: '' }); added++;
+            });
+            sel = -1; render();
+            msg.innerHTML = (res.message || '') + (res.boxes && res.boxes.length ? ' <strong>' + added + ' kotak baru</strong> ditambahkan — pilih orang / isi label tiap kotak, lalu simpan.' : '');
+        }).catch(function () {
+            msg.textContent = 'Deteksi gagal. Silakan buat kotak secara manual.';
+        }).finally(function () {
+            detBtn.disabled = false;
+            detBtn.innerHTML = '<i class="bi bi-magic me-1"></i> Deteksi Otomatis';
+        });
+    });
+    document.getElementById('hsClear').addEventListener('click', function () {
+        if (spots.length && confirm('Hapus semua kotak? (belum tersimpan sampai Anda menekan Simpan)')) { spots = []; sel = -1; render(); }
+    });
+
     render();
     if (new URLSearchParams(location.search).get('tab') === 'titik') {
         document.getElementById('titik').scrollIntoView();

@@ -59,13 +59,13 @@
                         aria-label="{{ $h['nama'] }} — {{ trim(preg_replace('/\s+/', ' ', $h['jabatan'])) }}"></button>
               @endforeach
               <div class="so-lift" aria-hidden="true"></div>
-              <div class="so-panel" id="soPanel" role="dialog" aria-live="polite"></div>
+              <div class="so-panel" id="soPanel" aria-hidden="true"></div>
 
               <div class="so-bar">
                 @if (count($hotspots))
                   <span class="so-hint"><i class="bi bi-hand-index-thumb"></i>
-                    <span class="d-none d-md-inline">Arahkan kursor ke kotak bagan untuk melihat detail</span>
-                    <span class="d-md-none">Ketuk kotak bagan untuk melihat detail</span>
+                    <span class="d-none d-md-inline">Arahkan kursor / klik card untuk melihat detail</span>
+                    <span class="d-md-none">Ketuk card untuk melihat detail</span>
                   </span>
                 @endif
                 <button type="button" class="so-fs" id="soFsBtn"><i class="bi bi-arrows-fullscreen"></i> <span>Layar Penuh</span></button>
@@ -128,8 +128,26 @@
   .so-pn-mail:hover { color: #9f1521; }
   .so-pn-link { display: flex; align-items: center; justify-content: center; gap: 6px; margin-top: 14px; padding: 9px 14px; border-radius: 11px; background: #9f1521; color: #fff; font-weight: 700; font-size: 13.5px; text-decoration: none; transition: background .2s; }
   .so-pn-link:hover { background: #7a0f19; color: #fff; }
-  .so-pn-close { position: absolute; top: 8px; right: 8px; width: 30px; height: 30px; border: 0; border-radius: 999px; background: rgba(255,255,255,.16); color: #fff; display: none; place-items: center; z-index: 1; }
-  .so-panel.pinned .so-pn-close { display: grid; }
+  .so-pn-photo.is-icon i { font-size: 38px; color: #FED802; }
+  .so-pn-more { margin-top: 12px; padding-top: 10px; border-top: 1px dashed #eadfe1; font-size: 12px; font-weight: 600; color: #9f1521; }
+
+  /* Modal detail */
+  .so-modal { position: fixed; inset: 0; z-index: 2100; display: none; align-items: center; justify-content: center; padding: 20px; }
+  .so-modal.open { display: flex; }
+  .so-md-back { position: absolute; inset: 0; background: rgba(25,8,11,.62); backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px); opacity: 0; transition: opacity .3s ease; }
+  .so-md-box { position: relative; width: min(560px, 100%); max-height: calc(100vh - 40px); overflow-y: auto; background: #fff; border-radius: 22px;
+               box-shadow: 0 30px 80px rgba(20,4,7,.45); opacity: 0; transform: translateY(14px); transition: opacity .3s ease, transform .4s cubic-bezier(.2,.8,.2,1); }
+  .so-modal.open .so-md-back, .so-md-box.in { opacity: 1; }
+  .so-md-box.in { transform: none; }
+  .so-md-card { display: flex; justify-content: center; padding: 26px 20px 22px; background: radial-gradient(circle at 50% 0%, #fff7cc 0%, #fff 70%); border-bottom: 1px solid #f1e6e8;
+                transform-origin: 0 0; transition: transform .5s cubic-bezier(.2,.8,.2,1); }
+  .so-md-card canvas { display: block; max-width: 100%; border-radius: 10px; box-shadow: 0 0 0 3px #9f1521, 0 0 0 7px rgba(254,216,2,.9), 0 18px 40px rgba(0,0,0,.25); }
+  .so-md-info .so-pn-top { border-radius: 0; }
+  .so-md-info .so-pn-name { font-size: 19px; }
+  .so-md-info .so-pn-body { padding: 16px 20px 22px; }
+  .so-md-info .so-pn-text { font-size: 14px; }
+  .so-md-close { position: absolute; top: 12px; right: 12px; z-index: 2; width: 38px; height: 38px; border: 0; border-radius: 999px; background: #9f1521; color: #fff; display: grid; place-items: center; font-size: 16px; box-shadow: 0 6px 16px rgba(0,0,0,.2); transition: background .2s, color .2s; }
+  .so-md-close:hover { background: #FED802; color: #3b0a0f; }
 
   .so-bar { position: absolute; left: 12px; right: 12px; bottom: 12px; display: flex; align-items: center; gap: 8px; z-index: 2; pointer-events: none; }
   .so-hint, .so-fs { pointer-events: auto; padding: 7px 13px; border-radius: 999px; background: rgba(17,24,39,.8); color: #fff; font-size: 12.5px; font-weight: 600; }
@@ -139,11 +157,11 @@
   .so-board.is-active .so-bar { opacity: 0; }
 
   @media (max-width: 767.98px) {
-    .so-panel { position: fixed; left: 12px !important; right: 12px; top: auto !important; bottom: 12px; width: auto; max-width: none; z-index: 1500;
-                transform: translateY(24px); max-height: 70vh; overflow-y: auto; }
-    .so-pn-close { display: grid; }
+    .so-panel { display: none; }
     .so-fs span { display: none; }
+    .so-md-card { padding: 22px 14px 18px; }
   }
+
 
   /* Penampil layar penuh */
   .so-viewer { position: fixed; inset: 0; z-index: 2000; background: rgba(10,12,16,.94); display: none; overflow: hidden; touch-action: none; }
@@ -171,28 +189,34 @@
   /* ── Kotak bagan: kartu terangkat + panel detail di samping ── */
   var spots = JSON.parse((document.getElementById('soSpots') || {}).textContent || '[]');
   var lift = board.querySelector('.so-lift'), panel = document.getElementById('soPanel');
-  var active = -1, pinned = false, hideT = null;
+  var active = -1, hideT = null;
   var mobile = window.matchMedia('(max-width: 767.98px)');
+  var canHover = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
 
   function esc(t) { var d = document.createElement('div'); d.textContent = t == null ? '' : t; return d.innerHTML; }
-  function fill(p) {
-    var photo = p.foto ? '<img src="' + esc(p.foto) + '" alt="' + esc(p.nama) + '">' : '<span>' + esc(p.inisial) + '</span>';
+  var isInfo = function (p) { return p.tipe === 'Info'; };
+  function badge(p) { return isInfo(p) ? 'Struktur Organisasi' : (p.tipe === 'Pimpinan' ? 'Pimpinan' : 'Staf Fakultas'); }
+  function photoHTML(p) {
+    if (isInfo(p)) return '<i class="bi bi-diagram-3"></i>';
+    return p.foto ? '<img src="' + esc(p.foto) + '" alt="' + esc(p.nama) + '">' : '<span>' + esc(p.inisial) + '</span>';
+  }
+  function infoHTML(p, full) {
     var role = esc((p.jabatan || '').trim()).replace(/\r?\n/g, '<br>');
-    panel.innerHTML =
-      '<button type="button" class="so-pn-close" aria-label="Tutup"><i class="bi bi-x-lg"></i></button>' +
-      '<div class="so-pn-top"><div class="so-pn-photo">' + photo + '</div><div>' +
-        '<span class="so-pn-badge">' + (p.tipe === 'Pimpinan' ? 'Pimpinan' : 'Staf Fakultas') + '</span>' +
+    return '<div class="so-pn-top"><div class="so-pn-photo' + (isInfo(p) ? ' is-icon' : '') + '">' + photoHTML(p) + '</div><div>' +
+        '<span class="so-pn-badge">' + badge(p) + '</span>' +
         '<h3 class="so-pn-name">' + esc(p.nama) + '</h3>' +
         (p.unit ? '<div class="so-pn-unit"><i class="bi bi-building me-1"></i>' + esc(p.unit) + '</div>' : '') +
       '</div></div>' +
       '<div class="so-pn-body">' +
-        '<div class="so-pn-role">' + role + '</div>' +
+        (role ? '<div class="so-pn-role">' + role + '</div>' : '') +
+        (isInfo(p) ? '<p class="so-pn-text">Bagian dari struktur organisasi Fakultas Sains dan Teknologi Universitas Ibnu Sina.</p>' : '') +
         (p.ringkas ? '<p class="so-pn-text">' + esc(p.ringkas) + '</p>' : '') +
         (p.email ? '<a class="so-pn-mail" href="mailto:' + esc(p.email) + '"><i class="bi bi-envelope-fill"></i>' + esc(p.email) + '</a>' : '') +
-        (p.url ? '<a class="so-pn-link" href="' + esc(p.url) + '">Lihat Profil Lengkap <i class="bi bi-arrow-right"></i></a>' : '') +
+        (full && p.url ? '<a class="so-pn-link" href="' + esc(p.url) + '">Lihat Profil Lengkap <i class="bi bi-arrow-right"></i></a>' : '') +
+        (!full ? '<div class="so-pn-more"><i class="bi bi-hand-index-thumb"></i> Klik card untuk detail lengkap</div>' : '') +
       '</div>';
-    panel.querySelector('.so-pn-close').addEventListener('click', function (e) { e.stopPropagation(); hide(true); });
   }
+  function fill(p) { panel.innerHTML = infoHTML(p, false); }
   function place(h) {
     var W = board.clientWidth, H = board.clientHeight;
     // kartu terangkat: potongan gambar asli (resolusi penuh) tepat di posisi kotak
@@ -216,46 +240,90 @@
     panel.style.left = px + 'px'; panel.style.top = py + 'px';
   }
   function show(i) {
+    if (!canHover) return;
     clearTimeout(hideT);
     if (i === active) return;
     active = i;
     var h = spots[i];
-    // di layar kecil panel tampil sebagai lembar bawah (di luar elemen ber-transform agar posisi fixed benar)
-    var host = mobile.matches ? document.body : board;
-    if (panel.parentNode !== host) host.appendChild(panel);
     fill(h); place(h);
     board.classList.add('is-active');
     panel.classList.add('show');
-    panel.setAttribute('aria-label', h.nama);
   }
   function hide(force) {
-    if (pinned && !force) return;
     clearTimeout(hideT);
     hideT = setTimeout(function () {
-      pinned = false; active = -1;
+      active = -1;
       board.classList.remove('is-active');
-      panel.classList.remove('show', 'pinned');
+      panel.classList.remove('show');
     }, force ? 0 : 140);
   }
 
+  /* ── Modal detail: card diperbesar (zoom dari posisinya di bagan) + informasi ── */
+  var modal = document.createElement('div');
+  modal.className = 'so-modal';
+  modal.setAttribute('role', 'dialog');
+  modal.setAttribute('aria-modal', 'true');
+  modal.innerHTML = '<div class="so-md-back"></div><div class="so-md-box">' +
+      '<button type="button" class="so-md-close" aria-label="Tutup"><i class="bi bi-x-lg"></i></button>' +
+      '<div class="so-md-card"><canvas></canvas></div><div class="so-md-info"></div></div>';
+  document.body.appendChild(modal);
+  var mBox = modal.querySelector('.so-md-box'), mCard = modal.querySelector('.so-md-card'), mCanvas = mCard.querySelector('canvas'), mInfo = modal.querySelector('.so-md-info');
+  var lastFocus = null;
+
+  function drawCard(h) {
+    var nw = img.naturalWidth, nh = img.naturalHeight;
+    var sx = h.x / 100 * nw, sy = h.y / 100 * nh, sw = h.w / 100 * nw, sh = h.h / 100 * nh;
+    var maxW = Math.min(520, window.innerWidth - 64), scale = Math.min(maxW / sw, 220 / sh, 4);
+    var cw = Math.round(sw * scale), ch = Math.round(sh * scale), dpr = Math.min(2, window.devicePixelRatio || 1);
+    mCanvas.width = Math.round(cw * dpr); mCanvas.height = Math.round(ch * dpr);
+    mCanvas.style.width = cw + 'px'; mCanvas.style.height = ch + 'px';
+    var ctx = mCanvas.getContext('2d');
+    ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
+    ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, mCanvas.width, mCanvas.height);
+    ctx.drawImage(img, sx, sy, sw, sh, 0, 0, mCanvas.width, mCanvas.height);
+  }
+  function openModal(i) {
+    var h = spots[i], spotEl = board.querySelector('.so-spot[data-i="' + i + '"]');
+    hide(true);
+    lastFocus = document.activeElement;
+    drawCard(h);
+    mInfo.innerHTML = infoHTML(h, true);
+    modal.setAttribute('aria-label', h.nama);
+    modal.classList.add('open');
+    document.documentElement.style.overflow = 'hidden';
+    // efek zoom: card bergerak & membesar dari posisinya di bagan ke dalam modal
+    var from = spotEl.getBoundingClientRect(), to = mCard.getBoundingClientRect();
+    mCard.style.transition = 'none';
+    mCard.style.transform = 'translate(' + (from.left - to.left) + 'px,' + (from.top - to.top) + 'px) scale(' + (from.width / to.width) + ',' + (from.height / to.height) + ')';
+    mBox.classList.remove('in');
+    void mCard.offsetWidth;
+    mCard.style.transition = ''; mCard.style.transform = '';
+    mBox.classList.add('in');
+    modal.querySelector('.so-md-close').focus({ preventScroll: true });
+  }
+  function closeModal() {
+    if (!modal.classList.contains('open')) return;
+    modal.classList.remove('open'); mBox.classList.remove('in');
+    document.documentElement.style.overflow = '';
+    if (lastFocus) lastFocus.focus({ preventScroll: true });
+  }
+  modal.querySelector('.so-md-back').addEventListener('click', closeModal);
+  modal.querySelector('.so-md-close').addEventListener('click', closeModal);
+
   board.querySelectorAll('.so-spot').forEach(function (b) {
     var i = +b.dataset.i;
-    b.addEventListener('mouseenter', function () { if (!pinned) show(i); });
+    b.addEventListener('mouseenter', function () { show(i); });
     b.addEventListener('mouseleave', function () { hide(); });
-    b.addEventListener('focus', function () { if (!pinned) show(i); });
+    b.addEventListener('focus', function () { show(i); });
     b.addEventListener('blur', function () { hide(); });
-    b.addEventListener('click', function (e) {
-      e.stopPropagation();
-      if (pinned && active === i) { hide(true); return; }
-      pinned = false; active = -1; show(i);
-      pinned = true; panel.classList.add('pinned');
-    });
+    b.addEventListener('click', function (e) { e.stopPropagation(); openModal(i); });
   });
   panel.addEventListener('mouseenter', function () { clearTimeout(hideT); });
   panel.addEventListener('mouseleave', function () { hide(); });
-  panel.addEventListener('click', function (e) { e.stopPropagation(); });
-  document.addEventListener('click', function () { if (active > -1) hide(true); });
-  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && active > -1) hide(true); });
+  document.addEventListener('keydown', function (e) {
+    if (e.key !== 'Escape') return;
+    if (modal.classList.contains('open')) closeModal(); else if (active > -1) hide(true);
+  });
   window.addEventListener('resize', function () { if (active > -1) place(spots[active]); });
 
   /* ── Penampil layar penuh: zoom (scroll/tombol/pinch) & geser ── */

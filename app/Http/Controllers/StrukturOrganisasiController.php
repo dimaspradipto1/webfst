@@ -4,6 +4,8 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\StrukturOrganisasiRequest;
 use App\Models\StrukturOrganisasi;
+use App\Support\StrukturBoxDetector;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
@@ -41,19 +43,20 @@ class StrukturOrganisasiController extends Controller
         $raw = json_decode((string) $request->input('hotspots', '[]'), true);
 
         $clean = collect(is_array($raw) ? $raw : [])
-            ->filter(fn ($h) => is_array($h) && isset($people[$h['ref'] ?? '']))
-            ->map(function ($h) {
+            ->filter(fn ($h) => is_array($h) && (isset($people[$h['ref'] ?? '']) || $this->label($h) !== ''))
+            ->map(function ($h) use ($people) {
                 $num = fn ($v, $min, $max) => round(min($max, max($min, (float) $v)), 3);
                 $x = $num($h['x'] ?? 0, 0, 100);
                 $y = $num($h['y'] ?? 0, 0, 100);
 
-                return [
+                return array_filter([
                     'x' => $x,
                     'y' => $y,
                     'w' => $num($h['w'] ?? 0, 0.3, 100 - $x),
                     'h' => $num($h['h'] ?? 0, 0.3, 100 - $y),
-                    'ref' => (string) $h['ref'],
-                ];
+                    'ref' => isset($people[$h['ref'] ?? '']) ? (string) $h['ref'] : null,
+                    'label' => $this->label($h) ?: null,
+                ], fn ($v) => $v !== null);
             })
             ->values()
             ->take(300)
@@ -64,6 +67,35 @@ class StrukturOrganisasiController extends Controller
 
         return redirect()->route('struktur-organisasi.index', ['tab' => 'titik'])
             ->with('success', count($clean).' kotak bagan berhasil disimpan.');
+    }
+
+    /**
+     * Deteksi otomatis kotak/card pada gambar bagan (dipanggil dari editor admin).
+     */
+    public function detectHotspots(): JsonResponse
+    {
+        $struktur = StrukturOrganisasi::first();
+        $file = $struktur?->url_struktur ? public_path($struktur->url_struktur) : null;
+
+        if (! $file || ! is_file($file)) {
+            return response()->json(['boxes' => [], 'message' => 'Gambar struktur belum diunggah.'], 422);
+        }
+
+        @set_time_limit(120);
+        $boxes = StrukturBoxDetector::detect($file);
+
+        return response()->json([
+            'boxes' => $boxes,
+            'message' => $boxes ? count($boxes).' kotak terdeteksi.' : 'Tidak ada kotak yang terdeteksi. Buat kotak secara manual.',
+        ]);
+    }
+
+    /**
+     * @param  array<string, mixed>  $h
+     */
+    private function label(array $h): string
+    {
+        return Str::limit(trim(strip_tags((string) ($h['label'] ?? ''))), 150, '');
     }
 
     public function store(StrukturOrganisasiRequest $request): RedirectResponse
