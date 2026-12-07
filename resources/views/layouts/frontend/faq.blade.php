@@ -7,7 +7,8 @@
 @push('schema')
 @if(isset($faqs) && $faqs->count())
 <script type="application/ld+json">{!! json_encode([
-  '@context' => 'https://schema.org',
+  '@'.'context' => // ditulis terpisah agar tidak dibaca Blade sebagai direktif 'context'
+  'https://schema.org',
   '@type' => 'FAQPage',
   'mainEntity' => $faqs->map(fn ($f) => [
     '@type' => 'Question',

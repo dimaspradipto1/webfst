@@ -119,7 +119,8 @@
   .so-pn-photo img { width: 100%; height: 100%; object-fit: cover; object-position: top; }
   .so-pn-photo span { font-size: 28px; font-weight: 800; letter-spacing: 1px; }
   .so-pn-badge { display: inline-block; background: #FED802; color: #3b0a0f; font-size: 10.5px; font-weight: 800; letter-spacing: .8px; text-transform: uppercase; padding: 3px 10px; border-radius: 999px; margin-bottom: 7px; }
-  .so-pn-name { font-size: 16px; font-weight: 800; line-height: 1.3; margin: 0; color: #fff; }
+  .so-pn-name { font-size: 16px; font-weight: 800; line-height: 1.3; margin: 0; color: #fff; letter-spacing: 0; word-break: break-word; }
+  .so-pn-top > div:last-child { min-width: 0; align-self: center; }
   .so-pn-unit { font-size: 12.5px; opacity: .85; margin-top: 4px; }
   .so-pn-body { padding: 14px 16px 16px; }
   .so-pn-role { font-size: 13.5px; font-weight: 700; color: #9f1521; line-height: 1.45; padding-left: 10px; border-left: 3px solid #FED802; }
@@ -129,6 +130,7 @@
   .so-pn-link { display: flex; align-items: center; justify-content: center; gap: 6px; margin-top: 14px; padding: 9px 14px; border-radius: 11px; background: #9f1521; color: #fff; font-weight: 700; font-size: 13.5px; text-decoration: none; transition: background .2s; }
   .so-pn-link:hover { background: #7a0f19; color: #fff; }
   .so-pn-photo.is-icon i { font-size: 38px; color: #FED802; }
+  .so-panel .so-pn-body { padding: 14px 16px 14px; }
   .so-pn-more { margin-top: 12px; padding-top: 10px; border-top: 1px dashed #eadfe1; font-size: 12px; font-weight: 600; color: #9f1521; }
 
   /* Modal detail */
@@ -139,7 +141,7 @@
                box-shadow: 0 30px 80px rgba(20,4,7,.45); opacity: 0; transform: translateY(14px); transition: opacity .3s ease, transform .4s cubic-bezier(.2,.8,.2,1); }
   .so-modal.open .so-md-back, .so-md-box.in { opacity: 1; }
   .so-md-box.in { transform: none; }
-  .so-md-card { display: flex; justify-content: center; padding: 26px 20px 22px; background: radial-gradient(circle at 50% 0%, #fff7cc 0%, #fff 70%); border-bottom: 1px solid #f1e6e8;
+  .so-md-card { display: flex; justify-content: center; padding: 28px 58px 24px; background: radial-gradient(circle at 50% 0%, #fff7cc 0%, #fff 70%); border-bottom: 1px solid #f1e6e8;
                 transform-origin: 0 0; transition: transform .5s cubic-bezier(.2,.8,.2,1); }
   .so-md-card canvas { display: block; max-width: 100%; border-radius: 10px; box-shadow: 0 0 0 3px #9f1521, 0 0 0 7px rgba(254,216,2,.9), 0 18px 40px rgba(0,0,0,.25); }
   .so-md-info .so-pn-top { border-radius: 0; }
@@ -159,7 +161,7 @@
   @media (max-width: 767.98px) {
     .so-panel { display: none; }
     .so-fs span { display: none; }
-    .so-md-card { padding: 22px 14px 18px; }
+    .so-md-card { padding: 24px 52px 20px; }
   }
 
 
@@ -209,9 +211,9 @@
       '</div></div>' +
       '<div class="so-pn-body">' +
         (role ? '<div class="so-pn-role">' + role + '</div>' : '') +
-        (isInfo(p) ? '<p class="so-pn-text">Bagian dari struktur organisasi Fakultas Sains dan Teknologi Universitas Ibnu Sina.</p>' : '') +
-        (p.ringkas ? '<p class="so-pn-text">' + esc(p.ringkas) + '</p>' : '') +
-        (p.email ? '<a class="so-pn-mail" href="mailto:' + esc(p.email) + '"><i class="bi bi-envelope-fill"></i>' + esc(p.email) + '</a>' : '') +
+        (full && isInfo(p) ? '<p class="so-pn-text">Bagian dari struktur organisasi Fakultas Sains dan Teknologi Universitas Ibnu Sina.</p>' : '') +
+        (full && p.ringkas ? '<p class="so-pn-text">' + esc(p.ringkas) + '</p>' : '') +
+        (full && p.email ? '<a class="so-pn-mail" href="mailto:' + esc(p.email) + '"><i class="bi bi-envelope-fill"></i>' + esc(p.email) + '</a>' : '') +
         (full && p.url ? '<a class="so-pn-link" href="' + esc(p.url) + '">Lihat Profil Lengkap <i class="bi bi-arrow-right"></i></a>' : '') +
         (!full ? '<div class="so-pn-more"><i class="bi bi-hand-index-thumb"></i> Klik card untuk detail lengkap</div>' : '') +
       '</div>';
@@ -273,7 +275,7 @@
   function drawCard(h) {
     var nw = img.naturalWidth, nh = img.naturalHeight;
     var sx = h.x / 100 * nw, sy = h.y / 100 * nh, sw = h.w / 100 * nw, sh = h.h / 100 * nh;
-    var maxW = Math.min(520, window.innerWidth - 64), scale = Math.min(maxW / sw, 220 / sh, 4);
+    var maxW = Math.min(440, window.innerWidth - 124), scale = Math.min(maxW / sw, 220 / sh, 4);
     var cw = Math.round(sw * scale), ch = Math.round(sh * scale), dpr = Math.min(2, window.devicePixelRatio || 1);
     mCanvas.width = Math.round(cw * dpr); mCanvas.height = Math.round(ch * dpr);
     mCanvas.style.width = cw + 'px'; mCanvas.style.height = ch + 'px';

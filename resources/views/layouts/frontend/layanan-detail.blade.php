@@ -6,7 +6,8 @@
 
 @push('schema')
 <script type="application/ld+json">{!! json_encode(array_filter([
-  '@context' => 'https://schema.org',
+  '@'.'context' => // ditulis terpisah agar tidak dibaca Blade sebagai direktif 'context'
+  'https://schema.org',
   '@type' => 'EducationalOccupationalProgram',
   'name' => $layanan->judul,
   'url' => url()->current(),

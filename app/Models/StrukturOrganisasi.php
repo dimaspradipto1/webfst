@@ -35,7 +35,9 @@ class StrukturOrganisasi extends Model
                 'unit' => $p->unit,
                 'foto' => $p->foto_url,
                 'inisial' => $p->inisial,
-                'ringkas' => Str::limit(trim(preg_replace('/\s+/u', ' ', html_entity_decode(strip_tags((string) $p->profil)))), 170),
+                // profil pimpinan berupa tabel/daftar panjang: tidak diringkas, cukup ambil email-nya
+                'ringkas' => '',
+                'email' => preg_match('/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/i', html_entity_decode(strip_tags((string) $p->profil)), $m) ? strtolower($m[0]) : null,
                 'url' => $p->is_active ? route('homepage.pimpinan.detail', $p->slug) : null,
                 'aktif' => (bool) $p->is_active,
             ];
