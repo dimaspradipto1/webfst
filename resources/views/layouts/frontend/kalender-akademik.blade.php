@@ -213,7 +213,6 @@
                       <li>
                         @if (strcasecmp(trim($k->nama), trim($jn->nama)) !== 0)<span class="nm">{{ $k->nama }}</span> <span class="ar">➜</span> @endif
                         <span class="tg">{{ $k->rentang }}</span>
-                        @if ($k->label_jenjang)<em>{{ $k->label_jenjang }}</em>@endif
                       </li>
                     @endforeach
                   </ul>

@@ -76,7 +76,6 @@
                                             <td>
                                                 <div class="fw-semibold">{{ $k->nama }}</div>
                                                 <span class="kg-jenis" style="--c:{{ $k->warna }}"><i></i>{{ $k->label_jenis }}</span>
-                                                @if ($k->label_jenjang)<span class="ia-badge kat ms-1" style="font-size:10.5px">{{ $k->jenjang === 's2' ? 'S2/S3' : 'S1' }}</span>@endif
                                                 @if ($k->keterangan)<div class="ia-meta mt-1">{{ $k->keterangan }}</div>@endif
                                             </td>
                                             <td>
@@ -284,16 +283,6 @@
                     </div>
                 </div>
                 <div class="ia-help mb-3" id="kgDurasi">Kosongkan tanggal selesai untuk kegiatan satu hari.</div>
-                <div class="mb-3">
-                    <label class="form-label fw-semibold">Berlaku untuk Jenjang</label>
-                    <div class="ia-seg ia-seg-wrap">
-                        @foreach (\App\Models\KalenderKegiatan::JENJANG as $jk => $jl)
-                            <input type="radio" name="jenjang" value="{{ $jk }}" id="kgjj_{{ $jk }}" @checked(($kegErr ? old('jenjang', 'semua') : 'semua') === $jk)>
-                            <label for="kgjj_{{ $jk }}">{{ $jl }}</label>
-                        @endforeach
-                    </div>
-                    <div class="ia-help">Tab “Pascasarjana” di website muncul bila ada kegiatan khusus S2/S3.</div>
-                </div>
                 <div>
                     <label class="form-label fw-semibold" for="kgKet">Keterangan <span class="text-muted fw-normal">(opsional)</span></label>
                     <input type="text" class="form-control" id="kgKet" name="keterangan" maxlength="500" value="{{ $kegErr ? old('keterangan') : '' }}" placeholder="Contoh: Khusus mahasiswa semester 1">

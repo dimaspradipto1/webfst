@@ -16,10 +16,9 @@ class KalenderKegiatan extends Model
         'wisuda' => 'bi-mortarboard-fill', 'registrasi' => 'bi-pencil-square', 'perkuliahan' => 'bi-book-fill',
     ];
 
+    /** FST hanya jenjang Sarjana (S1) */
     public const JENJANG = [
-        'semua' => 'Semua Jenjang',
         's1' => 'Sarjana (S1)',
-        's2' => 'Pascasarjana (S2 / S3)',
     ];
 
     protected $fillable = ['kalender_akademik_id', 'nama', 'jenis', 'jenjang', 'tanggal_mulai', 'tanggal_selesai', 'keterangan'];

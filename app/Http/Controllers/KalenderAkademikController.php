@@ -236,7 +236,6 @@ class KalenderAkademikController extends Controller
         $data = $request->validate([
             'nama' => ['required', 'string', 'max:255'],
             'jenis' => ['required', Rule::in(KalenderJenis::pluck('kode')->all())],
-            'jenjang' => ['required', Rule::in(array_keys(KalenderKegiatan::JENJANG))],
             'tanggal_mulai' => ['required', 'date'],
             'tanggal_selesai' => ['nullable', 'date', 'after_or_equal:tanggal_mulai'],
             'keterangan' => ['nullable', 'string', 'max:500'],
@@ -246,7 +245,7 @@ class KalenderAkademikController extends Controller
             'tanggal_selesai.after_or_equal' => 'Tanggal selesai tidak boleh sebelum tanggal mulai.',
         ]);
         $data += ['tanggal_selesai' => null, 'keterangan' => null];
-        $data['jenjang'] ??= 'semua';
+        $data['jenjang'] = 'semua';
 
         $a = Carbon::parse($data['tanggal_mulai']);
         $b = $data['tanggal_selesai'] ? Carbon::parse($data['tanggal_selesai']) : $a;
