@@ -27,6 +27,7 @@ use App\Models\NilaiPerusahaan;
 use App\Models\OrganisasiMahasiswa;
 use App\Models\OrganisasiMahasiswaSetting;
 use App\Models\Partner;
+use App\Models\Pimpinan;
 use App\Models\PendampinganAcaraSetting;
 use App\Models\PermintaanRilisSetting;
 use App\Models\PmbSetting;
@@ -447,6 +448,22 @@ class FrontendController extends Controller
         $contact = Contact::first();
 
         return view('layouts.frontend.sambutan-dekan', compact('sambutanDekan', 'contact'));
+    }
+
+    public function pimpinan()
+    {
+        $grouped = Pimpinan::tampil()->get()->groupBy('kelompok');
+        $kelompok = Pimpinan::KELOMPOK;
+
+        return view('layouts.frontend.pimpinan', compact('grouped', 'kelompok'));
+    }
+
+    public function pimpinanDetail(string $slug)
+    {
+        $pimpinan = Pimpinan::where('slug', $slug)->where('is_active', true)->firstOrFail();
+        $lainnya = Pimpinan::tampil()->where('id', '!=', $pimpinan->id)->get();
+
+        return view('layouts.frontend.pimpinan-detail', compact('pimpinan', 'lainnya'));
     }
 
     public function visiMisi()

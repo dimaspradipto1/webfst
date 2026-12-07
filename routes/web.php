@@ -29,6 +29,7 @@ use App\Http\Controllers\NewsController;
 use App\Http\Controllers\NilaiPerusahaanController;
 use App\Http\Controllers\OrganisasiMahasiswaController;
 use App\Http\Controllers\PartnerController;
+use App\Http\Controllers\PimpinanController;
 use App\Http\Controllers\PmbSettingController;
 use App\Http\Controllers\PrestasiController;
 use App\Http\Controllers\ProfilController;
@@ -60,6 +61,8 @@ Route::controller(FrontendController::class)->group(function () {
     Route::get('/sambutan-rektor', 'sambutanDekan')->name('homepage.sambutan-rektor');
     Route::get('/sambutan-dekan', fn () => redirect()->route('homepage.sambutan-rektor', [], 301))->name('homepage.sambutan-dekan');
     Route::get('/visi-misi', 'visiMisi')->name('homepage.visi-misi');
+    Route::get('/profil-pimpinan', 'pimpinan')->name('homepage.pimpinan');
+    Route::get('/profil-pimpinan/{slug}', 'pimpinanDetail')->name('homepage.pimpinan.detail');
     Route::get('/sejarah', 'sejarah')->name('homepage.sejarah');
     Route::get('/organisasi', 'strukturOrganisasi')->name('homepage.struktur-organisasi');
     Route::get('/kurikulum', 'kurikulum')->name('homepage.kurikulum');
@@ -226,6 +229,10 @@ Route::middleware(['auth', 'checkrole'])->group(function () {
     Route::resource('admin-topbar', TopbarController::class)
         ->parameters(['admin-topbar' => 'topbar'])
         ->names('topbar');
+    Route::resource('admin-pimpinan', PimpinanController::class)
+        ->parameters(['admin-pimpinan' => 'pimpinan'])
+        ->names('pimpinan')
+        ->except('show');
     Route::resource('struktur-organisasi', StrukturOrganisasiController::class);
     Route::resource('partner', PartnerController::class);
     Route::resource('visimisi', VisiMisiController::class);

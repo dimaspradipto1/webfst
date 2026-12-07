@@ -1,0 +1,131 @@
+/* ═══════════════════════════════════════════════
+   PROFIL PIMPINAN — FST (maroon #9f1521 & kuning #FED802)
+═══════════════════════════════════════════════ */
+.pmp-section { padding: 64px 0 72px; background: #fff; }
+.pmp-group + .pmp-group { margin-top: 56px; }
+.pmp-group-head { text-align: center; margin-bottom: 28px; }
+.pmp-group-label {
+  display: inline-flex; align-items: center; gap: 8px;
+  padding: 6px 16px; border-radius: 999px;
+  background: #fdeaec; color: #9f1521;
+  font-size: 12px; font-weight: 800; letter-spacing: 1.4px; text-transform: uppercase;
+}
+.pmp-group-label::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: #FED802; box-shadow: 0 0 0 3px rgba(254,216,2,.3); }
+
+/* Kartu */
+.pmp-card {
+  height: 100%;
+  max-width: 330px; margin: 0 auto;
+  display: flex; flex-direction: column; align-items: center;
+  text-align: center;
+  padding: 14px 14px 22px;
+  border-radius: 20px;
+  background: #fff;
+  border: 1px solid #f1e3e5;
+  box-shadow: 0 6px 20px rgba(17, 24, 39, .05);
+  transition: transform .3s ease, box-shadow .3s ease, border-color .3s ease;
+}
+.pmp-card:hover { transform: translateY(-6px); box-shadow: 0 18px 40px rgba(159, 21, 33, .14); border-color: #f3c6cb; }
+
+.pmp-photo {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 9 / 15;
+  border-radius: 14px;
+  overflow: hidden;
+  background: linear-gradient(160deg, #b81a28, #6d0d16);
+  margin-bottom: 18px;
+}
+.pmp-photo img {
+  width: 100%; height: 100%;
+  object-fit: cover; object-position: top center;
+  display: block;
+  transition: transform .6s ease;
+}
+.pmp-card:hover .pmp-photo img { transform: scale(1.04); }
+.pmp-photo::after {          /* aksen kuning di pojok bawah */
+  content: ""; position: absolute; right: 0; bottom: 0;
+  width: 34%; height: 7px; background: #FED802;
+}
+.pmp-initial {
+  position: absolute; inset: 0;
+  display: grid; place-items: center;
+  color: rgba(255,255,255,.92);
+  font-size: 64px; font-weight: 800; letter-spacing: 2px;
+}
+.pmp-initial small { display: block; font-size: 12px; font-weight: 600; letter-spacing: 1px; color: rgba(255,255,255,.6); margin-top: 4px; text-align: center; }
+
+.pmp-name { font-size: 17px; font-weight: 800; color: #1f2937; line-height: 1.35; margin: 0 0 6px; }
+.pmp-jabatan { font-size: 14px; color: #4b5563; line-height: 1.5; margin: 0; }
+.pmp-unit { font-size: 13.5px; color: #6b7280; margin: 2px 0 0; }
+.pmp-btn {
+  margin-top: auto;
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 8px 20px; border-radius: 999px;
+  background: #9f1521; color: #fff; text-decoration: none;
+  font-weight: 700; font-size: 14px;
+  box-shadow: 0 6px 16px rgba(159,21,33,.25);
+  transition: background .2s, color .2s, transform .2s;
+}
+.pmp-btn:hover { background: #FED802; color: #3b0a0f; transform: translateY(-1px); }
+.pmp-body { display: flex; flex-direction: column; align-items: center; flex: 1; width: 100%; gap: 14px; }
+.pmp-body .pmp-text { flex: 1; }
+
+/* Detail */
+.pmp-detail { padding: 56px 0 64px; background: #fff; }
+.pmp-side { position: sticky; top: 100px; }
+.pmp-side .pmp-photo { margin-bottom: 16px; border: 3px solid #9f1521; border-radius: 18px; }
+.pmp-side-name { font-size: 18px; font-weight: 800; color: #1f2937; text-align: center; margin: 0 0 4px; }
+.pmp-side-jabatan { font-size: 14px; color: #6b7280; text-align: center; margin: 0; }
+
+.pmp-head-label { color: #9f1521; font-weight: 800; letter-spacing: 1.4px; text-transform: uppercase; font-size: 12px; }
+.pmp-head-name { font-size: clamp(24px, 3vw, 32px); font-weight: 800; color: #1f2937; margin: 6px 0 10px; line-height: 1.25; }
+.pmp-head-badge {
+  display: inline-flex; align-items: flex-start; gap: 8px;
+  padding: 8px 14px; border-radius: 12px;
+  background: #fff8d6; border: 1px solid #f5dd6b; color: #5c4a00;
+  font-weight: 600; font-size: 14px; line-height: 1.5;
+}
+.pmp-head-badge i { color: #9f1521; margin-top: 2px; }
+
+.pmp-profil { margin-top: 26px; padding-top: 22px; border-top: 1px solid #eef0f3; color: #334155; font-size: 15.5px; line-height: 1.85; }
+.pmp-profil h1, .pmp-profil h2, .pmp-profil h3, .pmp-profil h4, .pmp-profil h5, .pmp-profil h6,
+.pmp-profil p > strong:only-child {
+  display: block;
+  color: #9f1521; font-weight: 800; font-size: 17px;
+  margin: 22px 0 10px; padding-left: 12px; border-left: 4px solid #FED802; line-height: 1.4;
+}
+.pmp-profil > :first-child, .pmp-profil > p:first-child > strong:only-child { margin-top: 0; }
+.pmp-profil ul { list-style: none; padding-left: 4px; margin: 0 0 14px; }
+.pmp-profil ul li { position: relative; padding-left: 22px; margin-bottom: 6px; }
+.pmp-profil ul li::before {
+  content: ""; position: absolute; left: 2px; top: .72em;
+  width: 8px; height: 8px; border-radius: 2px; background: #9f1521; transform: rotate(45deg);
+}
+.pmp-profil ol { padding-left: 22px; }
+.pmp-profil table { width: 100%; border-collapse: collapse; margin-bottom: 14px; }
+.pmp-profil table td, .pmp-profil table th { border: 1px solid #e5e7eb; padding: 8px 10px; }
+.pmp-empty {
+  margin-top: 26px; padding: 28px; border-radius: 16px; text-align: center;
+  background: #f9fafb; border: 1px dashed #d1d5db; color: #6b7280;
+}
+.pmp-empty i { font-size: 30px; color: #9f1521; display: block; margin-bottom: 6px; }
+
+.pmp-others { margin-top: 56px; padding-top: 36px; border-top: 1px solid #eef0f3; }
+.pmp-others h3 { font-size: 20px; font-weight: 800; color: #1f2937; margin-bottom: 20px; }
+.pmp-mini { display: block; text-decoration: none; text-align: center; color: inherit; }
+.pmp-mini .pmp-photo { margin-bottom: 10px; border-radius: 12px; }
+.pmp-mini .pmp-photo::after { height: 5px; }
+.pmp-mini .pmp-initial { font-size: 34px; }
+.pmp-mini-name { font-size: 13px; font-weight: 700; color: #1f2937; line-height: 1.35; }
+.pmp-mini-jab { font-size: 12px; color: #6b7280; line-height: 1.4; margin-top: 2px; }
+.pmp-mini:hover .pmp-mini-name { color: #9f1521; }
+.pmp-mini:hover .pmp-photo img { transform: scale(1.05); }
+
+@media (max-width: 991.98px) {
+  .pmp-side { position: static; max-width: 360px; margin: 0 auto 10px; }
+}
+@media (max-width: 575.98px) {
+  .pmp-section { padding: 44px 0 52px; }
+  .pmp-name { font-size: 15.5px; }
+}
