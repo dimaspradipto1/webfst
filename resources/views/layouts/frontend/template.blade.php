@@ -15,6 +15,7 @@
   $isHome = request()->routeIs('homepage') || request()->routeIs('homepage.galeri');
 @endphp
 <head>
+  @include('layouts.frontend.partials.live-runtime')
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="referrer" content="strict-origin-when-cross-origin">
@@ -167,11 +168,12 @@
 <!-- ═══════════════════════════════════════════════
      MAIN CONTENT
 ═══════════════════════════════════════════════ -->
+<script>__live.enter();</script>
 <div id="frontend-live-content">
 @yield('content')
 </div>
 {{-- Salinan HTML konten dari server (sebelum diubah animasi) — pembanding live-sync --}}
-<script>window.__liveBaseHtml = document.getElementById('frontend-live-content').innerHTML;</script>
+<script>window.__liveBaseHtml = document.getElementById('frontend-live-content').innerHTML; __live.exit();</script>
 
 <!-- ═══════════════════════════════════════════════
      FOOTER
@@ -423,7 +425,12 @@
 </script>
 <script type="text/javascript" src="https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit" defer></script>
 
+{{-- Skrip halaman (dijalankan ulang otomatis saat konten diperbarui tanpa refresh) --}}
+<script>__live.enter();</script>
+<div id="frontend-live-scripts" hidden>
 @stack('scripts')
+</div>
+<script>__live.exit();</script>
 
 <!-- ═══════════════════════════════════════════════
      LIVE AUTO-SYNC ENGINE (UPDATE OTOMATIS DARI ADMIN TANPA RELOAD)
@@ -556,33 +563,49 @@
   // Bandingkan konten tanpa memperhitungkan spasi
   function normHtml(h) { return (h || '').replace(/\s+/g, ' ').trim(); }
   var baseContent = normHtml(window.__liveBaseHtml);
-  var pendingReload = false;
+  var pendingDoc = null;
 
-  // Sedang mengetik di formulir? → tunda muat ulang agar isian tidak hilang
+  // Sedang mengetik di formulir / popup terbuka? → tunda agar isian tidak hilang
   function userBusy() {
-    var a = document.activeElement;
-    if (a && (a.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))) return true;
-    return !!document.querySelector('.modal.show, .swal2-container');
+    var a = document.activeElement, root = document.getElementById('frontend-live-content');
+    if (a && root && root.contains(a) && (a.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))) return true;
+    return !!document.querySelector('#frontend-live-content .modal.show, .swal2-container');
   }
 
-  // Muat ulang halus: posisi gulir dipertahankan → semua animasi/slider berjalan lagi dari awal
-  function softReload() {
-    if (document.hidden || userBusy()) { pendingReload = true; return; }
-    pendingReload = false;
-    try { sessionStorage.setItem('webfst_live_scroll', JSON.stringify({ u: location.href, y: window.scrollY, t: Date.now() })); } catch (e) {}
-    location.reload();
+  // Tukar konten di tempat (tanpa refresh): matikan skrip lama → ganti HTML → jalankan ulang skrip halaman
+  function liveSwap(doc) {
+    if (document.hidden || userBusy()) { pendingDoc = doc; return; }
+    pendingDoc = null;
+    var cur = document.getElementById('frontend-live-content'), nc = doc.getElementById('frontend-live-content');
+    if (!cur || !nc) return;
+    var L = window.__live, y = window.scrollY;
+    var newScripts = doc.getElementById('frontend-live-scripts');
+
+    L.teardown();
+    cur.innerHTML = nc.innerHTML;
+
+    // Elemen AOS yang sudah terlihat langsung tampil (tanpa animasi muncul ulang)
+    [].forEach.call(cur.querySelectorAll('[data-aos]'), function (el) {
+      if (el.getBoundingClientRect().top < window.innerHeight) el.classList.add('aos-init', 'aos-animate');
+    });
+    window.scrollTo(0, y);
+
+    var scripts = [].slice.call(cur.querySelectorAll('script'))
+      .concat(newScripts ? [].slice.call(newScripts.querySelectorAll('script')) : []);
+    L.runScripts(scripts).then(function () {
+      L.enter();
+      try {
+        if (window.bootstrap && bootstrap.Carousel) {
+          [].forEach.call(cur.querySelectorAll('[data-bs-ride="carousel"]'), function (el) { bootstrap.Carousel.getOrCreateInstance(el).cycle(); });
+        }
+      } catch (e) {}
+      L.exit();
+      if (window.AOS && typeof AOS.refreshHard === 'function') AOS.refreshHard();
+      window.scrollTo(0, y);
+      document.dispatchEvent(new CustomEvent('live:updated'));
+    });
   }
-  document.addEventListener('focusout', function () { if (pendingReload) setTimeout(function () { if (pendingReload) softReload(); }, 1500); });
-  try {
-    var sc = JSON.parse(sessionStorage.getItem('webfst_live_scroll') || 'null');
-    sessionStorage.removeItem('webfst_live_scroll');
-    if (sc && sc.u === location.href && Date.now() - sc.t < 15000) {
-      if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
-      var toY = function () { window.scrollTo(0, sc.y); };
-      toY();
-      window.addEventListener('load', function () { toY(); setTimeout(toY, 300); });
-    }
-  } catch (e) {}
+  document.addEventListener('focusout', function () { if (pendingDoc) setTimeout(function () { if (pendingDoc) liveSwap(pendingDoc); }, 1500); });
 
   window.hotSwapFrontendContent = function() {
     if (isRefreshingDom) return;
@@ -603,14 +626,13 @@
         if (n && c && normHtml(n.innerHTML) !== normHtml(c.innerHTML)) c.innerHTML = n.innerHTML;
       });
 
-      // Konten: hanya bila halaman ini benar-benar berubah. Konten berisi animasi/slider berbasis
-      // JavaScript tidak bisa diganti innerHTML (skripnya tidak jalan lagi → beku), jadi dimuat ulang halus.
+      // Konten: hanya bila halaman ini benar-benar berubah → ditukar di tempat, animasi dijalankan ulang
       var newContent = doc.getElementById('frontend-live-content');
       if (!newContent) return;
       var fresh = normHtml(newContent.innerHTML);
       if (fresh === baseContent) return;
       baseContent = fresh;
-      softReload();
+      liveSwap(doc);
     })
     .catch(function() {})
     .finally(function() {
@@ -648,7 +670,7 @@
   // 2. Background Polling (/api/live-state) Every 2.5 Seconds
   function checkLiveState() {
     if (document.hidden) return;
-    if (pendingReload) { softReload(); return; }
+    if (pendingDoc) { liveSwap(pendingDoc); return; }
     fetch('{{ route("api.live-state") }}?t=' + Date.now(), { cache: 'no-store' })
       .then(function(r) { return r.json(); })
       .then(function(data) {
@@ -673,7 +695,7 @@
   setInterval(checkLiveState, 2500);
   document.addEventListener('visibilitychange', function() {
     if (document.hidden) return;
-    if (pendingReload) { softReload(); return; }
+    if (pendingDoc) { liveSwap(pendingDoc); return; }
     checkLiveState();
   });
   checkLiveState();
