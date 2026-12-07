@@ -170,6 +170,8 @@
 <div id="frontend-live-content">
 @yield('content')
 </div>
+{{-- Salinan HTML konten dari server (sebelum diubah animasi) — pembanding live-sync --}}
+<script>window.__liveBaseHtml = document.getElementById('frontend-live-content').innerHTML;</script>
 
 <!-- ═══════════════════════════════════════════════
      FOOTER
@@ -551,6 +553,37 @@
     }
   };
 
+  // Bandingkan konten tanpa memperhitungkan spasi
+  function normHtml(h) { return (h || '').replace(/\s+/g, ' ').trim(); }
+  var baseContent = normHtml(window.__liveBaseHtml);
+  var pendingReload = false;
+
+  // Sedang mengetik di formulir? → tunda muat ulang agar isian tidak hilang
+  function userBusy() {
+    var a = document.activeElement;
+    if (a && (a.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))) return true;
+    return !!document.querySelector('.modal.show, .swal2-container');
+  }
+
+  // Muat ulang halus: posisi gulir dipertahankan → semua animasi/slider berjalan lagi dari awal
+  function softReload() {
+    if (document.hidden || userBusy()) { pendingReload = true; return; }
+    pendingReload = false;
+    try { sessionStorage.setItem('webfst_live_scroll', JSON.stringify({ u: location.href, y: window.scrollY, t: Date.now() })); } catch (e) {}
+    location.reload();
+  }
+  document.addEventListener('focusout', function () { if (pendingReload) setTimeout(function () { if (pendingReload) softReload(); }, 1500); });
+  try {
+    var sc = JSON.parse(sessionStorage.getItem('webfst_live_scroll') || 'null');
+    sessionStorage.removeItem('webfst_live_scroll');
+    if (sc && sc.u === location.href && Date.now() - sc.t < 15000) {
+      if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+      var toY = function () { window.scrollTo(0, sc.y); };
+      toY();
+      window.addEventListener('load', function () { toY(); setTimeout(toY, 300); });
+    }
+  } catch (e) {}
+
   window.hotSwapFrontendContent = function() {
     if (isRefreshingDom) return;
     isRefreshingDom = true;
@@ -559,32 +592,25 @@
       headers: { 'X-Requested-With': 'LiveSync', 'Cache-Control': 'no-cache' },
       cache: 'no-store'
     })
-    .then(function(res) { return res.text(); })
+    .then(function(res) { return res.ok ? res.text() : null; })
     .then(function(html) {
-      var parser = new DOMParser();
-      var doc = parser.parseFromString(html, 'text/html');
+      if (!html) return;
+      var doc = new DOMParser().parseFromString(html, 'text/html');
 
-      var newNav = doc.querySelector('.navbar-main');
-      var curNav = document.querySelector('.navbar-main');
-      if (newNav && curNav) {
-        curNav.innerHTML = newNav.innerHTML;
-      }
+      // Navbar & footer: cukup ganti isinya bila berubah
+      [['.navbar-main'], ['.footer-main']].forEach(function (sel) {
+        var n = doc.querySelector(sel[0]), c = document.querySelector(sel[0]);
+        if (n && c && normHtml(n.innerHTML) !== normHtml(c.innerHTML)) c.innerHTML = n.innerHTML;
+      });
 
+      // Konten: hanya bila halaman ini benar-benar berubah. Konten berisi animasi/slider berbasis
+      // JavaScript tidak bisa diganti innerHTML (skripnya tidak jalan lagi → beku), jadi dimuat ulang halus.
       var newContent = doc.getElementById('frontend-live-content');
-      var curContent = document.getElementById('frontend-live-content');
-      if (newContent && curContent) {
-        curContent.innerHTML = newContent.innerHTML;
-      }
-
-      var newFooter = doc.querySelector('.footer-main');
-      var curFooter = document.querySelector('.footer-main');
-      if (newFooter && curFooter) {
-        curFooter.innerHTML = newFooter.innerHTML;
-      }
-
-      if (window.AOS && typeof window.AOS.refreshHard === 'function') {
-        window.AOS.refreshHard();
-      }
+      if (!newContent) return;
+      var fresh = normHtml(newContent.innerHTML);
+      if (fresh === baseContent) return;
+      baseContent = fresh;
+      softReload();
     })
     .catch(function() {})
     .finally(function() {
@@ -622,6 +648,7 @@
   // 2. Background Polling (/api/live-state) Every 2.5 Seconds
   function checkLiveState() {
     if (document.hidden) return;
+    if (pendingReload) { softReload(); return; }
     fetch('{{ route("api.live-state") }}?t=' + Date.now(), { cache: 'no-store' })
       .then(function(r) { return r.json(); })
       .then(function(data) {
@@ -645,7 +672,9 @@
 
   setInterval(checkLiveState, 2500);
   document.addEventListener('visibilitychange', function() {
-    if (!document.hidden) checkLiveState();
+    if (document.hidden) return;
+    if (pendingReload) { softReload(); return; }
+    checkLiveState();
   });
   checkLiveState();
 })();
