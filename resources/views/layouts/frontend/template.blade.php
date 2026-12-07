@@ -18,29 +18,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="referrer" content="strict-origin-when-cross-origin">
-  <title>@yield('title', 'Fakultas Sains dan Teknologi | Unggul, Profesional & Berintegritas')</title>
-  <meta name="description" content="@yield('meta_description', 'Portal Resmi Fakultas Sains dan Teknologi — Menyelenggarakan Pendidikan Tinggi Berkualitas, Riset Terapan, dan Pengabdian Masyarakat Berdaya Saing Global.')">
-  <meta name="keywords" content="@yield('meta_keywords', 'fakultas sains dan teknologi ibnu sina, uis, pmb uis, pendaftaran uis, kampus batam, perguruan tinggi batam, pendidikan tinggi, riset terpadu')">
-  <meta name="author" content="@yield('meta_author', 'Fakultas Sains dan Teknologi')">
-
-  <!-- Open Graph / Facebook / WhatsApp / Telegram Preview -->
-  <meta property="og:type" content="@yield('og_type', 'website')">
-  <meta property="og:url" content="{{ url()->current() }}">
-  <meta property="og:title" content="@yield('og_title', View::yieldContent('title', 'Fakultas Sains dan Teknologi | Unggul, Profesional & Berintegritas'))">
-  <meta property="og:description" content="@yield('og_description', View::yieldContent('meta_description', 'Portal Resmi Fakultas Sains dan Teknologi — Menyelenggarakan Pendidikan Tinggi Berkualitas, Riset Terapan, dan Pengabdian Masyarakat Berdaya Saing Global.'))">
-  <meta property="og:image" content="@yield('og_image', asset('assets/img/logouis.png'))">
-  <meta property="og:image:secure_url" content="@yield('og_image', asset('assets/img/logouis.png'))">
-  <meta property="og:image:width" content="@yield('og_image_width', '1200')">
-  <meta property="og:image:height" content="@yield('og_image_height', '630')">
-  <meta property="og:image:type" content="@yield('og_image_type', 'image/jpeg')">
-  <meta property="og:site_name" content="Fakultas Sains dan Teknologi">
-
-  <!-- Twitter / X Cards -->
-  <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:url" content="{{ url()->current() }}">
-  <meta name="twitter:title" content="@yield('og_title', View::yieldContent('title', 'Fakultas Sains dan Teknologi | Unggul, Profesional & Berintegritas'))">
-  <meta name="twitter:description" content="@yield('og_description', View::yieldContent('meta_description', 'Portal Resmi Fakultas Sains dan Teknologi — Menyelenggarakan Pendidikan Tinggi Berkualitas, Riset Terapan, dan Pengabdian Masyarakat Berdaya Saing Global.'))">
-  <meta name="twitter:image" content="@yield('og_image', asset('assets/img/logouis.png'))">
+  @include('layouts.frontend.partials.seo')
 
   <!-- Favicon -->
   <link rel="icon" type="image/png" href="{{ asset('assets/img/logouis.png') }}">

@@ -2,8 +2,8 @@
 
 @section('title', $news->title . ' — Fakultas Sains dan Teknologi')
 @section('meta_description', Str::limit($news->description ?? strip_tags($news->content), 160))
-@section('meta_keywords', 'berita uis, fakultas sains dan teknologi ibnu sina, ' . ($news->category ?? 'artikel kesehatan'))
-@section('meta_author', $news->user?->name ?? 'Admin UIS')
+@section('meta_keywords', 'berita fst uis, fakultas sains dan teknologi ibnu sina, ' . ($news->category ?? 'berita kampus'))
+@section('meta_author', $news->user?->name ?? 'Humas FST UIS')
 
 @php
   $ogImage = !empty($news->thumbnail) ? asset('storage/' . $news->thumbnail) : asset('assets/img/logouis.png');
@@ -31,6 +31,25 @@
 @section('og_image_width', $ogWidth)
 @section('og_image_height', $ogHeight)
 @section('og_image_type', $ogType)
+@section('article_published', optional($news->published_at ?? $news->created_at)->toAtomString())
+@section('article_modified', optional($news->updated_at)->toAtomString())
+@section('article_section', $news->category ?? 'Berita')
+@push('schema')
+<script type="application/ld+json">{!! json_encode(array_filter([
+  '@context' => 'https://schema.org',
+  '@type' => 'NewsArticle',
+  'mainEntityOfPage' => ['@type' => 'WebPage', '@id' => url()->current()],
+  'headline' => \Illuminate\Support\Str::limit($news->title, 110, ''),
+  'description' => \Illuminate\Support\Str::limit(trim(strip_tags(html_entity_decode($news->description ?: $news->content))), 160),
+  'image' => [$ogImage],
+  'datePublished' => optional($news->published_at ?? $news->created_at)->toAtomString(),
+  'dateModified' => optional($news->updated_at)->toAtomString(),
+  'articleSection' => $news->category,
+  'inLanguage' => 'id-ID',
+  'author' => ['@type' => 'Organization', 'name' => $news->user?->name ?? 'Humas FST UIS', 'url' => route('homepage')],
+  'publisher' => ['@id' => route('homepage').'#organization'],
+]), JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG) !!}</script>
+@endpush
 
 @section('content')
 

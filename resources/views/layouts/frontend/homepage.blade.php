@@ -1,7 +1,8 @@
 @extends('layouts.frontend.template')
 
-@section('title', 'Fakultas Sains dan Teknologi — Unggul, Profesional & Berintegritas')
-@section('meta_description', 'Portal Resmi Fakultas Sains dan Teknologi — Mewujudkan Perguruan Tinggi Terkemuka Berdaya Saing Global, Inovatif, dan Berakhlak Mulia.')
+@section('title', 'Fakultas Sains dan Teknologi Universitas Ibnu Sina Batam | FST UIS')
+@section('meta_description', 'Website resmi FST Universitas Ibnu Sina Batam: Teknik Informatika, Sistem Informasi, Teknik Industri, Teknik Logistik & Teknik Perkapalan. Info PMB, berita, dan prestasi.')
+@section('meta_keywords', 'fakultas sains dan teknologi, fst uis, universitas ibnu sina batam, kampus teknik batam, teknik informatika batam, sistem informasi batam, teknik industri batam, teknik logistik, teknik perkapalan, pmb uis')
 
 @section('content')
 @php

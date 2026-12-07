@@ -4,6 +4,21 @@
 @section('meta_description', Str::limit(strip_tags(html_entity_decode($layanan->deskripsi ?? '')), 160))
 @section('meta_keywords', 'fst, ' . strtolower($layanan->judul) . ', fakultas sains dan teknologi')
 
+@push('schema')
+<script type="application/ld+json">{!! json_encode(array_filter([
+  '@context' => 'https://schema.org',
+  '@type' => 'EducationalOccupationalProgram',
+  'name' => $layanan->judul,
+  'url' => url()->current(),
+  'description' => \Illuminate\Support\Str::limit(trim(strip_tags(html_entity_decode($layanan->deskripsi ?? ''))), 300) ?: null,
+  'educationalCredentialAwarded' => $layanan->gelar ?: null,
+  'educationalProgramMode' => 'full-time',
+  'timeToComplete' => $layanan->masa_studi ?: null,
+  'inLanguage' => 'id-ID',
+  'provider' => ['@id' => route('homepage').'#organization'],
+]), JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG) !!}</script>
+@endpush
+
 @section('content')
 @php
   $layananKami = !empty($layanan->layanan_kami) ? $layanan->layanan_kami : \App\Models\Layanan::defaultLayananKami();

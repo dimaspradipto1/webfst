@@ -37,6 +37,7 @@ use App\Http\Controllers\PublikasiController;
 use App\Http\Controllers\PusatInformasiHumasController;
 use App\Http\Controllers\SambutanDekanController;
 use App\Http\Controllers\SaranaController;
+use App\Http\Controllers\SeoController;
 use App\Http\Controllers\SocialMediaController;
 use App\Http\Controllers\StrukturOrganisasiController;
 use App\Http\Controllers\TemplateDokumenController;
@@ -55,6 +56,10 @@ use Illuminate\Support\Facades\Route;
 | Frontend / Public Routes — FST (Fakultas Sains dan Teknologi)
 |--------------------------------------------------------------------------
 */
+// SEO: sitemap & robots dinamis
+Route::get('/sitemap.xml', [SeoController::class, 'sitemap'])->name('seo.sitemap');
+Route::get('/robots.txt', [SeoController::class, 'robots'])->name('seo.robots');
+
 Route::controller(FrontendController::class)->group(function () {
     Route::get('/', 'homepage')->name('homepage');
     Route::get('/tentang', 'tentang')->name('homepage.tentang');

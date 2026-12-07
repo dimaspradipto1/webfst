@@ -1,8 +1,24 @@
 @extends('layouts.frontend.template')
 
 @section('title', $pimpinan->nama.' — Profil Pimpinan FST UIS')
-@section('meta_description', \Illuminate\Support\Str::limit($pimpinan->nama.' — '.str_replace("\n", ' ', $pimpinan->jabatan).'. '.strip_tags((string) $pimpinan->profil), 155))
+@section('meta_description', 'Profil '.$pimpinan->nama.', '.trim(preg_replace('/\s+/', ' ', $pimpinan->jabatan)).' — Fakultas Sains dan Teknologi Universitas Ibnu Sina Batam: riwayat pendidikan, pengalaman kerja, dan organisasi.')
 @section('og_image', $pimpinan->foto_url ?? asset('assets/img/logouis.png'))
+
+@push('schema')
+<script type="application/ld+json">{!! json_encode([
+  '@context' => 'https://schema.org',
+  '@type' => 'ProfilePage',
+  'url' => url()->current(),
+  'mainEntity' => array_filter([
+    '@type' => 'Person',
+    'name' => $pimpinan->nama,
+    'jobTitle' => trim(preg_replace('/\s+/', ' ', $pimpinan->jabatan)),
+    'image' => $pimpinan->foto_url,
+    'worksFor' => ['@id' => route('homepage').'#organization'],
+    'description' => \Illuminate\Support\Str::limit(trim(preg_replace('/\s+/', ' ', strip_tags((string) $pimpinan->profil))), 200) ?: null,
+  ]),
+], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG) !!}</script>
+@endpush
 
 @section('content')
 

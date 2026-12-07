@@ -4,6 +4,20 @@
 @section('meta_description', 'Temukan jawaban cepat atas pertanyaan seputar fakultas, program studi, PMB, fasilitas kampus, dan akreditasi UIS Batam.')
 @section('meta_keywords', 'faq uis, tanya jawab fakultas sains dan teknologi ibnu sina, pmb uis batam, pendaftaran mahasiswa baru, akreditasi uis batam')
 
+@push('schema')
+@if(isset($faqs) && $faqs->count())
+<script type="application/ld+json">{!! json_encode([
+  '@context' => 'https://schema.org',
+  '@type' => 'FAQPage',
+  'mainEntity' => $faqs->map(fn ($f) => [
+    '@type' => 'Question',
+    'name' => trim(strip_tags(html_entity_decode($f->question))),
+    'acceptedAnswer' => ['@type' => 'Answer', 'text' => trim(strip_tags(html_entity_decode($f->answer)))],
+  ])->values()->all(),
+], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG) !!}</script>
+@endif
+@endpush
+
 @section('content')
 @php
   $cleanWa = $cleanWa ?? '';
