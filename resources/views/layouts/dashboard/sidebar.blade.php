@@ -16,6 +16,7 @@
               $isAdmin = $currentUser?->isAdmin();
               $isPenulis = $currentUser?->hasExactRole('penulis');
               $isOrganisasi = $currentUser?->hasExactRole('organisasi');
+              $isLaboran = $currentUser?->hasExactRole('laboran');
           @endphp
 
           @if($isAdmin)
@@ -205,6 +206,31 @@
             <a class="nav-link {{ Route::is('organisasi-mahasiswa.*') ? '' : 'collapsed' }}" href="{{ route('organisasi-mahasiswa.index') }}">
               <i class="bi bi-people-fill"></i><span>Organisasi Mahasiswa</span>
             </a>
+          </li>
+          @endif
+
+          @if($isAdmin || $isLaboran)
+          <!-- 6a. Laboratorium (jadwal, inventaris, peminjaman) -->
+          @php $labMenunggu = \App\Http\Controllers\LaboratoriumController::jumlahMenunggu(); @endphp
+          <li class="nav-item">
+              <a class="nav-link {{ Route::is('lab.*') ? '' : 'collapsed' }}" data-bs-target="#lab-nav" data-bs-toggle="collapse" href="#">
+                  <i class="bi bi-pc-display"></i><span>Laboratorium</span>
+                  @if($labMenunggu)<span class="badge rounded-pill ms-2" style="background:#9f1521;font-size:10px">{{ $labMenunggu }}</span>@endif
+                  <i class="bi bi-chevron-down ms-auto"></i>
+              </a>
+              <ul id="lab-nav" class="nav-content collapse {{ Route::is('lab.*') ? 'show' : '' }}" data-bs-parent="#sidebar-nav">
+                  <li>
+                      <a href="{{ route('lab.index') }}" class="{{ Route::is('lab.index', 'lab.edit', 'lab.jadwal', 'lab.inventaris') ? 'active' : '' }}">
+                          <i class="bi bi-circle"></i><span>Daftar Laboratorium</span>
+                      </a>
+                  </li>
+                  <li>
+                      <a href="{{ route('lab.peminjaman') }}" class="{{ Route::is('lab.peminjaman*') ? 'active' : '' }}">
+                          <i class="bi bi-circle"></i><span>Peminjaman Ruang</span>
+                          @if($labMenunggu)<span class="badge rounded-pill ms-auto" style="background:#FED802;color:#3b2a00;font-size:10px">{{ $labMenunggu }} baru</span>@endif
+                      </a>
+                  </li>
+              </ul>
           </li>
           @endif
 

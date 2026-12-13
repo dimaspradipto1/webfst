@@ -10,6 +10,7 @@
 
 @push('styles')
 <link rel="stylesheet" href="{{ asset('frontend/css/tech-lab.css') }}?v={{ filemtime(public_path('frontend/css/tech-lab.css')) }}">
+<link rel="stylesheet" href="{{ asset('frontend/css/lab.css') }}?v={{ filemtime(public_path('frontend/css/lab.css')) }}">
 <style>
   .fd-hero { padding: 64px 0 76px; }
   .fd-crumb { display: flex; flex-wrap: wrap; gap: 8px; font-size: 13px; margin-bottom: 26px; color: rgba(255,255,255,.55); }
@@ -79,6 +80,10 @@
   .fd-lb .lb-prev { left: 20px; top: 50%; margin-top: -25px; }
   .fd-lb .lb-next { right: 20px; top: 50%; margin-top: -25px; }
 
+  .fd-cta { display: inline-flex; align-items: center; gap: 8px; padding: 11px 20px; border-radius: 999px; font-weight: 700; font-size: 14.5px; text-decoration: none; background: var(--uis-yellow, #fed802); color: #2b2100; box-shadow: 0 8px 20px rgba(254,216,2,.25); transition: transform .2s; }
+  .fd-cta:hover { transform: translateY(-2px); color: #2b2100; }
+  .fd-cta.ghost { background: rgba(255,255,255,.08); color: #fff; border: 1px solid rgba(255,255,255,.25); box-shadow: none; }
+  .fd-cta.ghost:hover { color: var(--uis-yellow, #fed802); }
   @media (max-width: 991.98px) {
     .fd-frame { transform: none; margin-top: 10px; }
     .fd-side { position: static; }
@@ -114,8 +119,15 @@
         <div class="fd-meta">
           <span class="tech-status">Aktif digunakan</span>
           <span><i class="bi bi-images"></i> {{ $sarana->images->count() }} foto</span>
-          <span><i class="bi bi-building"></i> Fakultas Sains dan Teknologi</span>
+          @if($sarana->kapasitas)<span><i class="bi bi-people"></i> {{ $sarana->kapasitas }} orang</span>@endif
+          @if($sarana->lokasi)<span><i class="bi bi-geo-alt"></i> {{ $sarana->lokasi }}</span>@else<span><i class="bi bi-building"></i> Fakultas Sains dan Teknologi</span>@endif
         </div>
+        @if($sarana->bisa_dipinjam)
+          <div class="d-flex flex-wrap gap-2 mt-4">
+            <a href="#pinjam" class="fd-cta"><i class="bi bi-calendar-plus"></i> Ajukan Peminjaman</a>
+            <a href="#jadwal" class="fd-cta ghost"><i class="bi bi-calendar-week"></i> Lihat Jadwal</a>
+          </div>
+        @endif
       </div>
       <div class="col-lg-6" data-aos="fade-left">
         <div class="fd-frame-wrap">
@@ -149,6 +161,8 @@
           </div>
         </div>
 
+        @include('layouts.frontend.partials.lab-detail-panels')
+
         <div class="fd-panel" data-aos="fade-up" id="galeri">
           <h2 class="fd-h"><i class="bi bi-images"></i> Galeri Foto <small>{{ $sarana->images->count() }} foto</small></h2>
           @if($sarana->images->count())
@@ -168,6 +182,7 @@
 
       <div class="col-lg-4">
         <aside class="fd-side">
+          @include('layouts.frontend.partials.lab-info-card')
           <div class="fd-panel" style="padding: 24px;">
             <h2 class="fd-h" style="font-size: 17px; margin-bottom: 12px;"><i class="bi bi-grid-3x3-gap-fill"></i> Fasilitas Lainnya</h2>
             @forelse($others as $o)

@@ -35,12 +35,13 @@ class UserController extends Controller
     {
         $roles = is_array($request->roles) ? implode(',', array_filter($request->roles)) : $request->roles;
 
-        User::create([
+        $user = User::create([
             'name' => $request->name,
             'email' => $request->email,
             'password' => Hash::make($request->password),
             'roles' => $roles ?: 'user',
         ]);
+        $this->syncLab($request, $user);
 
         alert()->success('Berhasil!', 'Pengguna berhasil ditambahkan.');
 
@@ -74,10 +75,20 @@ class UserController extends Controller
         }
 
         $user->update($data);
+        $this->syncLab($request, $user);
 
         alert()->success('Berhasil!', 'Data pengguna berhasil diperbarui.');
 
         return redirect()->route('user.index');
+    }
+
+    /** Lab yang dikelola akun laboran (dikosongkan bila peran laboran dicabut) */
+    private function syncLab(UserRequest $request, User $user): void
+    {
+        $ids = in_array('laboran', (array) $request->roles, true)
+            ? \App\Models\Sarana::whereIn('id', array_map('intval', (array) $request->input('laboratorium', [])))->pluck('id')->all()
+            : [];
+        $user->laboratorium()->sync($ids);
     }
 
     /**

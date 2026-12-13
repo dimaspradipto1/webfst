@@ -40,6 +40,10 @@ class Checkrole
             $allowedPatterns[] = 'organisasi-mahasiswa.*';
         }
 
+        if ($user->hasExactRole('laboran')) {
+            $allowedPatterns[] = 'lab.*';
+        }
+
         $isAllowed = false;
         foreach ($allowedPatterns as $pattern) {
             if ($request->routeIs($pattern)) {
@@ -49,6 +53,9 @@ class Checkrole
         }
 
         if (! $isAllowed) {
+            if ($user->hasExactRole('laboran') && ! $user->hasExactRole('penulis') && ! $user->hasExactRole('organisasi')) {
+                return redirect()->route('lab.index')->with('error', 'Akses dibatasi. Akun Anda hanya memiliki izin untuk mengelola Laboratorium.');
+            }
             if ($user->hasExactRole('organisasi') && ! $user->hasExactRole('penulis')) {
                 return redirect()->route('organisasi-mahasiswa.index')->with('error', 'Akses dibatasi. Akun Anda hanya memiliki izin untuk mengelola Organisasi Mahasiswa.');
             }

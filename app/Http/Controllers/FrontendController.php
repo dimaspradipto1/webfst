@@ -1135,6 +1135,18 @@ class FrontendController extends Controller
 
         $position = Sarana::where('is_active', true)->where('urutan', '<', $sarana->urutan)->count() + 1;
 
-        return view('layouts.frontend.fasilitas-detail', compact('sarana', 'others', 'position'));
+        // Modul Laboratorium: jadwal semester berjalan, pemakaian terdekat, spesifikasi & tata tertib
+        $kal = \App\Models\KalenderAkademik::berjalan();
+        $sem = $kal?->semesterSekarang() ?? 1;
+        $jadwal = $kal ? $sarana->jadwal()->where('kalender_akademik_id', $kal->id)->where('semester', $sem)->get() : collect();
+        $today = now(\App\Models\KalenderAkademik::TZ)->toDateString();
+        $pemakaian = $sarana->peminjaman()->where('status', 'disetujui')
+            ->whereDate('tanggal', '>=', $today)->whereDate('tanggal', '<=', now(\App\Models\KalenderAkademik::TZ)->addDays(14)->toDateString())
+            ->orderBy('tanggal')->orderBy('jam_mulai')->get(['tanggal', 'jam_mulai', 'jam_selesai', 'keperluan', 'jumlah_peserta']);
+        $inventaris = $sarana->inventaris()->where('tampil_publik', true)->get()->groupBy('kategori');
+        $tataTertib = collect(preg_split('/\r\n|\r|\n/', (string) $sarana->tata_tertib))
+            ->map(fn ($l) => trim(preg_replace('/^\s*(\d+[.)]|[-*•])\s*/u', '', $l)))->filter()->values();
+
+        return view('layouts.frontend.fasilitas-detail', compact('sarana', 'others', 'position', 'kal', 'sem', 'jadwal', 'pemakaian', 'inventaris', 'tataTertib'));
     }
 }

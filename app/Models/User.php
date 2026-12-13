@@ -108,4 +108,15 @@ class User extends Authenticatable
     {
         return in_array('organisasi', $this->roles_array);
     }
+
+    public function isLaboran(): bool
+    {
+        return in_array('laboran', $this->roles_array);
+    }
+
+    /** Laboratorium yang ditugaskan kepada akun laboran */
+    public function laboratorium(): \Illuminate\Database\Eloquent\Relations\BelongsToMany
+    {
+        return $this->belongsToMany(Sarana::class, 'sarana_user');
+    }
 }

@@ -37,6 +37,8 @@ use App\Http\Controllers\PublikasiController;
 use App\Http\Controllers\PusatInformasiHumasController;
 use App\Http\Controllers\SambutanDekanController;
 use App\Http\Controllers\SaranaController;
+use App\Http\Controllers\LaboratoriumController;
+use App\Http\Controllers\LabPublikController;
 use App\Http\Controllers\SeoController;
 use App\Http\Controllers\StaffController;
 use App\Http\Controllers\EDokumenController;
@@ -131,6 +133,16 @@ Route::controller(InformasiController::class)->group(function () {
 Route::get('/e-dokumen', [EDokumenController::class, 'publik'])->name('homepage.e-dokumen');
 Route::get('/e-dokumen/{dokumen}/buka', [EDokumenController::class, 'buka'])->whereNumber('dokumen')->name('homepage.e-dokumen.buka');
 
+// Laboratorium: ketersediaan, peminjaman ruang & pelacakan tiket (publik)
+Route::controller(LabPublikController::class)->group(function () {
+    Route::get('/fasilitas/{slug}/ketersediaan', 'ketersediaan')->name('homepage.lab.ketersediaan')->middleware('throttle:60,1');
+    Route::post('/fasilitas/{slug}/pinjam', 'pinjam')->name('homepage.lab.pinjam')->middleware('throttle:5,10');
+    Route::get('/peminjaman-lab', 'cek')->name('homepage.lab.cek');
+    Route::post('/peminjaman-lab/cek', 'verifikasi')->name('homepage.lab.verifikasi')->middleware('throttle:10,1');
+    Route::get('/peminjaman-lab/{kode}', 'tiket')->name('homepage.lab.tiket')->where('kode', '[A-Za-z0-9\-]+');
+    Route::post('/peminjaman-lab/{kode}/batal', 'batal')->name('homepage.lab.batal')->middleware('throttle:10,1')->where('kode', '[A-Za-z0-9\-]+');
+});
+
 Route::controller(AuthController::class)->group(function () {
     Route::get('/login', 'login')->name('login');
     Route::post('/loginproses', 'loginproses')->name('loginproses');
@@ -167,6 +179,26 @@ Route::middleware(['auth', 'checkrole'])->group(function () {
 
     // Pengumuman & Agenda
     // Portal: E-Dokumen
+    // Laboratorium (admin & laboran)
+    Route::controller(LaboratoriumController::class)->prefix('admin-laboratorium')->name('lab.')->group(function () {
+        Route::get('/', 'index')->name('index');
+        Route::get('peminjaman', 'peminjaman')->name('peminjaman');
+        Route::get('peminjaman/{peminjaman}', 'showPeminjaman')->name('peminjaman.show');
+        Route::patch('peminjaman/{peminjaman}/status', 'statusPeminjaman')->name('peminjaman.status');
+        Route::delete('peminjaman/{peminjaman}', 'destroyPeminjaman')->name('peminjaman.destroy');
+        Route::get('{sarana}/pengaturan', 'edit')->name('edit');
+        Route::put('{sarana}/pengaturan', 'update')->name('update');
+        Route::get('{sarana}/jadwal', 'jadwal')->name('jadwal');
+        Route::post('{sarana}/jadwal', 'storeJadwal')->name('jadwal.store');
+        Route::post('{sarana}/jadwal/salin', 'salinJadwal')->name('jadwal.salin');
+        Route::put('{sarana}/jadwal/{jadwal}', 'updateJadwal')->name('jadwal.update');
+        Route::delete('{sarana}/jadwal/{jadwal}', 'destroyJadwal')->name('jadwal.destroy');
+        Route::get('{sarana}/inventaris', 'inventaris')->name('inventaris');
+        Route::post('{sarana}/inventaris', 'storeInventaris')->name('inventaris.store');
+        Route::put('{sarana}/inventaris/{inventaris}', 'updateInventaris')->name('inventaris.update');
+        Route::delete('{sarana}/inventaris/{inventaris}', 'destroyInventaris')->name('inventaris.destroy');
+    });
+
     Route::patch('admin-e-dokumen/{dokumen}/aktif', [EDokumenController::class, 'toggle'])->name('e-dokumen.toggle');
     Route::resource('admin-e-dokumen', EDokumenController::class)
         ->parameters(['admin-e-dokumen' => 'dokumen'])->names('e-dokumen')->except('show');

@@ -155,6 +155,9 @@
                                 </div>
                                 <span class="badge text-white" style="background:#046B26;">Kelola Organisasi Mahasiswa</span>
                             </div>
+
+                            {{-- Pengelola Laboratorium --}}
+                            @include('pages.user._role-laboran')
                         </div>
 
                         @error('roles')
