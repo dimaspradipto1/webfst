@@ -32,6 +32,7 @@
           <li><a href="{{ route('homepage.tentang') }}"><i class="bi bi-chevron-right"></i> Tentang FST</a></li>
           <li><a href="{{ route('homepage.humas') }}"><i class="bi bi-chevron-right"></i> Layanan Humas</a></li>
           <li><a href="{{ route('homepage.kontak') }}"><i class="bi bi-chevron-right"></i> Hubungi Kami</a></li>
+          <li><a href="{{ route('homepage.saran') }}"><i class="bi bi-chevron-right"></i> Saran &amp; Masukan</a></li>
         </ul>
       </div>
 

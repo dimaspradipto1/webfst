@@ -44,6 +44,10 @@ class Checkrole
             $allowedPatterns[] = 'lab.*';
         }
 
+        if ($user->bisaKelolaSaran()) {
+            $allowedPatterns[] = 'saran.*';
+        }
+
         $isAllowed = false;
         foreach ($allowedPatterns as $pattern) {
             if ($request->routeIs($pattern)) {
@@ -53,6 +57,9 @@ class Checkrole
         }
 
         if (! $isAllowed) {
+            if (($user->hasExactRole('saran') || $user->hasExactRole('prodi')) && ! $user->hasExactRole('laboran') && ! $user->hasExactRole('penulis') && ! $user->hasExactRole('organisasi')) {
+                return redirect()->route('saran.index')->with('error', 'Akses dibatasi. Akun Anda hanya memiliki izin untuk mengelola Saran & Masukan.');
+            }
             if ($user->hasExactRole('laboran') && ! $user->hasExactRole('penulis') && ! $user->hasExactRole('organisasi')) {
                 return redirect()->route('lab.index')->with('error', 'Akses dibatasi. Akun Anda hanya memiliki izin untuk mengelola Laboratorium.');
             }

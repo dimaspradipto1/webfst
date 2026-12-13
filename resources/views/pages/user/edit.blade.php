@@ -122,6 +122,7 @@
 
                             {{-- Pengelola Laboratorium --}}
                             @include('pages.user._role-laboran')
+                            @include('pages.user._role-saran')
                         </div>
 
                         @error('roles')

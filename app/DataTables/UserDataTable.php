@@ -25,7 +25,7 @@ class UserDataTable extends DataTable
             ->addColumn('name', fn ($item) => e($item->name))
             ->addColumn('email', fn ($item) => e($item->email))
             ->addColumn('roles', function ($item) {
-                $roles = array_filter($item->roles_array, fn ($r) => in_array($r, ['admin', 'penulis', 'organisasi', 'laboran']));
+                $roles = array_filter($item->roles_array, fn ($r) => in_array($r, ['admin', 'penulis', 'organisasi', 'laboran', 'saran', 'prodi']));
                 $html = '<div class="d-flex flex-wrap gap-1 justify-content-center">';
                 foreach ($roles as $r) {
                     $badge = match ($r) {
@@ -33,6 +33,8 @@ class UserDataTable extends DataTable
                         'penulis' => ['label' => 'Penulis Berita', 'class' => 'bg-warning text-dark',  'style' => ''],
                         'organisasi' => ['label' => 'Organisasi',     'class' => 'text-white',            'style' => 'background:#9f1521;'],
                         'laboran' => ['label' => 'Laboran',        'class' => 'text-white',            'style' => 'background:#046B26;'],
+                        'saran' => ['label' => 'Pengelola Saran', 'class' => 'text-dark', 'style' => 'background:#FED802;'],
+                        'prodi' => ['label' => 'Pengelola Prodi', 'class' => 'text-white', 'style' => 'background:#6b0f17;'],
                         default => ['label' => ucfirst($r),      'class' => 'bg-secondary text-white', 'style' => ''],
                     };
                     $html .= '<span class="badge rounded-pill '.$badge['class'].'" style="'.$badge['style'].'">'.$badge['label'].'</span>';

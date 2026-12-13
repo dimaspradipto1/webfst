@@ -55,6 +55,7 @@ class SeoController extends Controller
             'homepage.e-dokumen' => ['monthly', '0.6'],
             'homepage.humas' => ['monthly', '0.4'],
             'homepage.kontak' => ['yearly', '0.7'],
+            'homepage.saran' => ['weekly', '0.6'],
         ];
         foreach ($static as $name => [$freq, $prio]) {
             if (Route::has($name)) {

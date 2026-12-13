@@ -39,6 +39,8 @@ use App\Http\Controllers\SambutanDekanController;
 use App\Http\Controllers\SaranaController;
 use App\Http\Controllers\LaboratoriumController;
 use App\Http\Controllers\LabPublikController;
+use App\Http\Controllers\SaranController;
+use App\Http\Controllers\SaranPublikController;
 use App\Http\Controllers\SeoController;
 use App\Http\Controllers\StaffController;
 use App\Http\Controllers\EDokumenController;
@@ -143,6 +145,17 @@ Route::controller(LabPublikController::class)->group(function () {
     Route::post('/peminjaman-lab/{kode}/batal', 'batal')->name('homepage.lab.batal')->middleware('throttle:10,1')->where('kode', '[A-Za-z0-9\-]+');
 });
 
+// Saran & Masukan: kirim (boleh anonim), lacak dengan kode + PIN, penilaian (publik)
+Route::controller(SaranPublikController::class)->group(function () {
+    Route::get('/saran', 'index')->name('homepage.saran');
+    Route::post('/saran', 'store')->name('homepage.saran.store')->middleware('throttle:3,10');
+    Route::get('/saran/captcha', 'captchaRefresh')->name('homepage.saran.captcha')->middleware('throttle:20,1');
+    Route::get('/saran/lacak', 'lacak')->name('homepage.saran.lacak');
+    Route::post('/saran/lacak', 'verifikasi')->name('homepage.saran.verifikasi')->middleware('throttle:10,1');
+    Route::get('/saran/tiket/{kode}', 'tiket')->name('homepage.saran.tiket')->where('kode', '[A-Za-z0-9\-]+');
+    Route::post('/saran/tiket/{kode}/nilai', 'nilai')->name('homepage.saran.nilai')->middleware('throttle:10,1')->where('kode', '[A-Za-z0-9\-]+');
+});
+
 Route::controller(AuthController::class)->group(function () {
     Route::get('/login', 'login')->name('login');
     Route::post('/loginproses', 'loginproses')->name('loginproses');
@@ -197,6 +210,17 @@ Route::middleware(['auth', 'checkrole'])->group(function () {
         Route::post('{sarana}/inventaris', 'storeInventaris')->name('inventaris.store');
         Route::put('{sarana}/inventaris/{inventaris}', 'updateInventaris')->name('inventaris.update');
         Route::delete('{sarana}/inventaris/{inventaris}', 'destroyInventaris')->name('inventaris.destroy');
+    });
+
+    // Saran & Masukan (admin, pengelola saran, pengelola prodi, laboran — sesuai unit)
+    Route::controller(SaranController::class)->prefix('admin-saran')->name('saran.')->group(function () {
+        Route::get('/', 'index')->name('index');
+        Route::get('rekap', 'rekap')->name('rekap');
+        Route::get('{saran}', 'show')->whereNumber('saran')->name('show');
+        Route::patch('{saran}', 'update')->whereNumber('saran')->name('update');
+        Route::patch('{saran}/disposisi', 'disposisi')->whereNumber('saran')->name('disposisi');
+        Route::get('{saran}/lampiran', 'lampiran')->whereNumber('saran')->name('lampiran');
+        Route::delete('{saran}', 'destroy')->whereNumber('saran')->name('destroy');
     });
 
     Route::patch('admin-e-dokumen/{dokumen}/aktif', [EDokumenController::class, 'toggle'])->name('e-dokumen.toggle');

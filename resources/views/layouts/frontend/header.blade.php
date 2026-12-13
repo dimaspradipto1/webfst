@@ -201,6 +201,7 @@
             <li><a class="dropdown-item dropdown-item-custom" href="{{ route('homepage.agenda') }}"><i class="bi bi-calendar-event"></i> Agenda</a></li>
             <li><a class="dropdown-item dropdown-item-custom" href="{{ route('homepage.news') }}"><i class="bi bi-card-text"></i> Artikel</a></li>
             <li><a class="dropdown-item dropdown-item-custom" href="{{ route('homepage.faq') }}"><i class="bi bi-question-circle"></i> FAQ Informasi</a></li>
+            <li><a class="dropdown-item dropdown-item-custom {{ request()->routeIs('homepage.saran*') ? 'active' : '' }}" href="{{ route('homepage.saran') }}"><i class="bi bi-chat-square-heart"></i> Saran &amp; Masukan</a></li>
           </ul>
         </li>
         @endif

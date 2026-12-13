@@ -544,13 +544,16 @@
           <div class="text-muted" style="line-height: 1.85; text-align: justify; font-size: 14.5px;">
             {!! $layanan->deskripsi !!}
           </div>
-          @if(!empty($layanan->link))
-            <div class="mt-3">
+          <div class="mt-3 d-flex flex-wrap gap-2">
+            @if(!empty($layanan->link))
               <a href="{{ $layanan->link }}" target="_blank" rel="noopener noreferrer" class="btn btn-sm rounded-pill px-3 fw-semibold text-white" style="background: var(--uis-purple, #9f1521);">
                 <i class="bi bi-globe me-1"></i> Kunjungi Portal Prodi
               </a>
-            </div>
-          @endif
+            @endif
+            <a href="{{ route('homepage.saran', ['tujuan' => 'prodi', 'unit' => $layanan->slug]) }}#kirim" class="btn btn-sm rounded-pill px-3 fw-semibold" style="border: 1.5px solid var(--uis-purple, #9f1521); color: var(--uis-purple, #9f1521);">
+              <i class="bi bi-chat-square-heart me-1"></i> Beri Saran untuk Prodi
+            </a>
+          </div>
         </div>
       </div>
     </div>

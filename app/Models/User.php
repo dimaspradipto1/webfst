@@ -119,4 +119,16 @@ class User extends Authenticatable
     {
         return $this->belongsToMany(Sarana::class, 'sarana_user');
     }
+
+    /** Program studi yang dikelola (role "prodi": kotak saran prodi) */
+    public function prodiKelolaan(): \Illuminate\Database\Eloquent\Relations\BelongsToMany
+    {
+        return $this->belongsToMany(Layanan::class, 'layanan_user');
+    }
+
+    /** Akun yang dapat membuka kotak Saran & Masukan */
+    public function bisaKelolaSaran(): bool
+    {
+        return $this->isAdmin() || $this->hasExactRole('saran') || $this->hasExactRole('prodi') || $this->hasExactRole('laboran');
+    }
 }

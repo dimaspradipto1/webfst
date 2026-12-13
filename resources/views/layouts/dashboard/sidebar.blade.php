@@ -234,6 +234,31 @@
           </li>
           @endif
 
+          @if($currentUser?->bisaKelolaSaran())
+          <!-- 6c. Saran & Masukan (sesuai unit yang dikelola) -->
+          @php $saranBaru = \App\Http\Controllers\SaranController::jumlahBaru(); @endphp
+          <li class="nav-item">
+              <a class="nav-link {{ Route::is('saran.*') ? '' : 'collapsed' }}" data-bs-target="#saran-nav" data-bs-toggle="collapse" href="#">
+                  <i class="bi bi-chat-square-heart"></i><span>Saran &amp; Masukan</span>
+                  @if($saranBaru)<span class="badge rounded-pill ms-2" style="background:#9f1521;font-size:10px">{{ $saranBaru }}</span>@endif
+                  <i class="bi bi-chevron-down ms-auto"></i>
+              </a>
+              <ul id="saran-nav" class="nav-content collapse {{ Route::is('saran.*') ? 'show' : '' }}" data-bs-parent="#sidebar-nav">
+                  <li>
+                      <a href="{{ route('saran.index') }}" class="{{ Route::is('saran.index', 'saran.show') ? 'active' : '' }}">
+                          <i class="bi bi-circle"></i><span>Kotak Masuk</span>
+                          @if($saranBaru)<span class="badge rounded-pill ms-auto" style="background:#FED802;color:#3b2a00;font-size:10px">{{ $saranBaru }} baru</span>@endif
+                      </a>
+                  </li>
+                  <li>
+                      <a href="{{ route('saran.rekap') }}" class="{{ Route::is('saran.rekap') ? 'active' : '' }}">
+                          <i class="bi bi-circle"></i><span>Rekap &amp; Laporan</span>
+                      </a>
+                  </li>
+              </ul>
+          </li>
+          @endif
+
           @if($isAdmin)
           <!-- 6b. Portal (E-Dokumen) -->
           <li class="nav-item">

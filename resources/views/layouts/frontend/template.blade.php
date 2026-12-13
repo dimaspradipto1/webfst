@@ -569,7 +569,8 @@
   function userBusy() {
     var a = document.activeElement, root = document.getElementById('frontend-live-content');
     if (a && root && root.contains(a) && (a.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))) return true;
-    return !!document.querySelector('#frontend-live-content .modal.show, .swal2-container');
+    // Formulir yang sudah diisi pengguna (belum dikirim) → jangan ditukar agar isian tidak hilang
+    return !!document.querySelector('#frontend-live-content .modal.show, .swal2-container, #frontend-live-content form[data-dirty]');
   }
 
   // Tukar konten di tempat (tanpa refresh): matikan skrip lama → ganti HTML → jalankan ulang skrip halaman
@@ -605,6 +606,7 @@
       document.dispatchEvent(new CustomEvent('live:updated'));
     });
   }
+  document.addEventListener('input', function (e) { var f = e.target && e.target.form; if (f) f.setAttribute('data-dirty', '1'); }, true);
   document.addEventListener('focusout', function () { if (pendingDoc) setTimeout(function () { if (pendingDoc) liveSwap(pendingDoc); }, 1500); });
 
   window.hotSwapFrontendContent = function() {

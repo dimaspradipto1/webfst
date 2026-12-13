@@ -8,7 +8,6 @@
         ['bi-person-gear', 'Laboran', $sarana->laboran],
     ])->filter(fn ($r) => filled($r[2]));
 @endphp
-@if ($info->count() || $sarana->wa_nomor || $sarana->email || $sarana->bisa_dipinjam)
 <div class="fd-panel mb-4 lbi" style="padding: 24px;">
   <h2 class="fd-h" style="font-size: 17px; margin-bottom: 14px;"><i class="bi bi-info-circle"></i> Info Laboratorium</h2>
   @foreach ($info as [$ic, $lbl, $val])
@@ -24,5 +23,5 @@
     <a href="#pinjam" class="lbi-cta"><i class="bi bi-calendar-plus"></i> Ajukan Peminjaman</a>
     <a href="{{ route('homepage.lab.cek') }}" class="lbi-link"><i class="bi bi-search"></i> Lacak status pengajuan</a>
   @endif
+  <a href="{{ route('homepage.saran', ['tujuan' => 'lab', 'unit' => $sarana->slug]) }}#kirim" class="lbi-link"><i class="bi bi-chat-square-heart"></i> Beri saran untuk laboratorium ini</a>
 </div>
-@endif

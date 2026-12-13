@@ -42,6 +42,7 @@ class UserController extends Controller
             'roles' => $roles ?: 'user',
         ]);
         $this->syncLab($request, $user);
+        $this->syncProdi($request, $user);
 
         alert()->success('Berhasil!', 'Pengguna berhasil ditambahkan.');
 
@@ -76,6 +77,7 @@ class UserController extends Controller
 
         $user->update($data);
         $this->syncLab($request, $user);
+        $this->syncProdi($request, $user);
 
         alert()->success('Berhasil!', 'Data pengguna berhasil diperbarui.');
 
@@ -89,6 +91,15 @@ class UserController extends Controller
             ? \App\Models\Sarana::whereIn('id', array_map('intval', (array) $request->input('laboratorium', [])))->pluck('id')->all()
             : [];
         $user->laboratorium()->sync($ids);
+    }
+
+    /** Prodi yang dikelola akun "prodi" (dikosongkan bila peran dicabut) */
+    private function syncProdi(UserRequest $request, User $user): void
+    {
+        $ids = in_array('prodi', (array) $request->roles, true)
+            ? \App\Models\Layanan::whereIn('id', array_map('intval', (array) $request->input('prodi_kelolaan', [])))->pluck('id')->all()
+            : [];
+        $user->prodiKelolaan()->sync($ids);
     }
 
     /**
