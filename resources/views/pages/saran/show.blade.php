@@ -147,23 +147,63 @@
             @if ($penuh)
                 <div class="card ia-card mb-3">
                     <div class="card-body">
-                        <h6 class="ia-sec"><i class="bi bi-signpost-split"></i> Disposisi ke Unit</h6>
-                        <form action="{{ route('saran.disposisi', $s) }}" method="POST" id="dispForm">
+                        <h6 class="ia-sec"><i class="bi bi-signpost-split"></i> Disposisi</h6>
+                        @if ($s->jabatan)
+                            <div class="sr-pj-now">
+                                <small>Saat ini ditangani</small>
+                                <b>{{ $s->jabatan->nama }}</b>
+                                <span>{{ $s->jabatan->users->pluck('name')->join(', ') ?: 'Belum ada akun' }}@if ($s->disposisi_at) · sejak {{ $s->disposisi_at->timezone($TZ)->translatedFormat('j M Y') }}@endif</span>
+                            </div>
+                        @endif
+                        <form action="{{ route('saran.disposisi', $s) }}" method="POST" id="dispForm" class="lb-form">
                             @csrf @method('PATCH')
-                            <select name="tujuan" id="dispTujuan" class="form-select form-select-sm mb-2">
-                                @foreach (\App\Models\Saran::TUJUAN as $k => $t)<option value="{{ $k }}" @selected($s->tujuan === $k)>{{ $t[0] }}</option>@endforeach
+                            <label class="form-label small" for="dispJabatan">Teruskan ke jabatan</label>
+                            <select name="jabatan_id" id="dispJabatan" class="form-select form-select-sm mb-1 @error('jabatan_id') is-invalid @enderror">
+                                <option value="">— Ditangani pengelola (Tata Usaha) —</option>
+                                @foreach ($jabatans->groupBy('grup') as $g => $list)
+                                    <optgroup label="{{ \App\Models\Jabatan::GRUP[$g][0] ?? $g }}">
+                                        @foreach ($list as $jb)
+                                            <option value="{{ $jb->id }}" @selected((int) old('jabatan_id', $s->jabatan_id) === $jb->id) @disabled($jb->users->isEmpty() && $s->jabatan_id !== $jb->id)>
+                                                {{ $jb->nama }} — {{ $jb->users->isEmpty() ? 'belum ada akun' : $jb->users->pluck('name')->join(', ') }}
+                                            </option>
+                                        @endforeach
+                                    </optgroup>
+                                @endforeach
                             </select>
-                            <select name="layanan_id" class="form-select form-select-sm mb-2" data-for="prodi">
-                                <option value="">— Pilih program studi —</option>
-                                @foreach ($prodi as $p)<option value="{{ $p->id }}" @selected($s->layanan_id === $p->id)>{{ $p->judul }}</option>@endforeach
-                            </select>
-                            <select name="sarana_id" class="form-select form-select-sm mb-2" data-for="lab">
-                                <option value="">— Pilih laboratorium —</option>
-                                @foreach ($labs as $l)<option value="{{ $l->id }}" @selected($s->sarana_id === $l->id)>{{ $l->nama }}</option>@endforeach
-                            </select>
-                            <input type="text" name="alasan" maxlength="300" class="form-control form-control-sm mb-2" placeholder="Alasan / instruksi (opsional)">
-                            <button class="btn btn-outline-secondary btn-sm w-100"><i class="bi bi-arrow-right-circle me-1"></i> Pindahkan</button>
+                            <div class="ia-help mb-2">Hanya jabatan yang sudah memiliki akun yang dapat dipilih. <a href="{{ route('saran.jabatan.index') }}">Kelola jabatan &amp; akun</a></div>
+
+                            <label class="form-label small" for="dispAlasan">Instruksi / catatan disposisi</label>
+                            <input type="text" name="alasan" id="dispAlasan" maxlength="300" class="form-control form-control-sm mb-2" placeholder="Mis. Mohon ditindaklanjuti dan dilaporkan" value="{{ old('alasan') }}">
+
+                            <details class="sr-unit-edit" @if ($errors->has('layanan_id') || $errors->has('sarana_id')) open @endif>
+                                <summary>Koreksi unit tujuan <span class="text-muted">({{ $s->unit }})</span></summary>
+                                <div class="pt-2">
+                                    <select name="tujuan" id="dispTujuan" class="form-select form-select-sm mb-2">
+                                        @foreach (\App\Models\Saran::TUJUAN as $k => $t)<option value="{{ $k }}" @selected(old('tujuan', $s->tujuan) === $k)>{{ $t[0] }}</option>@endforeach
+                                    </select>
+                                    <select name="layanan_id" class="form-select form-select-sm mb-2" data-for="prodi">
+                                        <option value="">— Pilih program studi —</option>
+                                        @foreach ($prodi as $p)<option value="{{ $p->id }}" @selected((int) old('layanan_id', $s->layanan_id) === $p->id)>{{ $p->judul }}</option>@endforeach
+                                    </select>
+                                    <select name="sarana_id" class="form-select form-select-sm mb-2" data-for="lab">
+                                        <option value="">— Pilih laboratorium —</option>
+                                        @foreach ($labs as $l)<option value="{{ $l->id }}" @selected((int) old('sarana_id', $s->sarana_id) === $l->id)>{{ $l->nama }}</option>@endforeach
+                                    </select>
+                                </div>
+                            </details>
+                            <button class="btn ia-btn btn-sm w-100 mt-2"><i class="bi bi-send me-1"></i> Simpan Disposisi</button>
                         </form>
+                    </div>
+                </div>
+            @elseif ($s->jabatan)
+                <div class="card ia-card mb-3">
+                    <div class="card-body">
+                        <h6 class="ia-sec"><i class="bi bi-signpost-split"></i> Disposisi</h6>
+                        <div class="sr-pj-now mb-0">
+                            <small>Didisposisikan kepada</small>
+                            <b>{{ $s->jabatan->nama }}</b>
+                            @if ($s->disposisi_at)<span>{{ $s->disposisi_at->timezone($TZ)->translatedFormat('j M Y, H:i') }} WIB</span>@endif
+                        </div>
                     </div>
                 </div>
             @endif

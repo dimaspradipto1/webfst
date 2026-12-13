@@ -48,6 +48,12 @@ class Checkrole
             $allowedPatterns[] = 'saran.*';
         }
 
+        // Akun khusus Saran (pemegang jabatan, Tata Usaha, pengelola prodi): beranda = Kotak Masuk Saran
+        $hanyaSaran = $user->bisaKelolaSaran() && ! $user->hasExactRole('laboran') && ! $user->hasExactRole('penulis') && ! $user->hasExactRole('organisasi');
+        if ($hanyaSaran && $request->routeIs('dashboard')) {
+            return redirect()->route('saran.index');
+        }
+
         $isAllowed = false;
         foreach ($allowedPatterns as $pattern) {
             if ($request->routeIs($pattern)) {
@@ -57,7 +63,7 @@ class Checkrole
         }
 
         if (! $isAllowed) {
-            if (($user->hasExactRole('saran') || $user->hasExactRole('prodi')) && ! $user->hasExactRole('laboran') && ! $user->hasExactRole('penulis') && ! $user->hasExactRole('organisasi')) {
+            if ($hanyaSaran) {
                 return redirect()->route('saran.index')->with('error', 'Akses dibatasi. Akun Anda hanya memiliki izin untuk mengelola Saran & Masukan.');
             }
             if ($user->hasExactRole('laboran') && ! $user->hasExactRole('penulis') && ! $user->hasExactRole('organisasi')) {

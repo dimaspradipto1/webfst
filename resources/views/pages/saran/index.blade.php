@@ -5,7 +5,8 @@
     $S = \App\Models\Saran::class;
     $total = $hitung->sum();
     $slaAktif = request('sla') === '1';
-    $adaFilter = request()->hasAny(['unit', 'jenis', 'kategori', 'prioritas']) && collect(request()->only(['unit', 'jenis', 'kategori', 'prioritas']))->filter()->isNotEmpty();
+    $adaFilter = collect(request()->only(['unit', 'jenis', 'kategori', 'prioritas', 'jabatan']))->filter()->isNotEmpty();
+    $tugas = request('tugas') === 'saya';
     $adaCari = $q !== '';
     $url = fn (array $p) => request()->fullUrlWithQuery($p + ['page' => null]);
 @endphp
@@ -22,6 +23,7 @@
     </div>
     <div class="d-flex flex-wrap gap-2">
         <a href="{{ route('homepage.saran') }}" target="_blank" rel="noopener" class="btn btn-sm ia-btn-ghost"><i class="bi bi-box-arrow-up-right me-1"></i> Halaman Publik</a>
+        @if ($penuh)<a href="{{ route('saran.jabatan.index') }}" class="btn btn-sm ia-btn-ghost"><i class="bi bi-person-badge me-1"></i> Jabatan &amp; Akun</a>@endif
         <a href="{{ route('saran.rekap') }}" class="btn btn-sm ia-btn"><i class="bi bi-bar-chart-line me-1"></i> Rekap &amp; Laporan</a>
     </div>
 </div>
@@ -31,8 +33,17 @@
 @endif
 
 @if (! $penuh)
-    <div class="sr-scope"><i class="bi bi-funnel"></i><span>Menampilkan saran untuk unit yang Anda kelola:
-        <b>{{ $prodi->pluck('judul')->map(fn ($j) => 'Prodi ' . $j)->merge($labs->pluck('nama'))->join(', ') ?: '—' }}</b></span></div>
+    @php $unitSaya = $prodi->pluck('judul')->map(fn ($j) => 'Prodi ' . $j)->merge($labs->pluck('nama'))->join(', '); @endphp
+    <div class="sr-scope"><i class="bi bi-person-badge"></i><span>
+        @if ($saya->isNotEmpty())Anda masuk sebagai <b>{{ $saya->pluck('nama')->join(', ') }}</b>. @endif
+        Ditampilkan: saran yang <b>didisposisikan kepada Anda</b>@if ($unitSaya) serta saran untuk <b>{{ $unitSaya }}</b>@endif.</span></div>
+@endif
+
+@if ($saya->isNotEmpty())
+    <div class="sr-mine">
+        <a href="{{ route('saran.index') }}" class="{{ $tugas ? '' : 'active' }}"><i class="bi bi-inbox"></i> Semua yang dapat saya lihat</a>
+        <a href="{{ route('saran.index', ['tugas' => 'saya']) }}" class="{{ $tugas ? 'active' : '' }}"><i class="bi bi-signpost-split"></i> Ditugaskan ke saya @if ($tugasSaya)<em>{{ $tugasSaya }}</em>@endif</a>
+    </div>
 @endif
 
 {{-- Ringkasan: klik kartu untuk menyaring --}}
@@ -68,6 +79,7 @@
     <form class="sr-toolbar" method="GET" role="search">
         @if ($status)<input type="hidden" name="status" value="{{ $status }}">@endif
         @if ($slaAktif)<input type="hidden" name="sla" value="1">@endif
+        @if ($tugas)<input type="hidden" name="tugas" value="saya">@endif
         <div class="sr-search">
             <i class="bi bi-search"></i>
             <input type="search" name="q" value="{{ $q }}" class="form-control" placeholder="Cari kode tiket, judul, isi, atau nama pelapor…" aria-label="Cari saran">
@@ -82,6 +94,17 @@
                 <option value="">Semua kategori</option>
                 @foreach ($S::KATEGORI as $k)<option value="{{ $k }}" @selected(request('kategori') === $k)>{{ $k }}</option>@endforeach
             </select>
+            @if ($penuh && $jabatans->isNotEmpty())
+                <select name="jabatan" class="form-select form-select-sm" onchange="this.form.submit()" aria-label="Penanggung jawab">
+                    <option value="">Semua penanggung jawab</option>
+                    <option value="none" @selected(request('jabatan') === 'none')>Belum didisposisikan</option>
+                    @foreach ($jabatans->groupBy('grup') as $g => $list)
+                        <optgroup label="{{ \App\Models\Jabatan::GRUP[$g][0] ?? $g }}">
+                            @foreach ($list as $jb)<option value="{{ $jb->id }}" @selected(request('jabatan') == $jb->id)>{{ $jb->label }}</option>@endforeach
+                        </optgroup>
+                    @endforeach
+                </select>
+            @endif
             <select name="prioritas" class="form-select form-select-sm" onchange="this.form.submit()" aria-label="Prioritas">
                 <option value="">Semua prioritas</option>
                 @foreach ($S::PRIORITAS as $k => $p)<option value="{{ $k }}" @selected(request('prioritas') === $k)>Prioritas {{ strtolower($p) }}</option>@endforeach
@@ -94,7 +117,7 @@
         <div class="sr-result">
             <span>Ditemukan <b>{{ $items->total() }}</b> saran
                 @if ($adaCari) untuk “<b>{{ $q }}</b>”@endif</span>
-            <a href="{{ route('saran.index', array_filter(['status' => $status, 'sla' => $slaAktif ? 1 : null])) }}"><i class="bi bi-x-circle"></i> Hapus filter</a>
+            <a href="{{ route('saran.index', array_filter(['status' => $status, 'sla' => $slaAktif ? 1 : null, 'tugas' => $tugas ? 'saya' : null])) }}"><i class="bi bi-x-circle"></i> Hapus filter</a>
         </div>
     @endif
 
@@ -137,6 +160,7 @@
 
                     <div class="sr-who">
                         <div><i class="bi {{ $S::TUJUAN[$s->tujuan][1] ?? 'bi-building' }}"></i><span>{{ $s->unit }}</span></div>
+                        @if ($s->jabatan)<div class="sr-pj" title="Penanggung jawab (disposisi)"><i class="bi bi-signpost-split"></i><span>{{ $s->jabatan->label }}</span></div>@endif
                         <div><i class="bi {{ $s->anonim ? 'bi-incognito' : 'bi-person' }}"></i><span>{{ $s->nama_tampil }} <em>· {{ $S::PELAPOR[$s->status_pelapor] ?? $s->status_pelapor }}</em></span></div>
                     </div>
 
@@ -168,21 +192,6 @@
 @include('pages.saran._style')
 @push('styles')
 <style>
-    .sr-top { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px; margin-bottom: 18px; }
-    .sr-scope { display: flex; gap: 10px; align-items: flex-start; font-size: 13px; color: #475467; background: #fffbea; border: 1px solid #fde68a; border-radius: 12px; padding: 10px 14px; margin-bottom: 16px; }
-    .sr-scope i { color: #9a7b00; margin-top: 1px; }
-
-    /* KPI */
-    .sr-kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; margin-bottom: 18px; }
-    .sr-k { display: flex; align-items: center; gap: 12px; background: #fff; border: 1.5px solid transparent; border-radius: 14px; padding: 14px 16px; box-shadow: 0 2px 10px rgba(16,24,40,.06); text-decoration: none; transition: border-color .15s, transform .15s, box-shadow .15s; }
-    .sr-k:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(16,24,40,.08); }
-    .sr-k.on { border-color: #9f1521; }
-    .sr-k > i { flex: none; width: 44px; height: 44px; border-radius: 12px; display: grid; place-items: center; font-size: 19px; color: var(--c); background: var(--b); }
-    .sr-k b { display: block; font-size: 24px; line-height: 1.05; font-weight: 800; color: #1f2937; }
-    .sr-k span { display: block; font-size: 13px; font-weight: 700; color: #344054; }
-    .sr-k small { display: block; font-size: 11.5px; color: #98a2b3; }
-    .sr-k.alert-k b { color: #b42318; }
-
     /* Tabs */
     .sr-tabs { display: flex; gap: 2px; overflow-x: auto; padding: 0 14px; border-bottom: 1px solid #eaecf0; scrollbar-width: none; }
     .sr-tabs a { flex: none; display: inline-flex; align-items: center; gap: 6px; padding: 14px 12px 12px; font-size: 14px; font-weight: 700; color: #667085; text-decoration: none; border-bottom: 3px solid transparent; margin-bottom: -1px; }
@@ -229,6 +238,12 @@
     .sr-who i { color: #98a2b3; margin-top: 1px; }
     .sr-who span { overflow: hidden; text-overflow: ellipsis; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
     .sr-who em { font-style: normal; color: #98a2b3; }
+    .sr-who .sr-pj { color: #1849A9; font-weight: 700; }
+    .sr-who .sr-pj i { color: #1849A9; }
+    .sr-mine { display: inline-flex; flex-wrap: wrap; gap: 4px; background: #fff; padding: 4px; border-radius: 12px; box-shadow: 0 2px 10px rgba(16,24,40,.06); margin-bottom: 14px; }
+    .sr-mine a { display: inline-flex; align-items: center; gap: 6px; padding: 8px 14px; border-radius: 9px; font-size: 13.5px; font-weight: 700; color: #475467; text-decoration: none; }
+    .sr-mine a.active { background: #9f1521; color: #fff; }
+    .sr-mine em { font-style: normal; font-size: 11px; padding: 1px 7px; border-radius: 999px; background: #FED802; color: #3b2a00; }
     .sr-state { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; }
     .sr-state .sr-sla { font-size: 11px; }
     .sr-ago { font-size: 12px; color: #98a2b3; }

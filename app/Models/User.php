@@ -5,8 +5,10 @@ namespace App\Models;
 // use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Illuminate\Support\Collection;
 
 class User extends Authenticatable
 {
@@ -115,20 +117,41 @@ class User extends Authenticatable
     }
 
     /** Laboratorium yang ditugaskan kepada akun laboran */
-    public function laboratorium(): \Illuminate\Database\Eloquent\Relations\BelongsToMany
+    public function laboratorium(): BelongsToMany
     {
         return $this->belongsToMany(Sarana::class, 'sarana_user');
     }
 
     /** Program studi yang dikelola (role "prodi": kotak saran prodi) */
-    public function prodiKelolaan(): \Illuminate\Database\Eloquent\Relations\BelongsToMany
+    public function prodiKelolaan(): BelongsToMany
     {
         return $this->belongsToMany(Layanan::class, 'layanan_user');
+    }
+
+    /** Jabatan struktural yang dipegang akun (tujuan disposisi Saran) */
+    public function jabatans(): BelongsToMany
+    {
+        return $this->belongsToMany(Jabatan::class);
+    }
+
+    /** Jabatan aktif yang dipegang (di-cache per request) */
+    public function jabatanAktif(): Collection
+    {
+        if (! $this->relationLoaded('jabatans')) {
+            $this->load(['jabatans' => fn ($q) => $q->where('is_active', true)->urut()->with('prodi:layanans.id,judul', 'labs:saranas.id,nama')]);
+        }
+
+        return $this->jabatans;
+    }
+
+    public function punyaJabatan(): bool
+    {
+        return $this->exists && $this->jabatanAktif()->isNotEmpty();
     }
 
     /** Akun yang dapat membuka kotak Saran & Masukan */
     public function bisaKelolaSaran(): bool
     {
-        return $this->isAdmin() || $this->hasExactRole('saran') || $this->hasExactRole('prodi') || $this->hasExactRole('laboran');
+        return $this->isAdmin() || $this->hasExactRole('saran') || $this->hasExactRole('prodi') || $this->hasExactRole('laboran') || $this->punyaJabatan();
     }
 }

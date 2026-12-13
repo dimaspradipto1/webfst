@@ -39,6 +39,9 @@ class UserDataTable extends DataTable
                     };
                     $html .= '<span class="badge rounded-pill '.$badge['class'].'" style="'.$badge['style'].'">'.$badge['label'].'</span>';
                 }
+                foreach ($item->jabatans as $jb) {
+                    $html .= '<span class="badge rounded-pill" style="background:#eff6ff;color:#1849A9;border:1px solid #d1e9ff" title="'.e($jb->nama).'"><i class="bi bi-person-badge"></i> '.e($jb->singkatan ?: $jb->nama).'</span>';
+                }
                 $html .= '</div>';
 
                 return $html;
@@ -90,7 +93,7 @@ class UserDataTable extends DataTable
      */
     public function query(User $model): QueryBuilder
     {
-        return $model->newQuery()->select(['id', 'name', 'email', 'roles']);
+        return $model->newQuery()->select(['id', 'name', 'email', 'roles'])->with('jabatans:id,nama,singkatan');
     }
 
     /**

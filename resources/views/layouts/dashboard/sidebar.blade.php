@@ -3,6 +3,25 @@
 
       <ul class="sidebar-nav" id="sidebar-nav">
 
+          @php
+              $currentUser = Auth::user();
+              $isAdmin = $currentUser?->isAdmin();
+              $isPenulis = $currentUser?->hasExactRole('penulis');
+              $isOrganisasi = $currentUser?->hasExactRole('organisasi');
+              $isLaboran = $currentUser?->hasExactRole('laboran');
+              $bisaSaran = $currentUser?->bisaKelolaSaran();
+              $hanyaSaran = $bisaSaran && ! $isAdmin && ! $isLaboran && ! $isPenulis && ! $isOrganisasi;
+              $jabatanSaya = $currentUser && ! $isAdmin ? $currentUser->jabatanAktif() : collect();
+          @endphp
+
+          @if($jabatanSaya->isNotEmpty())
+          <li class="sb-jabatan">
+              <small>Masuk sebagai</small>
+              <div class="sb-jabatan-list">@foreach($jabatanSaya as $jb)<span title="{{ $jb->nama }}">{{ $jb->label }}</span>@endforeach</div>
+          </li>
+          @endif
+
+          @unless($hanyaSaran)
           <!-- 1. Beranda / Dashboard -->
           <li class="nav-item">
               <a class="nav-link {{ Route::is('dashboard') ? '' : 'collapsed' }}" href="{{ route('dashboard') }}">
@@ -10,14 +29,7 @@
                   <span>Dashboard</span>
               </a>
           </li><!-- End Dashboard Nav -->
-
-          @php
-              $currentUser = Auth::user();
-              $isAdmin = $currentUser?->isAdmin();
-              $isPenulis = $currentUser?->hasExactRole('penulis');
-              $isOrganisasi = $currentUser?->hasExactRole('organisasi');
-              $isLaboran = $currentUser?->hasExactRole('laboran');
-          @endphp
+          @endunless
 
           @if($isAdmin)
           <!-- 2. Konten Beranda / Landing Page -->
@@ -205,9 +217,13 @@
           @endif
 
 
-          @if($currentUser?->bisaKelolaSaran())
-          <!-- 6c. Saran & Masukan (sesuai unit yang dikelola) -->
-          @php $saranBaru = \App\Http\Controllers\SaranController::jumlahBaru(); @endphp
+          @if($bisaSaran)
+          <!-- 6c. Saran & Masukan (sesuai unit/jabatan yang dikelola) -->
+          @php
+              $saranBaru = \App\Http\Controllers\SaranController::jumlahBaru();
+              $saranPenuh = \App\Models\Saran::aksesPenuh($currentUser);
+              $saranTugas = $jabatanSaya->isNotEmpty() ? \App\Models\Saran::whereIn('jabatan_id', $jabatanSaya->pluck('id'))->whereIn('status', ['baru', 'diproses'])->count() : 0;
+          @endphp
           <li class="nav-item">
               <a class="nav-link {{ Route::is('saran.*') ? '' : 'collapsed' }}" data-bs-target="#saran-nav" data-bs-toggle="collapse" href="#">
                   <i class="bi bi-chat-square-heart"></i><span>Saran &amp; Masukan</span>
@@ -216,16 +232,31 @@
               </a>
               <ul id="saran-nav" class="nav-content collapse {{ Route::is('saran.*') ? 'show' : '' }}" data-bs-parent="#sidebar-nav">
                   <li>
-                      <a href="{{ route('saran.index') }}" class="{{ Route::is('saran.index', 'saran.show') ? 'active' : '' }}">
+                      <a href="{{ route('saran.index') }}" class="{{ Route::is('saran.index', 'saran.show') && request('tugas') !== 'saya' ? 'active' : '' }}">
                           <i class="bi bi-circle"></i><span>Kotak Masuk</span>
                           @if($saranBaru)<span class="badge rounded-pill ms-auto" style="background:#FED802;color:#3b2a00;font-size:10px">{{ $saranBaru }} baru</span>@endif
                       </a>
                   </li>
+                  @if($jabatanSaya->isNotEmpty())
+                  <li>
+                      <a href="{{ route('saran.index', ['tugas' => 'saya']) }}" class="{{ Route::is('saran.index') && request('tugas') === 'saya' ? 'active' : '' }}">
+                          <i class="bi bi-circle"></i><span>Ditugaskan ke Saya</span>
+                          @if($saranTugas)<span class="badge rounded-pill ms-auto" style="background:#9f1521;font-size:10px">{{ $saranTugas }}</span>@endif
+                      </a>
+                  </li>
+                  @endif
                   <li>
                       <a href="{{ route('saran.rekap') }}" class="{{ Route::is('saran.rekap') ? 'active' : '' }}">
                           <i class="bi bi-circle"></i><span>Rekap &amp; Laporan</span>
                       </a>
                   </li>
+                  @if($saranPenuh)
+                  <li>
+                      <a href="{{ route('saran.jabatan.index') }}" class="{{ Route::is('saran.jabatan.*') ? 'active' : '' }}">
+                          <i class="bi bi-circle"></i><span>Jabatan &amp; Akun</span>
+                      </a>
+                  </li>
+                  @endif
               </ul>
           </li>
           @endif
@@ -377,3 +408,10 @@
       </ul>
 
   </aside>
+
+<style>
+    .sidebar-nav .sb-jabatan { list-style: none; margin: 0 0 14px; padding: 10px 14px; border-radius: 12px; background: linear-gradient(135deg, #fbeef0, #fff8d6); border: 1px solid #f1d6da; }
+    .sidebar-nav .sb-jabatan small { display: block; font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: .5px; color: #9f1521; margin-bottom: 6px; }
+    .sidebar-nav .sb-jabatan-list { display: flex; flex-wrap: wrap; gap: 5px; }
+    .sidebar-nav .sb-jabatan-list span { font-size: 12px; font-weight: 700; color: #fff; background: #9f1521; padding: 2px 9px; border-radius: 999px; }
+</style>

@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Jabatan;
 use App\Models\KalenderAkademik;
 use App\Models\Layanan;
 use App\Models\Saran;
@@ -11,6 +12,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 use Symfony\Component\HttpFoundation\StreamedResponse;
@@ -37,8 +39,14 @@ class SaranController extends Controller
     {
         $u = Auth::user();
         $penuh = Saran::aksesPenuh($u);
-        $prodi = $penuh ? Layanan::orderBy('id')->get(['id', 'judul']) : ($u->hasExactRole('prodi') ? $u->prodiKelolaan()->orderBy('layanans.id')->get(['layanans.id', 'judul']) : collect());
-        $labs = $penuh ? Sarana::orderBy('urutan')->orderBy('nama')->get(['id', 'nama']) : ($u->hasExactRole('laboran') ? $u->laboratorium()->orderBy('nama')->get(['saranas.id', 'nama']) : collect());
+        if ($penuh) {
+            return [$penuh, Layanan::orderBy('id')->get(['id', 'judul']), Sarana::orderBy('urutan')->orderBy('nama')->get(['id', 'nama'])];
+        }
+        $jb = $u->jabatanAktif();
+        $prodi = ($u->hasExactRole('prodi') ? $u->prodiKelolaan()->orderBy('layanans.id')->get(['layanans.id', 'judul']) : collect())
+            ->concat($jb->flatMap->prodi)->unique('id')->sortBy('id')->values();
+        $labs = ($u->hasExactRole('laboran') ? $u->laboratorium()->orderBy('nama')->get(['saranas.id', 'nama']) : collect())
+            ->concat($jb->flatMap->labs)->unique('id')->sortBy('nama')->values();
 
         return [$penuh, $prodi, $labs];
     }
@@ -55,6 +63,11 @@ class SaranController extends Controller
                 'fakultas', 'umum' => $q->where('tujuan', $t),
                 default => null,
             };
+        }
+        if ($request->query('tugas') === 'saya') {
+            $q->whereIn('jabatan_id', Auth::user()->jabatanAktif()->pluck('id')->all() ?: [0]);
+        } elseif ($request->filled('jabatan')) {
+            $request->query('jabatan') === 'none' ? $q->whereNull('jabatan_id') : $q->where('jabatan_id', (int) $request->query('jabatan'));
         }
         foreach (['kategori', 'jenis', 'prioritas'] as $f) {
             if ($request->filled($f)) {
@@ -75,7 +88,7 @@ class SaranController extends Controller
         $hitung = (clone $base)->selectRaw('status, count(*) n')->groupBy('status')->pluck('n', 'status');
         $lewatSla = (clone $base)->whereNull('dibalas_at')->whereIn('status', ['baru', 'diproses'])->where('created_at', '<', now()->subDays(Saran::SLA_HARI))->count();
 
-        $items = (clone $base)->with('prodi:id,judul', 'lab:id,nama')
+        $items = (clone $base)->with('prodi:id,judul', 'lab:id,nama', 'jabatan:id,nama,singkatan')
             ->when($status, fn ($q) => $q->where('status', $status))
             ->when($request->query('sla') === '1', fn ($q) => $q->whereNull('dibalas_at')->whereIn('status', ['baru', 'diproses'])->where('created_at', '<', now()->subDays(Saran::SLA_HARI)))
             ->when($s !== '', fn ($q) => $q->where(fn ($w) => $w->where('kode', 'like', "%{$s}%")->orWhere('judul', 'like', "%{$s}%")->orWhere('isi', 'like', "%{$s}%")->orWhere('kategori_lain', 'like', "%{$s}%")->orWhere('nama', 'like', "%{$s}%")))
@@ -83,25 +96,31 @@ class SaranController extends Controller
             ->orderByRaw("CASE prioritas WHEN 'tinggi' THEN 0 WHEN 'normal' THEN 1 ELSE 2 END")
             ->latest()->paginate(20)->withQueryString();
 
-        return view('pages.saran.index', compact('items', 'hitung', 'status', 'penuh', 'prodi', 'labs', 'lewatSla') + ['q' => $s]);
+        $saya = Auth::user()->jabatanAktif();
+        $tugasSaya = $saya->isEmpty() ? 0 : Saran::untuk(Auth::user())->whereIn('jabatan_id', $saya->pluck('id'))->whereIn('status', ['baru', 'diproses'])->count();
+        $jabatans = $penuh ? Jabatan::where('is_active', true)->urut()->get(['id', 'nama', 'singkatan', 'grup']) : collect();
+
+        return view('pages.saran.index', compact('items', 'hitung', 'status', 'penuh', 'prodi', 'labs', 'lewatSla', 'saya', 'tugasSaya', 'jabatans') + ['q' => $s]);
     }
 
     public function show(Saran $saran): View
     {
         $this->izin($saran);
-        $saran->load('prodi', 'lab', 'pembalas', 'logs.user');
+        $saran->load('prodi', 'lab', 'pembalas', 'logs.user', 'jabatan.users:id,name');
         [$penuh, $prodi, $labs] = $this->unitTerlihat();
 
         $wa = null;
         if ($saran->wa_nomor) {
-            $wa = 'https://wa.me/' . $saran->wa_nomor . '?text=' . rawurlencode(
-                "Yth. {$saran->nama_tampil},\n\nTerima kasih atas " . strtolower(Saran::JENIS[$saran->jenis][0]) . " Anda kepada Fakultas Sains dan Teknologi UIS (tiket {$saran->kode}: \"{$saran->judul}\")."
-                . ($saran->balasan ? "\n\nTanggapan kami:\n{$saran->balasan}" : "\n\nSaat ini sedang kami tindak lanjuti.")
-                . "\n\nStatus dapat dilacak di " . route('homepage.saran.lacak', ['kode' => $saran->kode]) . "\n\nSalam,\nFST Universitas Ibnu Sina"
+            $wa = 'https://wa.me/'.$saran->wa_nomor.'?text='.rawurlencode(
+                "Yth. {$saran->nama_tampil},\n\nTerima kasih atas ".strtolower(Saran::JENIS[$saran->jenis][0])." Anda kepada Fakultas Sains dan Teknologi UIS (tiket {$saran->kode}: \"{$saran->judul}\")."
+                .($saran->balasan ? "\n\nTanggapan kami:\n{$saran->balasan}" : "\n\nSaat ini sedang kami tindak lanjuti.")
+                ."\n\nStatus dapat dilacak di ".route('homepage.saran.lacak', ['kode' => $saran->kode])."\n\nSalam,\nFST Universitas Ibnu Sina"
             );
         }
 
-        return view('pages.saran.show', ['s' => $saran, 'penuh' => $penuh, 'prodi' => $prodi, 'labs' => $labs, 'wa' => $wa]);
+        $jabatans = $penuh ? Jabatan::where('is_active', true)->urut()->with('users:id,name')->get() : collect();
+
+        return view('pages.saran.show', ['s' => $saran, 'penuh' => $penuh, 'prodi' => $prodi, 'labs' => $labs, 'wa' => $wa, 'jabatans' => $jabatans]);
     }
 
     public function update(Request $request, Saran $saran): RedirectResponse
@@ -150,7 +169,7 @@ class SaranController extends Controller
         $saran->update($data);
 
         if ($lama['status'] !== $saran->status) {
-            $saran->catat('status', Saran::STATUS[$lama['status']][0] . ' → ' . Saran::STATUS[$saran->status][0]);
+            $saran->catat('status', Saran::STATUS[$lama['status']][0].' → '.Saran::STATUS[$saran->status][0]);
         }
         if ($lama['prioritas'] !== $saran->prioritas) {
             $saran->catat('prioritas', Saran::PRIORITAS[$saran->prioritas]);
@@ -165,29 +184,60 @@ class SaranController extends Controller
             $saran->catat('publik', $saran->tampil_publik ? 'Ditampilkan di website' : 'Disembunyikan dari website');
         }
 
-        return back()->with('success', 'Tindak lanjut saran ' . $saran->kode . ' disimpan.');
+        return back()->with('success', 'Tindak lanjut saran '.$saran->kode.' disimpan.');
     }
 
     /** Pindahkan saran ke unit lain (hanya admin / Pengelola Saran) */
+    /**
+     * Disposisi: teruskan saran ke jabatan yang memiliki akun, sekaligus (opsional) koreksi unit tujuan.
+     * Hanya pengelola (admin / Tata Usaha / akses penuh).
+     */
     public function disposisi(Request $request, Saran $saran): RedirectResponse
     {
         abort_unless(Saran::aksesPenuh(Auth::user()), 403);
         $v = $request->validate([
+            'jabatan_id' => ['nullable', Rule::exists('jabatans', 'id')->where('is_active', true)],
             'tujuan' => ['required', Rule::in(array_keys(Saran::TUJUAN))],
             'layanan_id' => ['nullable', 'required_if:tujuan,prodi', 'exists:layanans,id'],
             'sarana_id' => ['nullable', 'required_if:tujuan,lab', 'exists:saranas,id'],
             'alasan' => ['nullable', 'string', 'max:300'],
-        ], ['layanan_id.required_if' => 'Pilih program studi.', 'sarana_id.required_if' => 'Pilih laboratorium.']);
-        $dari = $saran->unit;
-        $saran->update([
+        ], [
+            'layanan_id.required_if' => 'Pilih program studi.',
+            'sarana_id.required_if' => 'Pilih laboratorium.',
+            'jabatan_id.exists' => 'Jabatan tujuan tidak valid.',
+        ]);
+
+        $jabatan = filled($v['jabatan_id'] ?? null) ? Jabatan::withCount('users')->find($v['jabatan_id']) : null;
+        if ($jabatan && $jabatan->users_count === 0) {
+            return back()->withErrors(['jabatan_id' => 'Jabatan "'.$jabatan->nama.'" belum memiliki akun. Buat akunnya di menu Jabatan & Akun terlebih dahulu.']);
+        }
+
+        $unitLama = $saran->unit;
+        $jabLama = $saran->jabatan_id;
+        $saran->fill([
             'tujuan' => $v['tujuan'],
             'layanan_id' => $v['tujuan'] === 'prodi' ? $v['layanan_id'] : null,
             'sarana_id' => $v['tujuan'] === 'lab' ? $v['sarana_id'] : null,
+            'jabatan_id' => $jabatan?->id,
         ]);
+        if ($jabatan && $jabLama !== $jabatan->id) {
+            $saran->disposisi_at = now();
+        }
+        if (! $saran->isDirty()) {
+            return back()->with('success', 'Tidak ada perubahan disposisi.');
+        }
+        $saran->save();
         $saran->load('prodi', 'lab');
-        $saran->catat('disposisi', $dari . ' → ' . $saran->unit . (filled($v['alasan'] ?? null) ? ' (' . $v['alasan'] . ')' : ''));
 
-        return back()->with('success', 'Saran didisposisikan ke ' . $saran->unit . '.');
+        $alasan = filled($v['alasan'] ?? null) ? ' — '.$v['alasan'] : '';
+        if ($jabLama !== $saran->jabatan_id) {
+            $saran->catat('disposisi', ($jabatan ? 'Diteruskan ke '.$jabatan->nama : 'Disposisi ditarik kembali (ditangani pengelola)').$alasan);
+        }
+        if ($unitLama !== $saran->unit) {
+            $saran->catat('disposisi', 'Unit tujuan: '.$unitLama.' → '.$saran->unit.($jabLama === $saran->jabatan_id ? $alasan : ''));
+        }
+
+        return back()->with('success', $jabatan ? 'Saran diteruskan ke '.$jabatan->nama.'.' : 'Disposisi disimpan.');
     }
 
     public function lampiran(Saran $saran): StreamedResponse
@@ -195,7 +245,7 @@ class SaranController extends Controller
         $this->izin($saran);
         abort_unless($saran->lampiran && Storage::disk('local')->exists($saran->lampiran), 404);
 
-        return Storage::disk('local')->response($saran->lampiran, $saran->kode . '.' . pathinfo($saran->lampiran, PATHINFO_EXTENSION), [
+        return Storage::disk('local')->response($saran->lampiran, $saran->kode.'.'.pathinfo($saran->lampiran, PATHINFO_EXTENSION), [
             'X-Content-Type-Options' => 'nosniff',
             'Content-Security-Policy' => "default-src 'none'; img-src 'self'; style-src 'unsafe-inline'",
         ]);
@@ -221,7 +271,7 @@ class SaranController extends Controller
             $a = Carbon::parse($request->query('dari') ?: now($tz)->startOfYear()->toDateString(), $tz)->startOfDay();
             $b = Carbon::parse($request->query('sampai') ?: now($tz)->toDateString(), $tz)->endOfDay();
 
-            return [$a, $b, $a->translatedFormat('j M Y') . ' – ' . $b->translatedFormat('j M Y'), null, null];
+            return [$a, $b, $a->translatedFormat('j M Y').' – '.$b->translatedFormat('j M Y'), null, null];
         }
         $kal = $request->filled('ta') ? KalenderAkademik::find($request->query('ta')) : null;
         $sem = in_array((int) $request->query('sem'), [1, 2], true) ? (int) $request->query('sem') : null;
@@ -233,15 +283,15 @@ class SaranController extends Controller
             $a = now($tz)->startOfYear();
             $b = now($tz)->endOfDay();
 
-            return [$a, $b, 'Tahun ' . $a->year, null, null];
+            return [$a, $b, 'Tahun '.$a->year, null, null];
         }
         if ($sem) {
             [$a, $b] = $kal->rentangSemester($sem);
-            $label = 'Semester ' . KalenderAkademik::namaSemester($sem) . ' ' . $kal->label;
+            $label = 'Semester '.KalenderAkademik::namaSemester($sem).' '.$kal->label;
         } else {
             [$a] = $kal->rentangSemester(1);
             [, $b] = $kal->rentangSemester(2);
-            $label = 'Tahun Akademik ' . $kal->label;
+            $label = 'Tahun Akademik '.$kal->label;
         }
 
         return [Carbon::parse($a, $tz)->startOfDay(), Carbon::parse($b, $tz)->endOfDay(), $label, $kal, $sem];
@@ -299,7 +349,7 @@ class SaranController extends Controller
 
     private function csv($rows, string $label): StreamedResponse
     {
-        $nama = 'rekap-saran-' . \Illuminate\Support\Str::slug($label) . '.csv';
+        $nama = 'rekap-saran-'.Str::slug($label).'.csv';
 
         return response()->streamDownload(function () use ($rows) {
             $out = fopen('php://output', 'w');

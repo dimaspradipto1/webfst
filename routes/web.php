@@ -222,6 +222,15 @@ Route::middleware(['auth', 'checkrole'])->group(function () {
     Route::controller(SaranController::class)->prefix('admin-saran')->name('saran.')->group(function () {
         Route::get('/', 'index')->name('index');
         Route::get('rekap', 'rekap')->name('rekap');
+        Route::controller(\App\Http\Controllers\JabatanController::class)->prefix('jabatan')->name('jabatan.')->group(function () {
+            Route::get('/', 'index')->name('index');
+            Route::post('/', 'store')->name('store');
+            Route::put('{jabatan}', 'update')->whereNumber('jabatan')->name('update');
+            Route::delete('{jabatan}', 'destroy')->whereNumber('jabatan')->name('destroy');
+            Route::post('{jabatan}/akun', 'akun')->whereNumber('jabatan')->name('akun');
+            Route::delete('{jabatan}/akun/{user}', 'lepas')->whereNumber(['jabatan', 'user'])->name('lepas');
+            Route::post('akun/{user}/reset-sandi', 'resetSandi')->whereNumber('user')->name('reset');
+        });
         Route::get('{saran}', 'show')->whereNumber('saran')->name('show');
         Route::patch('{saran}', 'update')->whereNumber('saran')->name('update');
         Route::patch('{saran}/disposisi', 'disposisi')->whereNumber('saran')->name('disposisi');

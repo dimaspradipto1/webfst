@@ -43,6 +43,7 @@ class UserController extends Controller
         ]);
         $this->syncLab($request, $user);
         $this->syncProdi($request, $user);
+        $this->syncJabatan($request, $user);
 
         alert()->success('Berhasil!', 'Pengguna berhasil ditambahkan.');
 
@@ -78,10 +79,19 @@ class UserController extends Controller
         $user->update($data);
         $this->syncLab($request, $user);
         $this->syncProdi($request, $user);
+        $this->syncJabatan($request, $user);
 
         alert()->success('Berhasil!', 'Data pengguna berhasil diperbarui.');
 
         return redirect()->route('user.index');
+    }
+
+    /** Jabatan struktural (tujuan disposisi Saran) — hanya bila bagian jabatan ada di form */
+    private function syncJabatan(UserRequest $request, User $user): void
+    {
+        if ($request->has('jabatan_form')) {
+            $user->jabatans()->sync(\App\Models\Jabatan::whereIn('id', array_map('intval', (array) $request->input('jabatan_ids', [])))->pluck('id')->all());
+        }
     }
 
     /** Lab yang dikelola akun laboran (dikosongkan bila peran laboran dicabut) */

@@ -27,6 +27,27 @@
     .sr-bars small { margin-top: 5px; font-size: 10.5px; color: #667085; white-space: nowrap; }
     .sr-hbar { display: grid; grid-template-columns: minmax(120px, 210px) 1fr 40px; align-items: center; gap: 10px; font-size: 13px; padding: 4px 0; }
     .sr-hbar .lb-bar { height: 9px; }
+    .sr-pj-now { background: #eff6ff; border: 1px solid #d1e9ff; border-radius: 12px; padding: 10px 14px; margin-bottom: 14px; }
+    .sr-pj-now small { display: block; font-size: 11px; font-weight: 700; color: #1849A9; text-transform: uppercase; letter-spacing: .4px; }
+    .sr-pj-now b { display: block; color: #1f2937; }
+    .sr-pj-now span { display: block; font-size: 12.5px; color: #667085; }
+    .sr-unit-edit { border: 1px dashed #d0d5dd; border-radius: 10px; padding: 8px 12px; font-size: 13px; }
+    .sr-unit-edit summary { cursor: pointer; font-weight: 600; color: #475467; }
+    .sr-top { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px; margin-bottom: 18px; }
+    .sr-scope { display: flex; gap: 10px; align-items: flex-start; font-size: 13px; color: #475467; background: #fffbea; border: 1px solid #fde68a; border-radius: 12px; padding: 10px 14px; margin-bottom: 16px; }
+    .sr-scope i { color: #9a7b00; margin-top: 1px; }
+
+    /* KPI */
+    .sr-kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; margin-bottom: 18px; }
+    .sr-k { display: flex; align-items: center; gap: 12px; background: #fff; border: 1.5px solid transparent; border-radius: 14px; padding: 14px 16px; box-shadow: 0 2px 10px rgba(16,24,40,.06); text-decoration: none; transition: border-color .15s, transform .15s, box-shadow .15s; }
+    a.sr-k:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(16,24,40,.08); }
+    .sr-k.on { border-color: #9f1521; }
+    .sr-k > i { flex: none; width: 44px; height: 44px; border-radius: 12px; display: grid; place-items: center; font-size: 19px; color: var(--c); background: var(--b); }
+    .sr-k b { display: block; font-size: 24px; line-height: 1.05; font-weight: 800; color: #1f2937; }
+    .sr-k span { display: block; font-size: 13px; font-weight: 700; color: #344054; }
+    .sr-k small { display: block; font-size: 11.5px; color: #98a2b3; }
+    .sr-k.alert-k b { color: #b42318; }
+
     @media print {
         #header, #sidebar, .sr-noprint, .pagetitle nav, footer { display: none !important; }
         #main { margin: 0 !important; padding: 0 !important; }

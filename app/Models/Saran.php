@@ -50,7 +50,7 @@ class Saran extends Model
     public const SLA_HARI = 7;
 
     protected $fillable = [
-        'kode', 'pin_hash', 'tujuan', 'layanan_id', 'sarana_id', 'jenis', 'kategori', 'kategori_lain', 'judul', 'isi', 'lampiran',
+        'kode', 'pin_hash', 'tujuan', 'layanan_id', 'sarana_id', 'jabatan_id', 'disposisi_at', 'jenis', 'kategori', 'kategori_lain', 'judul', 'isi', 'lampiran',
         'anonim', 'nama', 'status_pelapor', 'identitas', 'email', 'no_hp', 'izin_publik', 'status', 'prioritas',
         'balasan', 'dibalas_oleh', 'dibalas_at', 'catatan_internal', 'tampil_publik', 'rating', 'rating_komentar',
         'rating_at', 'diproses_at', 'selesai_at', 'ip',
@@ -60,7 +60,7 @@ class Saran extends Model
 
     protected $casts = [
         'anonim' => 'boolean', 'izin_publik' => 'boolean', 'tampil_publik' => 'boolean', 'rating' => 'integer',
-        'dibalas_at' => 'datetime', 'rating_at' => 'datetime', 'diproses_at' => 'datetime', 'selesai_at' => 'datetime',
+        'dibalas_at' => 'datetime', 'disposisi_at' => 'datetime', 'rating_at' => 'datetime', 'diproses_at' => 'datetime', 'selesai_at' => 'datetime',
     ];
 
     protected static function booted(): void
@@ -68,7 +68,7 @@ class Saran extends Model
         static::creating(function (self $s) {
             if (! $s->kode) {
                 do {
-                    $kode = 'SRN-' . now(KalenderAkademik::TZ)->format('ym') . '-' . strtoupper(Str::random(5));
+                    $kode = 'SRN-'.now(KalenderAkademik::TZ)->format('ym').'-'.strtoupper(Str::random(5));
                 } while (static::where('kode', $kode)->exists());
                 $s->kode = $kode;
             }
@@ -91,6 +91,12 @@ class Saran extends Model
         return $this->belongsTo(Sarana::class, 'sarana_id');
     }
 
+    /** Jabatan penanggung jawab (hasil disposisi) */
+    public function jabatan(): BelongsTo
+    {
+        return $this->belongsTo(Jabatan::class);
+    }
+
     public function pembalas(): BelongsTo
     {
         return $this->belongsTo(User::class, 'dibalas_oleh');
@@ -109,7 +115,7 @@ class Saran extends Model
     /** Akses penuh (lintas unit): admin & Pengelola Saran fakultas */
     public static function aksesPenuh(?User $u): bool
     {
-        return $u && ($u->isAdmin() || $u->hasExactRole('saran'));
+        return $u && ($u->isAdmin() || $u->hasExactRole('saran') || ($u->exists && $u->jabatanAktif()->contains('akses_penuh', true)));
     }
 
     /** Batasi daftar saran sesuai unit yang dikelola pengguna */
@@ -120,9 +126,20 @@ class Saran extends Model
         }
         $prodi = $u && $u->hasExactRole('prodi') ? $u->prodiKelolaan()->pluck('layanans.id')->all() : [];
         $lab = $u && $u->hasExactRole('laboran') ? $u->laboratorium()->pluck('saranas.id')->all() : [];
+        $jabatan = [];
+        if ($u && $u->exists) {
+            $jb = $u->jabatanAktif();
+            $jabatan = $jb->pluck('id')->all();
+            // Cakupan jabatan: Kaprodi/Sekprodi -> saran prodinya; staf lab -> saran labnya
+            $prodi = array_values(array_unique(array_merge($prodi, $jb->flatMap->prodi->pluck('id')->all())));
+            $lab = array_values(array_unique(array_merge($lab, $jb->flatMap->labs->pluck('id')->all())));
+        }
 
-        return $q->where(function ($w) use ($prodi, $lab) {
+        return $q->where(function ($w) use ($prodi, $lab, $jabatan) {
             $w->whereRaw('1 = 0');
+            if ($jabatan) {
+                $w->orWhereIn('jabatan_id', $jabatan);
+            }
             if ($prodi) {
                 $w->orWhere(fn ($x) => $x->where('tujuan', 'prodi')->whereIn('layanan_id', $prodi));
             }
@@ -146,7 +163,7 @@ class Saran extends Model
     public function getUnitAttribute(): string
     {
         return match ($this->tujuan) {
-            'prodi' => 'Prodi ' . ($this->prodi->judul ?? '-'),
+            'prodi' => 'Prodi '.($this->prodi->judul ?? '-'),
             'lab' => $this->lab->nama ?? 'Laboratorium',
             'fakultas' => 'Fakultas Sains dan Teknologi',
             default => 'Umum',
@@ -165,7 +182,7 @@ class Saran extends Model
         }
         $n = preg_replace('/\D/', '', $this->no_hp);
 
-        return str_starts_with($n, '0') ? '62' . substr($n, 1) : $n;
+        return str_starts_with($n, '0') ? '62'.substr($n, 1) : $n;
     }
 
     /** Lama (hari) hingga tanggapan pertama; null bila belum ditanggapi */
@@ -184,7 +201,7 @@ class Saran extends Model
     /** Kategori untuk ditampilkan, mis. "Lainnya: Parkir" */
     public function getKategoriLabelAttribute(): string
     {
-        return $this->kategori === 'Lainnya' && filled($this->kategori_lain) ? 'Lainnya: ' . $this->kategori_lain : (string) $this->kategori;
+        return $this->kategori === 'Lainnya' && filled($this->kategori_lain) ? 'Lainnya: '.$this->kategori_lain : (string) $this->kategori;
     }
 
     /**
@@ -207,9 +224,9 @@ class Saran extends Model
         $html = preg_replace_callback('#<ol[^>]*>(.*?)</ol>#is', function ($m) {
             $i = 0;
 
-            return "\n" . preg_replace_callback('#<li[^>]*>#i', function () use (&$i) {
-                return "\n" . (++$i) . '. ';
-            }, $m[1]) . "\n\n";
+            return "\n".preg_replace_callback('#<li[^>]*>#i', function () use (&$i) {
+                return "\n".(++$i).'. ';
+            }, $m[1])."\n\n";
         }, $html);
         $html = preg_replace('#<ul[^>]*>#i', "\n", $html);
         $html = preg_replace('#</ul>#i', "\n\n", $html);
@@ -234,7 +251,7 @@ class Saran extends Model
         }
 
         return collect(preg_split("/\n{2,}/", trim($teks)))
-            ->map(fn ($p) => '<p>' . nl2br(e($p), false) . '</p>')->join('');
+            ->map(fn ($p) => '<p>'.nl2br(e($p), false).'</p>')->join('');
     }
 
     /** Judul tersamar untuk publik: hilangkan nomor telepon/email bila ada */
