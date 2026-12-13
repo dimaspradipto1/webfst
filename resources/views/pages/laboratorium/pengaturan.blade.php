@@ -67,8 +67,8 @@
             <div class="card ia-card mb-4">
                 <div class="card-body">
                     <h6 class="ia-sec"><i class="bi bi-list-check"></i> Tata Tertib Laboratorium</h6>
-                    <textarea id="tata_tertib" name="tata_tertib" rows="9" class="form-control" placeholder="Satu aturan per baris, contoh:&#10;Wajib mengisi daftar hadir sebelum menggunakan laboratorium.&#10;Dilarang membawa makanan dan minuman ke dalam ruang lab.&#10;Matikan komputer dan rapikan meja setelah selesai.">{{ old('tata_tertib', $sarana->tata_tertib) }}</textarea>
-                    <div class="ia-help"><i class="bi bi-info-circle"></i> Tulis satu aturan per baris; tampil sebagai daftar bernomor di website dan wajib disetujui pemohon peminjaman.</div>
+                    <textarea id="tata_tertib" name="tata_tertib" rows="10" class="tinymce-editor form-control">{{ old('tata_tertib', $sarana->tata_tertib_editor) }}</textarea>
+                    <div class="ia-help"><i class="bi bi-info-circle"></i> Gunakan <b>daftar bernomor</b> (satu aturan per butir) atau satu aturan per paragraf. Di website tampil sebagai daftar bernomor yang rapi — format tebal/miring dihilangkan otomatis. Pemohon peminjaman wajib menyetujuinya.</div>
                 </div>
             </div>
         </div>
@@ -102,9 +102,7 @@
                     <a href="{{ route('lab.index') }}" class="btn btn-secondary" title="Kembali"><i class="bi bi-arrow-left"></i></a>
                     <button type="submit" class="btn ia-btn flex-fill"><i class="bi bi-save me-1"></i> Simpan Pengaturan</button>
                 </div>
-                @if (auth()->user()->isAdmin())
-                    <div class="small text-muted mt-3"><i class="bi bi-images me-1"></i>Deskripsi, konten &amp; galeri foto lab diatur di <a href="{{ route('sarana.edit', $sarana) }}">Konten Beranda › Sarana Kampus</a>.</div>
-                @endif
+                <div class="small text-muted mt-3"><i class="bi bi-images me-1"></i>Nama, deskripsi, konten halaman &amp; galeri foto diatur di tab <a href="{{ route('lab.profil', $sarana) }}">Profil &amp; Galeri</a>.</div>
             </div>
         </div>
     </div>

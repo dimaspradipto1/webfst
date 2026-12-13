@@ -1,4 +1,4 @@
-{{-- Header lab + tab navigasi. Variabel: $sarana, $labs (opsional), $aktif (jadwal|inventaris|pengaturan) --}}
+{{-- Header lab + tab navigasi. Variabel: $sarana, $labs (opsional), $aktif (profil|jadwal|inventaris|edit) --}}
 <div class="lb-head">
     <span class="lb-ic"><i class="bi {{ $sarana->icon ?: 'bi-cpu' }}"></i></span>
     <div class="me-auto">
@@ -17,6 +17,7 @@
     @endif
 </div>
 <nav class="lb-tabs">
+    <a href="{{ route('lab.profil', $sarana) }}" class="{{ $aktif === 'profil' ? 'active' : '' }}"><i class="bi bi-card-image me-1"></i>Profil &amp; Galeri</a>
     <a href="{{ route('lab.jadwal', $sarana) }}" class="{{ $aktif === 'jadwal' ? 'active' : '' }}"><i class="bi bi-calendar-week me-1"></i>Jadwal Praktikum</a>
     <a href="{{ route('lab.inventaris', $sarana) }}" class="{{ $aktif === 'inventaris' ? 'active' : '' }}"><i class="bi bi-box-seam me-1"></i>Inventaris</a>
     <a href="{{ route('lab.peminjaman', ['lab' => $sarana->id]) }}"><i class="bi bi-door-open me-1"></i>Peminjaman</a>

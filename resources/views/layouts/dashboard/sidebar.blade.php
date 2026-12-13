@@ -42,11 +42,6 @@
                       </a>
                   </li>
                   <li>
-                      <a href="{{ route('sarana.index') }}" class="{{ Route::is('sarana.*') ? 'active' : '' }}">
-                          <i class="bi bi-circle"></i><span>Sarana Kampus</span>
-                      </a>
-                  </li>
-                  <li>
                       <a href="{{ route('layanan-terkait.index') }}" class="{{ Route::is('layanan-terkait.*') ? 'active' : '' }}">
                           <i class="bi bi-circle"></i><span>Layanan Terkait</span>
                       </a>
@@ -220,7 +215,7 @@
               </a>
               <ul id="lab-nav" class="nav-content collapse {{ Route::is('lab.*') ? 'show' : '' }}" data-bs-parent="#sidebar-nav">
                   <li>
-                      <a href="{{ route('lab.index') }}" class="{{ Route::is('lab.index', 'lab.edit', 'lab.jadwal', 'lab.inventaris') ? 'active' : '' }}">
+                      <a href="{{ route('lab.index') }}" class="{{ Route::is('lab.index', 'lab.create', 'lab.profil', 'lab.edit', 'lab.jadwal', 'lab.inventaris') ? 'active' : '' }}">
                           <i class="bi bi-circle"></i><span>Daftar Laboratorium</span>
                       </a>
                   </li>

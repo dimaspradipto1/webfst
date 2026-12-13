@@ -82,6 +82,37 @@ class Sarana extends Model
         return $first?->url;
     }
 
+    /**
+     * Tata tertib sebagai daftar teks polos (tanpa tag HTML).
+     * Mendukung isian editor (<ol><li>, <p>, <br>) maupun teks lama satu aturan per baris.
+     */
+    public function getTataTertibListAttribute(): \Illuminate\Support\Collection
+    {
+        $raw = (string) $this->tata_tertib;
+        if (preg_match_all('#<li[^>]*>(.*?)</li>#is', $raw, $m)) {
+            $baris = $m[1];
+        } else {
+            $raw = preg_replace('#<br\s*/?>|</p>|</div>|</h\d>#i', "\n", $raw);
+            $baris = preg_split('/\r\n|\r|\n/', $raw);
+        }
+
+        return collect($baris)
+            ->map(fn ($l) => trim(str_replace("\u{a0}", ' ', html_entity_decode(strip_tags($l), ENT_QUOTES | ENT_HTML5, 'UTF-8'))))
+            ->map(fn ($l) => trim(preg_replace('/^\s*(\d+[.)]|[-*•])\s*/u', '', $l)))
+            ->filter()->values();
+    }
+
+    /** Tata tertib untuk editor: teks lama (per baris) diubah menjadi daftar bernomor */
+    public function getTataTertibEditorAttribute(): string
+    {
+        $raw = (string) $this->tata_tertib;
+        if ($raw === '' || str_contains($raw, '<')) {
+            return $raw;
+        }
+
+        return '<ol>' . $this->tata_tertib_list->map(fn ($l) => '<li>' . e($l) . '</li>')->join('') . '</ol>';
+    }
+
     public function getDetailUrlAttribute(): string
     {
         return route('homepage.fasilitas.detail', $this->slug ?: $this->id);

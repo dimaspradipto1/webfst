@@ -3,6 +3,7 @@
   $sarana = $sarana ?? null;
   $iconVal = old('icon', $sarana->icon ?? 'bi-cpu');
   $images = $sarana?->images ?? collect();
+  $isAdmin = auth()->user()?->isAdmin();
 @endphp
 
 @if ($errors->any())
@@ -44,7 +45,7 @@
                         <div class="form-text">Klik ikon cepat atau lihat daftar di <a href="https://icons.getbootstrap.com/" target="_blank">icons.getbootstrap.com</a>.</div>
                     </div>
                     <div class="col-md-7">
-                        <label for="nama" class="form-label fw-semibold">Nama Sarana / Fasilitas <span class="text-danger">*</span></label>
+                        <label for="nama" class="form-label fw-semibold">Nama Laboratorium / Fasilitas <span class="text-danger">*</span></label>
                         <input type="text" id="nama" name="nama" class="form-control @error('nama') is-invalid @enderror"
                                value="{{ old('nama', $sarana->nama ?? '') }}" placeholder="Contoh: Lab Komputer & Pemrograman">
                         @if($sarana?->slug)
@@ -53,10 +54,12 @@
                     </div>
                     <div class="col-12">
                         <label for="deskripsi" class="form-label fw-semibold">Deskripsi Singkat</label>
-                        <textarea id="deskripsi" name="deskripsi" rows="3" maxlength="1000"
-                                  class="form-control @error('deskripsi') is-invalid @enderror"
-                                  placeholder="Ringkasan 1–2 kalimat yang tampil di kartu beranda...">{{ old('deskripsi', strip_tags(html_entity_decode($sarana->deskripsi ?? ''))) }}</textarea>
+                        <textarea id="deskripsi" name="deskripsi" rows="4"
+                                  class="tinymce-editor form-control @error('deskripsi') is-invalid @enderror"
+                                  placeholder="Ringkasan 1–2 kalimat yang tampil di kartu beranda...">{{ old('deskripsi', $sarana->deskripsi ?? '') }}</textarea>
+                        <div class="form-text">Ringkasan 1–2 kalimat untuk kartu beranda &amp; bagian atas halaman lab. Format (tebal, daftar, dll.) otomatis dihilangkan di kartu sehingga tampil sebagai teks rapi.</div>
                     </div>
+                    @if ($isAdmin)
                     <div class="col-sm-4">
                         <label for="urutan" class="form-label fw-semibold">Urutan Tampil</label>
                         <input type="number" id="urutan" name="urutan" min="0" class="form-control"
@@ -71,6 +74,9 @@
                             <label class="form-check-label" for="is_active">Tampilkan di website</label>
                         </div>
                     </div>
+                    @else
+                        <input type="hidden" name="is_active" value="{{ ($sarana->is_active ?? true) ? 1 : 0 }}">
+                    @endif
                 </div>
             </div>
         </div>
@@ -111,7 +117,7 @@
                         <span class="sp-code">LAB<b>.{{ str_pad($sarana->urutan ?? 1, 2, '0', STR_PAD_LEFT) }}</b></span>
                     </div>
                     <div id="prev-nama" class="sp-title">{{ $sarana->nama ?? 'Nama Fasilitas' }}</div>
-                    <div id="prev-deskripsi" class="sp-desc">{{ strip_tags($sarana->deskripsi ?? '') ?: 'Deskripsi singkat akan tampil di sini.' }}</div>
+                    <div id="prev-deskripsi" class="sp-desc">{{ trim(html_entity_decode(strip_tags($sarana->deskripsi ?? ''), ENT_QUOTES | ENT_HTML5, 'UTF-8')) ?: 'Deskripsi singkat akan tampil di sini.' }}</div>
                     <div class="sp-foot"><span class="sp-status">Aktif digunakan</span><span class="sp-more">Lihat Detail <i class="bi bi-arrow-right"></i></span></div>
                 </div>
             </div>
@@ -155,9 +161,13 @@ document.addEventListener('DOMContentLoaded', function () {
     document.getElementById('nama').addEventListener('input', function () {
         document.getElementById('prev-nama').textContent = this.value || 'Nama Fasilitas';
     });
-    document.getElementById('deskripsi').addEventListener('input', function () {
-        document.getElementById('prev-deskripsi').textContent = this.value || 'Deskripsi singkat akan tampil di sini.';
-    });
+    // Pratinjau deskripsi dari editor TinyMCE (teks polos, tanpa tag)
+    setInterval(function () {
+        var ed = window.tinymce && tinymce.get('deskripsi');
+        if (!ed) return;
+        var t = ed.getContent({ format: 'text' }).replace(/\s+/g, ' ').trim();
+        document.getElementById('prev-deskripsi').textContent = t || 'Deskripsi singkat akan tampil di sini.';
+    }, 800);
 
     document.addEventListener('gallery:cover', function (e) {
         document.getElementById('prev-cover').style.backgroundImage = e.detail.src ? 'url(' + e.detail.src + ')' : '';

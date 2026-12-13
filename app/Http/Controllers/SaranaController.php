@@ -11,20 +11,23 @@ use Illuminate\View\View;
 
 class SaranaController extends Controller
 {
+    use \App\Http\Controllers\Concerns\KelolaGaleriSarana;
+
     /**
      * Tampilkan daftar sarana via DataTables.
      */
     public function index(SaranaDataTable $dataTables)
     {
-        return $dataTables->render('pages.sarana.index');
+        // Sarana kampus kini dikelola terpadu di menu Laboratorium
+        return redirect()->route('lab.index');
     }
 
     /**
      * Tampilkan form tambah sarana.
      */
-    public function create(): View
+    public function create(): RedirectResponse
     {
-        return view('pages.sarana.create');
+        return redirect()->route('lab.create');
     }
 
     /**
@@ -37,17 +40,15 @@ class SaranaController extends Controller
 
         alert()->success('Berhasil!', 'Sarana berhasil ditambahkan'.($added ? " beserta {$added} foto galeri" : '').'.');
 
-        return redirect()->route('sarana.index');
+        return redirect()->route('lab.index');
     }
 
     /**
      * Tampilkan form edit sarana.
      */
-    public function edit(Sarana $sarana): View
+    public function edit(Sarana $sarana): RedirectResponse
     {
-        $sarana->load('images');
-
-        return view('pages.sarana.edit', compact('sarana'));
+        return redirect()->route('lab.profil', $sarana);
     }
 
     /**
@@ -60,7 +61,7 @@ class SaranaController extends Controller
 
         alert()->success('Berhasil!', 'Sarana berhasil diperbarui.');
 
-        return redirect()->route('sarana.edit', $sarana);
+        return redirect()->route('lab.profil', $sarana);
     }
 
     /**
@@ -75,7 +76,7 @@ class SaranaController extends Controller
 
         alert()->success('Berhasil!', 'Sarana berhasil dihapus.');
 
-        return redirect()->route('sarana.index');
+        return redirect()->route('lab.index');
     }
 
     private function payload(SaranaRequest $request): array
@@ -88,55 +89,5 @@ class SaranaController extends Controller
             'urutan' => $request->urutan ?? 0,
             'is_active' => $request->boolean('is_active'),
         ];
-    }
-
-    /**
-     * Hapus foto terpilih, perbarui caption & urutan foto lama, lalu simpan foto baru.
-     * Mengembalikan jumlah foto baru yang ditambahkan.
-     */
-    private function syncGallery(SaranaRequest $request, Sarana $sarana): int
-    {
-        // 1) Hapus
-        $deleteIds = array_map('intval', (array) $request->input('delete_images', []));
-        if ($deleteIds) {
-            foreach ($sarana->images()->whereIn('id', $deleteIds)->get() as $image) {
-                Storage::disk('public')->delete($image->path);
-                $image->delete();
-            }
-        }
-
-        // 2) Caption & urutan foto lama
-        $captions = (array) $request->input('captions', []);
-        $order = array_values(array_map('intval', (array) $request->input('image_order', [])));
-        foreach ($sarana->images()->get() as $image) {
-            $data = [];
-            if (array_key_exists($image->id, $captions)) {
-                $data['caption'] = $captions[$image->id] ?: null;
-            }
-            $pos = array_search($image->id, $order, true);
-            if ($pos !== false) {
-                $data['urutan'] = $pos + 1;
-            }
-            if ($data) {
-                $image->update($data);
-            }
-        }
-
-        // 3) Upload baru (ditaruh di akhir urutan)
-        $files = $request->file('images', []);
-        if (! $files) {
-            return 0;
-        }
-        $newCaptions = array_values((array) $request->input('new_captions', []));
-        $next = (int) $sarana->images()->max('urutan');
-        foreach (array_values($files) as $i => $file) {
-            $sarana->images()->create([
-                'path' => $file->store('sarana/gallery', 'public'),
-                'caption' => ($newCaptions[$i] ?? null) ?: null,
-                'urutan' => ++$next,
-            ]);
-        }
-
-        return count($files);
     }
 }

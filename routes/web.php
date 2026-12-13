@@ -199,6 +199,11 @@ Route::middleware(['auth', 'checkrole'])->group(function () {
         Route::get('peminjaman/{peminjaman}', 'showPeminjaman')->name('peminjaman.show');
         Route::patch('peminjaman/{peminjaman}/status', 'statusPeminjaman')->name('peminjaman.status');
         Route::delete('peminjaman/{peminjaman}', 'destroyPeminjaman')->name('peminjaman.destroy');
+        Route::get('tambah', 'create')->name('create');
+        Route::post('/', 'store')->name('store');
+        Route::get('{sarana}/profil', 'profil')->name('profil');
+        Route::put('{sarana}/profil', 'updateProfil')->name('profil.update');
+        Route::delete('{sarana}', 'destroy')->name('destroy');
         Route::get('{sarana}/pengaturan', 'edit')->name('edit');
         Route::put('{sarana}/pengaturan', 'update')->name('update');
         Route::get('{sarana}/jadwal', 'jadwal')->name('jadwal');

@@ -21,6 +21,8 @@ use Illuminate\View\View;
  */
 class LaboratoriumController extends Controller
 {
+    use \App\Http\Controllers\Concerns\KelolaGaleriSarana;
+
     private function izin(Sarana $sarana): void
     {
         abort_unless($sarana->bolehDikelola(auth()->user()), 403, 'Anda tidak ditugaskan mengelola laboratorium ini.');
@@ -55,6 +57,7 @@ class LaboratoriumController extends Controller
                 'peminjaman as menunggu' => fn ($q) => $q->where('status', 'menunggu'),
                 'peminjaman as mendatang' => fn ($q) => $q->where('status', 'disetujui')->whereDate('tanggal', '>=', now(KalenderAkademik::TZ)->toDateString()),
             ])
+            ->withCount('images')
             ->withSum('inventaris as unit_baik', 'jumlah_baik')
             ->withSum('inventaris as unit_rr', 'jumlah_rusak_ringan')
             ->withSum('inventaris as unit_rb', 'jumlah_rusak_berat')
@@ -92,9 +95,82 @@ class LaboratoriumController extends Controller
         ], ['kontak_wa.regex' => 'Nomor WhatsApp hanya angka, 8–20 digit.']);
         $data += array_fill_keys(['kapasitas', 'lokasi', 'jam_operasional', 'kepala_lab', 'laboran', 'kontak_wa', 'email', 'tata_tertib'], null);
         $data['bisa_dipinjam'] = $request->boolean('bisa_dipinjam');
+        $data['tata_tertib'] = self::bersihkanHtml($data['tata_tertib']);
         $sarana->update($data);
 
         return back()->with('success', "Pengaturan {$sarana->nama} disimpan.");
+    }
+
+    // ── Profil, konten & galeri (terpadu; dahulu di Konten Beranda › Sarana Kampus) ──
+
+    public function create(): View
+    {
+        abort_unless(auth()->user()->isAdmin(), 403);
+
+        return view('pages.laboratorium.profil', ['sarana' => null]);
+    }
+
+    public function store(Request $request): RedirectResponse
+    {
+        abort_unless(auth()->user()->isAdmin(), 403);
+        $request->validate($this->aturanProfilSarana());
+        $sarana = Sarana::create($this->dataProfil($request) + ['urutan' => (int) $request->input('urutan', Sarana::max('urutan') + 1)]);
+        $n = $this->syncGallery($request, $sarana);
+
+        return redirect()->route('lab.profil', $sarana)->with('success', "Laboratorium {$sarana->nama} ditambahkan" . ($n ? " beserta {$n} foto" : '') . '. Lengkapi pengaturan, jadwal & inventaris melalui tab di atas.');
+    }
+
+    public function profil(Sarana $sarana): View
+    {
+        $this->izin($sarana);
+        $sarana->load('images');
+
+        return view('pages.laboratorium.profil', compact('sarana'));
+    }
+
+    public function updateProfil(Request $request, Sarana $sarana): RedirectResponse
+    {
+        $this->izin($sarana);
+        $request->validate($this->aturanProfilSarana());
+        $data = $this->dataProfil($request);
+        if (! auth()->user()->isAdmin()) {
+            unset($data['is_active']); // tampil/sembunyi lab hanya oleh admin
+        } else {
+            $data['urutan'] = (int) $request->input('urutan', $sarana->urutan);
+        }
+        $sarana->update($data);
+        $n = $this->syncGallery($request, $sarana);
+
+        return redirect()->route('lab.profil', $sarana)->with('success', "Profil {$sarana->nama} disimpan" . ($n ? " ({$n} foto baru)" : '') . '.');
+    }
+
+    public function destroy(Sarana $sarana): RedirectResponse
+    {
+        abort_unless(auth()->user()->isAdmin(), 403);
+        $nama = $sarana->nama;
+        $this->hapusSarana($sarana);
+
+        return redirect()->route('lab.index')->with('success', "Laboratorium {$nama} dihapus.");
+    }
+
+    private function dataProfil(Request $request): array
+    {
+        return [
+            'icon' => trim($request->input('icon')) ?: 'bi-cpu',
+            'nama' => trim($request->input('nama')),
+            'deskripsi' => self::bersihkanHtml($request->input('deskripsi')),
+            'konten' => self::bersihkanHtml($request->input('konten')),
+            'is_active' => $request->boolean('is_active'),
+        ];
+    }
+
+    /** Kosongkan isian editor yang hanya berisi tag kosong (mis. "<p>&nbsp;</p>") */
+    public static function bersihkanHtml(?string $html): ?string
+    {
+        $html = trim((string) $html);
+        $teks = trim(str_replace("\u{a0}", ' ', html_entity_decode(strip_tags($html), ENT_QUOTES | ENT_HTML5, 'UTF-8')));
+
+        return $teks === '' && ! str_contains($html, '<img') ? null : $html;
     }
 
     // ── Jadwal praktikum ──

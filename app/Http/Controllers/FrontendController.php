@@ -1144,8 +1144,7 @@ class FrontendController extends Controller
             ->whereDate('tanggal', '>=', $today)->whereDate('tanggal', '<=', now(\App\Models\KalenderAkademik::TZ)->addDays(14)->toDateString())
             ->orderBy('tanggal')->orderBy('jam_mulai')->get(['tanggal', 'jam_mulai', 'jam_selesai', 'keperluan', 'jumlah_peserta']);
         $inventaris = $sarana->inventaris()->where('tampil_publik', true)->get()->groupBy('kategori');
-        $tataTertib = collect(preg_split('/\r\n|\r|\n/', (string) $sarana->tata_tertib))
-            ->map(fn ($l) => trim(preg_replace('/^\s*(\d+[.)]|[-*•])\s*/u', '', $l)))->filter()->values();
+        $tataTertib = $sarana->tata_tertib_list;
 
         return view('layouts.frontend.fasilitas-detail', compact('sarana', 'others', 'position', 'kal', 'sem', 'jadwal', 'pemakaian', 'inventaris', 'tataTertib'));
     }

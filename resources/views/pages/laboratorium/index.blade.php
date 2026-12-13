@@ -31,7 +31,12 @@
         <div class="ia-stat g"><i class="bi bi-calendar-check"></i><div><b>{{ $labs->sum('mendatang') }}</b><span>Peminjaman mendatang</span></div></div>
         <div class="ia-stat g"><i class="bi bi-box-seam"></i><div><b>{{ number_format($totUnit, 0, ',', '.') }}</b><span>Unit inventaris{{ $totUnit ? ' · ' . round($totBaik / $totUnit * 100) . '% baik' : '' }}</span></div></div>
     </div>
-    <a href="{{ route('lab.peminjaman') }}" class="btn ia-btn"><i class="bi bi-door-open me-1"></i> Kelola Peminjaman</a>
+    <div class="d-flex flex-wrap gap-2">
+        @if (auth()->user()->isAdmin())
+            <a href="{{ route('lab.create') }}" class="btn ia-btn-ghost"><i class="bi bi-plus-lg me-1"></i> Tambah Laboratorium</a>
+        @endif
+        <a href="{{ route('lab.peminjaman') }}" class="btn ia-btn"><i class="bi bi-door-open me-1"></i> Kelola Peminjaman</a>
+    </div>
 </div>
 
 @if ($labs->isEmpty())
@@ -53,8 +58,8 @@
                             <div class="d-flex align-items-start gap-3 mb-3">
                                 <span class="lb-ic"><i class="bi {{ $l->icon ?: 'bi-cpu' }}"></i></span>
                                 <div class="flex-fill min-w-0">
-                                    <h6 class="fw-bold mb-1 text-dark">{{ $l->nama }}</h6>
-                                    <div class="small text-muted text-truncate">{{ $l->lokasi ?: 'Lokasi belum diisi' }}{{ $l->kapasitas ? ' · ' . $l->kapasitas . ' orang' : '' }}</div>
+                                    <h6 class="fw-bold mb-1 text-dark">{{ $l->nama }}@unless ($l->is_active)<span class="ia-badge off ms-2" title="Tidak tampil di website">Disembunyikan</span>@endunless</h6>
+                                    <div class="small text-muted text-truncate">{{ $l->lokasi ?: 'Lokasi belum diisi' }}{{ $l->kapasitas ? ' · ' . $l->kapasitas . ' orang' : '' }} · <i class="bi bi-images"></i> {{ $l->images_count }} foto</div>
                                 </div>
                                 @if ($l->bisa_dipinjam)
                                     <span class="ia-badge on" title="Menerima peminjaman"><i class="bi bi-unlock"></i>Dipinjamkan</span>
@@ -75,6 +80,7 @@
                                 {{ $l->pengelola->pluck('name')->join(', ') ?: 'Belum ada akun laboran' }}
                             </div>
                             <div class="d-flex flex-wrap gap-2 mt-auto">
+                                <a href="{{ route('lab.profil', $l) }}" class="btn btn-sm btn-outline-secondary" title="Profil, konten & galeri"><i class="bi bi-pencil-square me-1"></i>Profil</a>
                                 <a href="{{ route('lab.jadwal', $l) }}" class="btn btn-sm ia-btn"><i class="bi bi-calendar-week me-1"></i>Jadwal</a>
                                 <a href="{{ route('lab.inventaris', $l) }}" class="btn btn-sm btn-outline-secondary"><i class="bi bi-box-seam me-1"></i>Inventaris</a>
                                 <a href="{{ route('lab.edit', $l) }}" class="btn btn-sm btn-outline-secondary"><i class="bi bi-gear"></i></a>
