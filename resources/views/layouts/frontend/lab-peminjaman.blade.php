@@ -24,7 +24,7 @@
   <div class="container">
     <nav class="lt-crumb" aria-label="breadcrumb">
       <a href="{{ route('homepage') }}"><i class="bi bi-house-door-fill"></i> Beranda</a><span>/</span>
-      <a href="{{ route('homepage') }}#fasilitas">Fasilitas &amp; Laboratorium</a><span>/</span>
+      <a href="{{ route('homepage.laboratorium') }}">Laboratorium</a><span>/</span>
       <span class="active">Lacak Peminjaman</span>
     </nav>
     <h1><i class="bi bi-ticket-perforated"></i> {{ $p ? 'Tiket Peminjaman' : 'Lacak Peminjaman Laboratorium' }}</h1>
@@ -147,7 +147,7 @@
             <p class="small text-muted mb-0">Belum ada. Tiket yang Anda ajukan atau lacak akan muncul di sini selama sesi browser aktif.</p>
           @endforelse
           <hr>
-          <a href="{{ route('homepage') }}#fasilitas" class="small text-decoration-none" style="color:#9f1521"><i class="bi bi-plus-circle"></i> Ajukan peminjaman baru (pilih laboratorium)</a>
+          <a href="{{ route('homepage.laboratorium') }}" class="small text-decoration-none" style="color:#9f1521"><i class="bi bi-plus-circle"></i> Ajukan peminjaman baru (pilih laboratorium)</a>
         </div>
       </div>
     </div>

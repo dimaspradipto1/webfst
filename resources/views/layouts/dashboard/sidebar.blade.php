@@ -204,30 +204,6 @@
           </li>
           @endif
 
-          @if($isAdmin || $isLaboran)
-          <!-- 6a. Laboratorium (jadwal, inventaris, peminjaman) -->
-          @php $labMenunggu = \App\Http\Controllers\LaboratoriumController::jumlahMenunggu(); @endphp
-          <li class="nav-item">
-              <a class="nav-link {{ Route::is('lab.*') ? '' : 'collapsed' }}" data-bs-target="#lab-nav" data-bs-toggle="collapse" href="#">
-                  <i class="bi bi-pc-display"></i><span>Laboratorium</span>
-                  @if($labMenunggu)<span class="badge rounded-pill ms-2" style="background:#9f1521;font-size:10px">{{ $labMenunggu }}</span>@endif
-                  <i class="bi bi-chevron-down ms-auto"></i>
-              </a>
-              <ul id="lab-nav" class="nav-content collapse {{ Route::is('lab.*') ? 'show' : '' }}" data-bs-parent="#sidebar-nav">
-                  <li>
-                      <a href="{{ route('lab.index') }}" class="{{ Route::is('lab.index', 'lab.create', 'lab.profil', 'lab.edit', 'lab.jadwal', 'lab.inventaris') ? 'active' : '' }}">
-                          <i class="bi bi-circle"></i><span>Daftar Laboratorium</span>
-                      </a>
-                  </li>
-                  <li>
-                      <a href="{{ route('lab.peminjaman') }}" class="{{ Route::is('lab.peminjaman*') ? 'active' : '' }}">
-                          <i class="bi bi-circle"></i><span>Peminjaman Ruang</span>
-                          @if($labMenunggu)<span class="badge rounded-pill ms-auto" style="background:#FED802;color:#3b2a00;font-size:10px">{{ $labMenunggu }} baru</span>@endif
-                      </a>
-                  </li>
-              </ul>
-          </li>
-          @endif
 
           @if($currentUser?->bisaKelolaSaran())
           <!-- 6c. Saran & Masukan (sesuai unit yang dikelola) -->
@@ -254,16 +230,35 @@
           </li>
           @endif
 
-          @if($isAdmin)
-          <!-- 6b. Portal (E-Dokumen) -->
+          @if($isAdmin || $isLaboran)
+          <!-- 6b. Portal (E-Dokumen & Laboratorium: jadwal, inventaris, peminjaman) -->
+          @php
+              $labMenunggu = \App\Http\Controllers\LaboratoriumController::jumlahMenunggu();
+              $portalAktif = Route::is('e-dokumen.*') || Route::is('lab.*');
+          @endphp
           <li class="nav-item">
-              <a class="nav-link {{ Route::is('e-dokumen.*') ? '' : 'collapsed' }}" data-bs-target="#portal-nav" data-bs-toggle="collapse" href="#">
-                  <i class="bi bi-grid-1x2"></i><span>Portal</span><i class="bi bi-chevron-down ms-auto"></i>
+              <a class="nav-link {{ $portalAktif ? '' : 'collapsed' }}" data-bs-target="#portal-nav" data-bs-toggle="collapse" href="#">
+                  <i class="bi bi-grid-1x2"></i><span>Portal</span>
+                  @if($labMenunggu)<span class="badge rounded-pill ms-2" style="background:#9f1521;font-size:10px">{{ $labMenunggu }}</span>@endif
+                  <i class="bi bi-chevron-down ms-auto"></i>
               </a>
-              <ul id="portal-nav" class="nav-content collapse {{ Route::is('e-dokumen.*') ? 'show' : '' }}" data-bs-parent="#sidebar-nav">
+              <ul id="portal-nav" class="nav-content collapse {{ $portalAktif ? 'show' : '' }}" data-bs-parent="#sidebar-nav">
+                  @if($isAdmin)
                   <li>
                       <a href="{{ route('e-dokumen.index') }}" class="{{ Route::is('e-dokumen.*') ? 'active' : '' }}">
                           <i class="bi bi-circle"></i><span>E-Dokumen</span>
+                      </a>
+                  </li>
+                  @endif
+                  <li>
+                      <a href="{{ route('lab.index') }}" class="{{ Route::is('lab.index', 'lab.create', 'lab.profil', 'lab.edit', 'lab.jadwal', 'lab.inventaris') ? 'active' : '' }}">
+                          <i class="bi bi-circle"></i><span>Laboratorium</span>
+                      </a>
+                  </li>
+                  <li>
+                      <a href="{{ route('lab.peminjaman') }}" class="{{ Route::is('lab.peminjaman*') ? 'active' : '' }}">
+                          <i class="bi bi-circle"></i><span>Peminjaman Lab</span>
+                          @if($labMenunggu)<span class="badge rounded-pill ms-auto" style="background:#FED802;color:#3b2a00;font-size:10px">{{ $labMenunggu }} baru</span>@endif
                       </a>
                   </li>
               </ul>

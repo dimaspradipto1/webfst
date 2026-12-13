@@ -961,6 +961,14 @@ a {
     padding-left: 18px;
 }
 
+/* Item aktif (halaman saat ini) — bukan biru bawaan Bootstrap */
+.dropdown-item-custom.active,
+.dropdown-item-custom:active {
+    background: var(--uis-green-light);
+    color: var(--uis-green);
+    font-weight: 700;
+}
+
 .dropdown-item-custom i {
     font-size: 14px;
 
@@ -8820,24 +8828,29 @@ section {
     color: var(--uis-orange);
 }
 
-/* ── Header ringkas: logo + judul (Universitas) + subjudul (Fakultas) ── */
+/* ── Header ringkas: logo + Universitas (kecil, di atas) + FAKULTAS (besar, utama) ── */
 .navbar-main .brand-logo-img { height: 44px; max-height: 44px; }
-.navbar-brand-custom .brand-text { line-height: 1.1; gap: 3px; }
-.navbar-brand-custom .brand-title-main { font-size: 14px; letter-spacing: .6px; }
+.navbar-brand-custom .brand-text { line-height: 1.1; gap: 4px; }
+.navbar-brand-custom .brand-title-main { font-size: 10.5px; font-weight: 700; letter-spacing: 1.4px; opacity: .88; }
 .navbar-brand-custom .brand-subtitle {
     font-family: "Plus Jakarta Sans", sans-serif;
-    font-size: 10.5px;
-    font-weight: 600;
-    letter-spacing: .9px;
+    font-size: 15px;
+    font-weight: 800;
+    letter-spacing: .4px;
     text-transform: uppercase;
     white-space: nowrap;
-    opacity: .85;
+    opacity: 1;
     line-height: 1;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, .15);
+}
+@media (min-width: 1200px) and (max-width: 1399.98px) {
+    .navbar-brand-custom .brand-subtitle { font-size: 13.5px; }
+    .navbar-brand-custom .brand-title-main { font-size: 9.5px; }
 }
 @media (max-width: 576px) {
     .navbar-main .brand-logo-img { height: 36px !important; max-height: 36px !important; }
-    .navbar-brand-custom .brand-title-main { font-size: 12px; }
-    .navbar-brand-custom .brand-subtitle { font-size: 8.5px; letter-spacing: .5px; }
+    .navbar-brand-custom .brand-title-main { font-size: 8.5px; letter-spacing: 1px; }
+    .navbar-brand-custom .brand-subtitle { font-size: 12px; letter-spacing: .2px; }
 }
 
 /* Halaman prodi: bila ada slider banner hero, bar judul di bawahnya dibuat ringkas */

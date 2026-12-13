@@ -102,3 +102,47 @@
 .fd-h small a { color: #9f1521; text-decoration: none; font-weight: 700; }
 .fd-h small a:hover { text-decoration: underline; }
 .fd-h small i { width: auto; height: auto; background: none; color: inherit; font-size: inherit; border-radius: 0; display: inline; }
+
+/* ── Halaman daftar laboratorium (/laboratorium) ── */
+.lx-hero { padding: 56px 0 96px; }
+.lx-crumb { display: flex; flex-wrap: wrap; gap: 8px; font-size: 13px; color: rgba(255,255,255,.55); margin-bottom: 24px; }
+.lx-crumb a { color: rgba(255,255,255,.8); text-decoration: none; }
+.lx-crumb .active { color: #fed802; }
+.lx-title { color: #fff; font-weight: 800; font-size: clamp(2.1rem, 4.4vw, 3.2rem); letter-spacing: -1px; margin: 18px 0 12px; }
+.lx-title span { color: #fed802; }
+.lx-lead { color: rgba(255,255,255,.72); font-size: 16px; line-height: 1.75; max-width: 600px; margin: 0; }
+.lx-stats { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+.lx-stats div { padding: 16px 18px; border-radius: 16px; background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.12); backdrop-filter: blur(4px); }
+.lx-stats b { display: block; font-size: 28px; font-weight: 800; color: #fed802; line-height: 1.1; font-family: "JetBrains Mono", Consolas, monospace; }
+.lx-stats span { font-size: 13px; color: rgba(255,255,255,.75); }
+.lx-body { background: #f6f7fb; padding: 0 0 80px; }
+.lx-body > .container { margin-top: -44px; position: relative; z-index: 2; }
+.lx-bar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; padding: 14px 20px; margin-bottom: 26px; border-radius: 14px; background: #fff; border: 1px solid #eef0f4; box-shadow: 0 10px 28px rgba(15,23,42,.06); font-size: 14px; color: #475569; }
+.lx-bar i { color: #9f1521; margin-right: 4px; }
+.lx-bar a { color: #9f1521; font-weight: 700; text-decoration: none; }
+.lx-card { height: 100%; display: flex; flex-direction: column; border-radius: 20px; overflow: hidden; background: #fff; border: 1px solid #eef0f4; box-shadow: 0 10px 28px rgba(15,23,42,.06); transition: transform .3s, box-shadow .3s; }
+.lx-card:hover { transform: translateY(-6px); box-shadow: 0 20px 40px rgba(15,23,42,.12); }
+.lx-cover { position: relative; display: block; aspect-ratio: 16/9; overflow: hidden; background: radial-gradient(ellipse at 20% 0, rgba(159,21,33,.55), transparent 65%), #0f0f16; }
+.lx-cover img { width: 100%; height: 100%; object-fit: cover; transition: transform .6s cubic-bezier(.2,.8,.2,1); }
+.lx-card:hover .lx-cover img { transform: scale(1.06); }
+.lx-cover-ic { position: absolute; inset: 0; display: grid; place-items: center; font-size: 64px; color: #fed802; filter: drop-shadow(0 0 22px rgba(254,216,2,.35)); }
+.lx-code { position: absolute; left: 12px; top: 12px; padding: 4px 10px; border-radius: 8px; font: 700 11px "JetBrains Mono", Consolas, monospace; color: #fed802; background: rgba(0,0,0,.55); backdrop-filter: blur(4px); }
+.lx-live { position: absolute; right: 12px; top: 12px; display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px; font-size: 11.5px; font-weight: 700; color: #fff; background: rgba(4,107,38,.85); }
+.lx-live::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: #4ade80; }
+.lx-live.busy { background: rgba(159,21,33,.9); }
+.lx-live.busy::before { background: #fed802; animation: techBlink 1.2s steps(2) infinite; }
+.lx-in { padding: 20px 22px 22px; display: flex; flex-direction: column; flex: 1; }
+.lx-ic { flex: none; width: 38px; height: 38px; border-radius: 10px; display: grid; place-items: center; font-size: 18px; color: #fff; background: linear-gradient(145deg, #b31c29, #7a1019); box-shadow: 3px 3px 0 #4d0a10; }
+.lx-in h2 { font-size: 18px; font-weight: 800; margin: 0; line-height: 1.25; }
+.lx-in h2 a { color: #0f172a; text-decoration: none; }
+.lx-in h2 a:hover { color: #9f1521; }
+.lx-in p { font-size: 14px; line-height: 1.65; color: #475569; margin: 6px 0 12px; }
+.lx-meta { list-style: none; padding: 0; margin: 0 0 12px; display: flex; flex-wrap: wrap; gap: 6px; }
+.lx-meta li { display: inline-flex; align-items: center; gap: 5px; padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; color: #475569; background: #f1f5f9; }
+.lx-meta i { color: #9f1521; }
+.lx-now { font-size: 12.5px; font-weight: 700; color: #9f1521; background: #fdf2f3; border-radius: 10px; padding: 7px 10px; margin-bottom: 12px; }
+.lx-act { margin-top: auto; display: flex; gap: 8px; }
+.lx-btn { display: inline-flex; align-items: center; gap: 6px; padding: 9px 16px; border-radius: 999px; font-size: 13.5px; font-weight: 800; text-decoration: none; color: #2b2100; background: #fed802; }
+.lx-btn:hover { color: #2b2100; filter: brightness(.96); }
+.lx-btn.ghost { color: #9f1521; background: transparent; border: 1.5px solid #9f1521; }
+.lx-btn.ghost:hover { color: #fff; background: #9f1521; }

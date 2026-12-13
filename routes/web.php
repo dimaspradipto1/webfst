@@ -137,6 +137,7 @@ Route::get('/e-dokumen/{dokumen}/buka', [EDokumenController::class, 'buka'])->wh
 
 // Laboratorium: ketersediaan, peminjaman ruang & pelacakan tiket (publik)
 Route::controller(LabPublikController::class)->group(function () {
+    Route::get('/laboratorium', 'daftar')->name('homepage.laboratorium');
     Route::get('/fasilitas/{slug}/ketersediaan', 'ketersediaan')->name('homepage.lab.ketersediaan')->middleware('throttle:60,1');
     Route::post('/fasilitas/{slug}/pinjam', 'pinjam')->name('homepage.lab.pinjam')->middleware('throttle:5,10');
     Route::get('/peminjaman-lab', 'cek')->name('homepage.lab.cek');

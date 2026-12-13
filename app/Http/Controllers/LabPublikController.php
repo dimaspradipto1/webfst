@@ -25,6 +25,31 @@ class LabPublikController extends Controller
     public const MIN_HARI = 1;   // paling cepat H-1
     public const MAKS_HARI = 60; // paling lambat 60 hari ke depan
 
+    /** Halaman daftar seluruh laboratorium + status pemakaian saat ini */
+    public function daftar(): View
+    {
+        $now = now(KalenderAkademik::TZ);
+        $hariIni = self::hariIni();
+        $jam = $now->format('H:i');
+        $labs = Sarana::where('is_active', true)->with('images')->withSum(['inventaris as unit' => fn ($q) => $q->where('tampil_publik', true)], 'jumlah_baik')
+            ->orderBy('urutan')->orderBy('nama')->get();
+
+        $semester = Sarana::semesterPada($hariIni);
+        foreach ($labs as $l) {
+            // Jadwal praktikum semester berjalan (jumlah sesi/minggu)
+            $l->sesi = collect($semester)->sum(fn ($ks) => $l->jadwal()->where('kalender_akademik_id', $ks[0]->id)->where('semester', $ks[1])->count());
+            // Sedang dipakai sekarang? (praktikum atau peminjaman disetujui)
+            $pakai = $l->jadwalPada($hariIni)->first(fn ($j) => substr($j->jam_mulai, 0, 5) <= $jam && $jam < substr($j->jam_selesai, 0, 5));
+            $pinjam = $pakai ? null : $l->peminjaman()->where('status', 'disetujui')->whereDate('tanggal', $hariIni->toDateString())
+                ->where('jam_mulai', '<=', $jam . ':00')->where('jam_selesai', '>', $jam . ':00')->first();
+            $l->dipakai = $pakai ? 'Praktikum ' . $pakai->mata_kuliah . ' s.d. ' . substr($pakai->jam_selesai, 0, 5) : ($pinjam ? 'Dipinjam s.d. ' . substr($pinjam->jam_selesai, 0, 5) : null);
+        }
+        $kal = $semester[0][0] ?? null;
+        $sem = $semester[0][1] ?? null;
+
+        return view('layouts.frontend.laboratorium', compact('labs', 'kal', 'sem', 'now'));
+    }
+
     private function lab(string $slug): Sarana
     {
         return Sarana::where('is_active', true)

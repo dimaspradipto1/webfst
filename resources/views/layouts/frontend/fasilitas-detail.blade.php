@@ -102,7 +102,7 @@
   <div class="container">
     <nav class="fd-crumb" aria-label="breadcrumb">
       <a href="{{ route('homepage') }}"><i class="bi bi-house-door-fill"></i> Beranda</a><span>/</span>
-      <a href="{{ route('homepage') }}#fasilitas">Fasilitas &amp; Laboratorium</a><span>/</span>
+      <a href="{{ route('homepage.laboratorium') }}">Laboratorium</a><span>/</span>
       <span class="active">{{ Str::limit($sarana->nama, 40) }}</span>
     </nav>
 
