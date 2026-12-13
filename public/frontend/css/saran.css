@@ -79,3 +79,6 @@
 .sr-rate label:hover, .sr-rate label:hover ~ label, .sr-rate input:checked ~ label { color: #f5b301; }
 .sr-rate label:hover { transform: scale(1.15); }
 .sr-isi { white-space: pre-line; font-size: 15px; line-height: 1.7; color: #1f2937; background: #f8fafc; border-radius: 12px; padding: 14px 16px; }
+.sr-editor .tox-tinymce { border-radius: 12px; border-color: #dee2e6; }
+.sr-editor.is-invalid .tox-tinymce { border-color: #dc3545; }
+.sr-editor .tox-tinymce:focus-within { border-color: #9f1521; box-shadow: 0 0 0 3px rgba(159,21,33,.12); }

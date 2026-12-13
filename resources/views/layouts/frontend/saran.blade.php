@@ -5,6 +5,8 @@
 
 @push('styles')
 <link rel="stylesheet" href="{{ asset('frontend/css/saran.css') }}?v={{ filemtime(public_path('frontend/css/saran.css')) }}">
+{{-- Editor TinyMCE (lokal) dimuat di <head> agar tidak ikut dijalankan ulang oleh sinkron live --}}
+<script src="{{ asset('assets/vendor/tinymce/tinymce.min.js') }}"></script>
 @endpush
 
 @php
@@ -105,6 +107,11 @@
                   @foreach ($SR::KATEGORI as $k)<option value="{{ $k }}" @selected(old('kategori', $preTujuan === 'lab' ? 'Laboratorium' : null) === $k)>{{ $k }}</option>@endforeach
                 </select>
               </div>
+              <div class="col-md-6" id="srKatLainBox" {{ old('kategori') === 'Lainnya' ? '' : 'hidden' }}>
+                <label class="fl" for="srKatLain">Tuliskan kategori <b>*</b></label>
+                <input type="text" name="kategori_lain" id="srKatLain" maxlength="60" class="form-control @error('kategori_lain') is-invalid @enderror" value="{{ old('kategori_lain') }}" placeholder="Contoh: Parkir, Kantin, Beasiswa">
+                @error('kategori_lain')<div class="invalid-feedback">{{ $message }}</div>@enderror
+              </div>
             </div>
 
             <div class="sr-step"><span>3</span> Isi masukan</div>
@@ -114,7 +121,9 @@
             </div>
             <div class="mb-1">
               <label class="fl" for="srIsi">Uraian <b>*</b></label>
-              <textarea name="isi" id="srIsi" rows="6" maxlength="3000" class="form-control @error('isi') is-invalid @enderror" placeholder="Jelaskan apa yang terjadi, di mana/kapan, dan saran perbaikan yang Anda harapkan." required>{{ old('isi') }}</textarea>
+              <div class="sr-editor @error('isi') is-invalid @enderror">
+                <textarea name="isi" id="srIsi" rows="8" class="form-control" placeholder="Jelaskan apa yang terjadi, di mana/kapan, dan saran perbaikan yang Anda harapkan.">{{ \App\Models\Saran::keEditor(old('isi')) }}</textarea>
+              </div>
               <div class="sr-count"><span id="srIsiN">0</span> / 3000</div>
             </div>
             <div class="mb-1">
@@ -254,9 +263,34 @@
   document.getElementById('srAnon').addEventListener('change', anon);
   tujuan(); anon();
 
+  // Kategori "Lainnya" → kolom isian kategori
+  var kat = document.getElementById('srKat'), katBox = document.getElementById('srKatLainBox'), katIn = document.getElementById('srKatLain');
+  function katLain() { var on = kat.value === 'Lainnya'; katBox.hidden = !on; katIn.required = on; if (on && document.activeElement === kat) katIn.focus(); }
+  kat.addEventListener('change', katLain); katLain();
+
+  // Uraian: editor TinyMCE sederhana; disimpan server sebagai teks polos (tanpa tag HTML)
   var isi = document.getElementById('srIsi'), n = document.getElementById('srIsiN');
-  function hitung() { n.textContent = isi.value.length; }
-  isi.addEventListener('input', hitung); hitung();
+  function hitung(t) { n.textContent = t.length; n.parentNode.style.color = t.length > 3000 ? '#d92d20' : ''; }
+  if (window.tinymce) {
+    var lama = tinymce.get('srIsi'); if (lama) lama.remove();
+    tinymce.init({
+      target: isi,
+      base_url: '{{ asset('assets/vendor/tinymce') }}', suffix: '.min',
+      height: 240, menubar: false, branding: false, promotion: false, statusbar: false,
+      plugins: 'lists autolink link',
+      toolbar: 'undo redo | bold italic underline | bullist numlist | link | removeformat',
+      paste_as_text: true, link_default_target: '_blank',
+      placeholder: isi.getAttribute('placeholder'),
+      content_style: 'body { font-family: "Plus Jakarta Sans", Arial, sans-serif; font-size: 15px; line-height: 1.65; color: #1f2937; }',
+      setup: function (ed) {
+        function sync() { ed.save(); hitung(ed.getContent({ format: 'text' }).trim()); f.setAttribute('data-dirty', '1'); }
+        ed.on('input change undo redo keyup', sync);
+        ed.on('init', function () { hitung(ed.getContent({ format: 'text' }).trim()); });
+      }
+    });
+  } else {
+    isi.addEventListener('input', function () { hitung(isi.value); }); hitung(isi.value);
+  }
 
   var file = document.getElementById('srFile');
   file.addEventListener('change', function () {
@@ -270,7 +304,7 @@
       .catch(function () {});
   });
 
-  f.addEventListener('submit', function () { var b = f.querySelector('.sr-btn'); b.disabled = true; b.innerHTML = '<span class="spinner-border spinner-border-sm"></span> Mengirim…'; });
+  f.addEventListener('submit', function () { if (window.tinymce && tinymce.get('srIsi')) tinymce.get('srIsi').save(); var b = f.querySelector('.sr-btn'); b.disabled = true; b.innerHTML = '<span class="spinner-border spinner-border-sm"></span> Mengirim…'; });
 })();
 </script>
 @endpush

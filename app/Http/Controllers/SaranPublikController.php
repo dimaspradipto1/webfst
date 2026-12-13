@@ -88,12 +88,15 @@ class SaranPublikController extends Controller
         }
 
         $anonim = $request->boolean('anonim');
+        // Uraian dari editor TinyMCE disimpan sebagai teks polos (tanpa tag HTML)
+        $request->merge(['isi' => Saran::teksPolos($request->input('isi')), 'kategori_lain' => trim((string) $request->input('kategori_lain')) ?: null]);
         $v = $request->validate([
             'tujuan' => ['required', Rule::in(array_keys(Saran::TUJUAN))],
             'layanan_id' => ['nullable', 'required_if:tujuan,prodi', 'exists:layanans,id'],
             'sarana_id' => ['nullable', 'required_if:tujuan,lab', 'exists:saranas,id'],
             'jenis' => ['required', Rule::in(array_keys(Saran::JENIS))],
             'kategori' => ['required', Rule::in(Saran::KATEGORI)],
+            'kategori_lain' => ['nullable', 'required_if:kategori,Lainnya', 'string', 'max:60'],
             'judul' => ['required', 'string', 'min:5', 'max:150'],
             'isi' => ['required', 'string', 'min:20', 'max:3000'],
             'lampiran' => ['nullable', 'file', 'mimes:jpg,jpeg,png,webp,pdf', 'max:2048'],
@@ -106,6 +109,10 @@ class SaranPublikController extends Controller
         ], [
             'layanan_id.required_if' => 'Pilih program studi yang dituju.',
             'sarana_id.required_if' => 'Pilih laboratorium yang dituju.',
+            'kategori_lain.required_if' => 'Tuliskan kategori lainnya.',
+            'kategori_lain.max' => 'Kategori lainnya maksimal 60 karakter.',
+            'isi.required' => 'Uraian saran/masukan wajib diisi.',
+            'isi.max' => 'Uraian maksimal 3000 karakter.',
             'judul.min' => 'Judul minimal 5 karakter.',
             'isi.min' => 'Uraikan saran/masukan Anda minimal 20 karakter agar dapat ditindaklanjuti.',
             'lampiran.mimes' => 'Lampiran harus berupa gambar (JPG/PNG/WEBP) atau PDF.',
@@ -135,6 +142,7 @@ class SaranPublikController extends Controller
             'sarana_id' => $v['tujuan'] === 'lab' ? $v['sarana_id'] : null,
             'jenis' => $v['jenis'],
             'kategori' => $v['kategori'],
+            'kategori_lain' => $v['kategori'] === 'Lainnya' ? $v['kategori_lain'] : null,
             'judul' => trim($v['judul']),
             'isi' => trim($v['isi']),
             'anonim' => $anonim,

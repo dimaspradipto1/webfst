@@ -78,7 +78,7 @@
                                 <div class="d-flex align-items-center gap-2 mb-1">
                                     <span class="sr-pri {{ $s->prioritas }}" title="Prioritas {{ \App\Models\Saran::PRIORITAS[$s->prioritas] ?? '' }}"></span>
                                     <span class="sr-jenis" style="color:{{ $jc }}"><i class="bi {{ $ji }}"></i>{{ $jl }}</span>
-                                    <span class="ia-badge kat">{{ $s->kategori }}</span>
+                                    <span class="ia-badge kat">{{ $s->kategori_label }}</span>
                                     @if ($s->lampiran)<i class="bi bi-paperclip text-muted" title="Ada lampiran"></i>@endif
                                 </div>
                                 <a href="{{ route('saran.show', $s) }}" class="ia-title">{{ $s->judul }}</a>

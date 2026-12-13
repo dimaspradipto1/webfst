@@ -50,7 +50,7 @@ class Saran extends Model
     public const SLA_HARI = 7;
 
     protected $fillable = [
-        'kode', 'pin_hash', 'tujuan', 'layanan_id', 'sarana_id', 'jenis', 'kategori', 'judul', 'isi', 'lampiran',
+        'kode', 'pin_hash', 'tujuan', 'layanan_id', 'sarana_id', 'jenis', 'kategori', 'kategori_lain', 'judul', 'isi', 'lampiran',
         'anonim', 'nama', 'status_pelapor', 'identitas', 'email', 'no_hp', 'izin_publik', 'status', 'prioritas',
         'balasan', 'dibalas_oleh', 'dibalas_at', 'catatan_internal', 'tampil_publik', 'rating', 'rating_komentar',
         'rating_at', 'diproses_at', 'selesai_at', 'ip',
@@ -179,6 +179,62 @@ class Saran extends Model
     {
         return ! $this->dibalas_at && in_array($this->status, ['baru', 'diproses'], true)
             && $this->created_at->lt(now()->subDays(self::SLA_HARI));
+    }
+
+    /** Kategori untuk ditampilkan, mis. "Lainnya: Parkir" */
+    public function getKategoriLabelAttribute(): string
+    {
+        return $this->kategori === 'Lainnya' && filled($this->kategori_lain) ? 'Lainnya: ' . $this->kategori_lain : (string) $this->kategori;
+    }
+
+    /**
+     * Isi editor (HTML TinyMCE) → teks polos rapi tanpa tag HTML.
+     * Paragraf jadi baris kosong, daftar jadi "•" / "1.", tautan jadi "teks (url)".
+     * Teks yang sudah polos dikembalikan apa adanya.
+     */
+    public static function teksPolos(?string $html): string
+    {
+        $html = (string) $html;
+        if (! str_contains($html, '<')) {
+            return trim(str_replace("\u{a0}", ' ', html_entity_decode($html, ENT_QUOTES | ENT_HTML5, 'UTF-8')));
+        }
+        $html = preg_replace('#<(script|style)[^>]*>.*?</\1>#is', '', $html);
+        $html = preg_replace_callback('#<a\s[^>]*href=["\']([^"\']+)["\'][^>]*>(.*?)</a>#is', function ($m) {
+            $teks = trim(strip_tags($m[2]));
+
+            return $teks === '' || $teks === $m[1] ? $m[1] : "{$teks} ({$m[1]})";
+        }, $html);
+        $html = preg_replace_callback('#<ol[^>]*>(.*?)</ol>#is', function ($m) {
+            $i = 0;
+
+            return "\n" . preg_replace_callback('#<li[^>]*>#i', function () use (&$i) {
+                return "\n" . (++$i) . '. ';
+            }, $m[1]) . "\n\n";
+        }, $html);
+        $html = preg_replace('#<ul[^>]*>#i', "\n", $html);
+        $html = preg_replace('#</ul>#i', "\n\n", $html);
+        $html = preg_replace('#<li[^>]*>#i', "\n• ", $html);
+        $html = preg_replace('#<br\s*/?>#i', "\n", $html);
+        $html = preg_replace('#</(p|div|h[1-6]|blockquote|pre)>#i', "\n\n", $html);
+        $teks = html_entity_decode(strip_tags($html), ENT_QUOTES | ENT_HTML5, 'UTF-8');
+        $teks = str_replace(["\u{a0}", "\r"], [' ', ''], $teks);
+        $teks = implode("\n", array_map('rtrim', explode("\n", $teks)));
+        $teks = preg_replace("/[ \t]+\n/", "\n", $teks);
+        $teks = preg_replace("/\n{3,}/", "\n\n", $teks);
+
+        return trim($teks);
+    }
+
+    /** Teks polos → HTML sederhana untuk dibuka kembali di editor TinyMCE */
+    public static function keEditor(?string $teks): string
+    {
+        $teks = (string) $teks;
+        if ($teks === '' || preg_match('#<(p|ol|ul|br|strong|em)\b#i', $teks)) {
+            return $teks;
+        }
+
+        return collect(preg_split("/\n{2,}/", trim($teks)))
+            ->map(fn ($p) => '<p>' . nl2br(e($p), false) . '</p>')->join('');
     }
 
     /** Judul tersamar untuk publik: hilangkan nomor telepon/email bila ada */

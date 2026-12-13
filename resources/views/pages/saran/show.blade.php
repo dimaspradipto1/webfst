@@ -35,7 +35,7 @@
                 </div>
                 <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
                     <span class="sr-jenis" style="color:{{ $jc }}"><i class="bi {{ $ji }}"></i>{{ $jl }}</span>
-                    <span class="ia-badge kat">{{ $s->kategori }}</span>
+                    <span class="ia-badge kat">{{ $s->kategori_label }}</span>
                     <span class="small text-muted"><i class="bi {{ \App\Models\Saran::TUJUAN[$s->tujuan][1] ?? 'bi-building' }} me-1"></i>{{ $s->unit }}</span>
                 </div>
 
@@ -98,7 +98,7 @@
                     <form action="{{ route('saran.update', $s) }}" method="POST">
                         @csrf @method('PATCH')
                         <label class="form-label small fw-semibold" for="balasan">Tanggapan resmi <span class="text-muted fw-normal">(dilihat pelapor)</span></label>
-                        <textarea name="balasan" id="balasan" rows="6" maxlength="5000" class="form-control form-control-sm mb-2 @error('balasan') is-invalid @enderror" placeholder="Terima kasih atas masukannya. Kami telah ...">{{ old('balasan', $s->balasan) }}</textarea>
+                        <div class="mb-2"><textarea name="balasan" id="balasan" rows="6" class="sr-tiny form-control form-control-sm @error('balasan') is-invalid @enderror" placeholder="Terima kasih atas masukannya. Kami telah ...">{{ \App\Models\Saran::keEditor(old('balasan', $s->balasan)) }}</textarea></div>
                         @if ($s->dibalas_at)<div class="ia-meta mb-2">Ditanggapi {{ $s->pembalas?->name ? 'oleh ' . $s->pembalas->name . ' · ' : '' }}{{ $s->dibalas_at->timezone($TZ)->translatedFormat('j M Y, H:i') }} WIB ({{ $s->lama_tanggap }} hari)</div>@endif
 
                         <div class="row g-2 mb-2">
@@ -117,7 +117,7 @@
                         </div>
 
                         <label class="form-label small fw-semibold" for="catatan_internal">Catatan internal <span class="text-muted fw-normal">(tidak dilihat pelapor)</span></label>
-                        <textarea name="catatan_internal" id="catatan_internal" rows="2" maxlength="3000" class="form-control form-control-sm mb-2" placeholder="Mis. sudah dikoordinasikan dengan bagian sarpras">{{ old('catatan_internal', $s->catatan_internal) }}</textarea>
+                        <div class="mb-2"><textarea name="catatan_internal" id="catatan_internal" rows="3" class="sr-tiny form-control form-control-sm" data-h="140" placeholder="Mis. sudah dikoordinasikan dengan bagian sarpras">{{ \App\Models\Saran::keEditor(old('catatan_internal', $s->catatan_internal)) }}</textarea></div>
 
                         @if ($penuh)
                             <div class="form-check form-switch mb-3">
@@ -184,6 +184,18 @@
 
 @push('scripts')
 <script>
+// Editor ringkas untuk tanggapan & catatan; disimpan sebagai teks polos (tanpa tag HTML)
+(function () {
+    if (!window.tinymce) return;
+    document.querySelectorAll('textarea.sr-tiny').forEach(function (el) {
+        tinymce.init({
+            target: el, height: parseInt(el.dataset.h || 230, 10), menubar: false, branding: false, promotion: false, statusbar: false,
+            plugins: 'lists autolink link', toolbar: 'undo redo | bold italic | bullist numlist | link | removeformat',
+            paste_as_text: true, placeholder: el.getAttribute('placeholder'),
+            content_style: 'body { font-family: Nunito, Arial, sans-serif; font-size: 14px; line-height: 1.6; }'
+        });
+    });
+})();
 (function () {
     var t = document.getElementById('dispTujuan');
     if (!t) return;

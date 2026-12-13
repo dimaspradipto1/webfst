@@ -78,7 +78,7 @@ class SaranController extends Controller
         $items = (clone $base)->with('prodi:id,judul', 'lab:id,nama')
             ->when($status, fn ($q) => $q->where('status', $status))
             ->when($request->query('sla') === '1', fn ($q) => $q->whereNull('dibalas_at')->whereIn('status', ['baru', 'diproses'])->where('created_at', '<', now()->subDays(Saran::SLA_HARI)))
-            ->when($s !== '', fn ($q) => $q->where(fn ($w) => $w->where('kode', 'like', "%{$s}%")->orWhere('judul', 'like', "%{$s}%")->orWhere('isi', 'like', "%{$s}%")->orWhere('nama', 'like', "%{$s}%")))
+            ->when($s !== '', fn ($q) => $q->where(fn ($w) => $w->where('kode', 'like', "%{$s}%")->orWhere('judul', 'like', "%{$s}%")->orWhere('isi', 'like', "%{$s}%")->orWhere('kategori_lain', 'like', "%{$s}%")->orWhere('nama', 'like', "%{$s}%")))
             ->orderByRaw("CASE status WHEN 'baru' THEN 0 WHEN 'diproses' THEN 1 ELSE 2 END")
             ->orderByRaw("CASE prioritas WHEN 'tinggi' THEN 0 WHEN 'normal' THEN 1 ELSE 2 END")
             ->latest()->paginate(20)->withQueryString();
@@ -108,6 +108,11 @@ class SaranController extends Controller
     {
         $this->izin($saran);
         $penuh = Saran::aksesPenuh(Auth::user());
+        // Isian editor TinyMCE disimpan sebagai teks polos (tanpa tag HTML)
+        $request->merge([
+            'balasan' => Saran::teksPolos($request->input('balasan')) ?: null,
+            'catatan_internal' => Saran::teksPolos($request->input('catatan_internal')) ?: null,
+        ]);
         $v = $request->validate([
             'status' => ['required', Rule::in(array_keys(Saran::STATUS))],
             'prioritas' => ['required', Rule::in(array_keys(Saran::PRIORITAS))],
@@ -299,7 +304,7 @@ class SaranController extends Controller
         return response()->streamDownload(function () use ($rows) {
             $out = fopen('php://output', 'w');
             fwrite($out, "\xEF\xBB\xBF"); // BOM agar Excel membaca UTF-8
-            fputcsv($out, ['Kode', 'Tanggal Masuk', 'Unit Tujuan', 'Jenis', 'Kategori', 'Judul', 'Isi', 'Pelapor', 'Status Pelapor', 'Status', 'Prioritas', 'Tanggapan', 'Tanggal Tanggapan', 'Lama Tanggap (hari)', 'Tanggal Selesai', 'Kepuasan (1-5)', 'Komentar Kepuasan'], ';');
+            fputcsv($out, ['Kode', 'Tanggal Masuk', 'Unit Tujuan', 'Jenis', 'Kategori', 'Kategori Lainnya', 'Judul', 'Isi', 'Pelapor', 'Status Pelapor', 'Status', 'Prioritas', 'Tanggapan', 'Tanggal Tanggapan', 'Lama Tanggap (hari)', 'Tanggal Selesai', 'Kepuasan (1-5)', 'Komentar Kepuasan'], ';');
             foreach ($rows as $s) {
                 fputcsv($out, [
                     $s->kode,
@@ -307,6 +312,7 @@ class SaranController extends Controller
                     $s->unit,
                     Saran::JENIS[$s->jenis][0] ?? $s->jenis,
                     $s->kategori,
+                    $s->kategori_lain,
                     $s->judul,
                     $s->isi,
                     $s->nama_tampil,

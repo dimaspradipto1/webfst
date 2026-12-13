@@ -74,7 +74,7 @@
 
             <div class="d-flex flex-wrap gap-2 mb-2 small">
               <span class="sr-tag" style="color:{{ $jc }};background:{{ $jc }}14"><i class="bi {{ $ji }}"></i>{{ $jl }}</span>
-              <span class="sr-tag">{{ $s->kategori }}</span>
+              <span class="sr-tag">{{ $s->kategori_label }}</span>
               <span class="sr-tag"><i class="bi {{ $SR::TUJUAN[$s->tujuan][1] ?? 'bi-building' }}"></i>{{ $s->unit }}</span>
             </div>
             <h2 class="h5 fw-bold text-dark mt-3">{{ $s->judul }}</h2>
@@ -97,7 +97,7 @@
                     @endfor
                   </div>
                   @error('rating')<div class="text-danger small">{{ $message }}</div>@enderror
-                  <textarea name="rating_komentar" rows="2" maxlength="500" class="form-control form-control-sm mt-2" placeholder="Komentar (opsional)"></textarea>
+                  <input type="text" name="rating_komentar" maxlength="500" class="form-control form-control-sm mt-2" placeholder="Komentar singkat (opsional)">
                   <button class="btn btn-sm mt-2 fw-bold" style="background:#9f1521;color:#fff;border-radius:999px;padding:7px 18px"><i class="bi bi-send me-1"></i> Kirim Penilaian</button>
                 </form>
               @endif
