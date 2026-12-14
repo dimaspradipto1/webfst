@@ -161,7 +161,10 @@ class FrontendController extends Controller
             ];
         }
 
+        $keunggulan = Feature::where('is_active', true)->orderBy('urutan')->orderBy('id')->get();
+
         return view('layouts.frontend.homepage', compact(
+            'keunggulan',
             'banners',
             'saranas',
             'tenagaPendidiks',

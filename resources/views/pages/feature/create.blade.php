@@ -113,6 +113,16 @@
                         @enderror
                     </div>
 
+                    {{-- Status tampil --}}
+                    <div class="mb-4">
+                        <input type="hidden" name="is_active" value="0">
+                        <div class="form-check form-switch">
+                            <input class="form-check-input" type="checkbox" role="switch" id="is_active" name="is_active" value="1" @checked(old('is_active', true))>
+                            <label class="form-check-label fw-semibold" for="is_active">Tampilkan di beranda</label>
+                        </div>
+                        <div class="form-text">Matikan untuk menyembunyikan keunggulan ini tanpa menghapusnya.</div>
+                    </div>
+
                     {{-- Tombol --}}
                     <div class="d-flex gap-2">
                         <a href="{{ route('feature.index') }}" class="btn btn-secondary">

@@ -13,5 +13,8 @@ class Feature extends Model
         'judul',
         'deskripsi',
         'urutan',
+        'is_active',
     ];
+
+    protected $casts = ['is_active' => 'boolean'];
 }

@@ -28,7 +28,8 @@ class FeatureDataTable extends DataTable
                      .'<span class="text-muted small">'.e($feature->icon).'</span>';
             })
             ->addColumn('judul', function ($feature) {
-                return '<span class="fw-semibold">'.e($feature->judul).'</span>';
+                return '<span class="fw-semibold">'.e($feature->judul).'</span>'
+                    .($feature->is_active ? '' : ' <span class="badge rounded-pill" style="background:#EAECF0;color:#475467">Disembunyikan</span>');
             })
             ->addColumn('deskripsi', function ($feature) {
                 if (! $feature->deskripsi) {
@@ -81,7 +82,7 @@ class FeatureDataTable extends DataTable
     public function query(Feature $model): QueryBuilder
     {
         return $model->newQuery()
-            ->select(['id', 'icon', 'judul', 'deskripsi', 'urutan'])
+            ->select(['id', 'icon', 'judul', 'deskripsi', 'urutan', 'is_active'])
             ->orderBy('urutan');
     }
 

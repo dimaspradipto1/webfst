@@ -36,6 +36,7 @@ class FeatureController extends Controller
             'judul' => $request->judul,
             'deskripsi' => $request->deskripsi,
             'urutan' => $request->urutan ?? 0,
+            'is_active' => $request->boolean('is_active'),
         ]);
 
         alert()->success('Berhasil!', 'Keunggulan berhasil ditambahkan.');
@@ -61,6 +62,7 @@ class FeatureController extends Controller
             'judul' => $request->judul,
             'deskripsi' => $request->deskripsi,
             'urutan' => $request->urutan ?? 0,
+            'is_active' => $request->boolean('is_active'),
         ]);
 
         alert()->success('Berhasil!', 'Keunggulan berhasil diperbarui.');
