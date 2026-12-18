@@ -5,9 +5,9 @@
      NAVBAR HEADER UTAMA
 ═══════════════════════════════════════════════ -->
 <nav class="navbar navbar-expand-xl navbar-main {{ ($themeSetting->header_is_sticky ?? true) ? 'sticky-top' : '' }}">
-  <div class="container-fluid px-lg-4 px-xl-5">
+  <div class="container-fluid navbar-inner-wrap">
     <!-- Logo & Brand -->
-    <a class="navbar-brand navbar-brand-custom me-2 me-xl-3" href="{{ route('homepage') }}">
+    <a class="navbar-brand navbar-brand-custom" href="{{ route('homepage') }}">
       <img src="{{ $ns->frontend_logo_url }}" alt="{{ $ns->frontend_title }}" class="brand-logo-img">
       <div class="brand-text ms-2 d-flex flex-column justify-content-center">
         <span class="brand-title-main">{{ $ns->frontend_title }}</span>
@@ -22,7 +22,7 @@
     </button>
 
     <div class="collapse navbar-collapse" id="navMain">
-      <ul class="navbar-nav mx-auto gap-1 align-items-center">
+      <ul class="navbar-nav navbar-main-list mx-auto align-items-xl-center">
         <!-- Beranda -->
         @if($ns->show_beranda)
         <li class="nav-item">
@@ -231,8 +231,9 @@
                  width="22" 
                  height="15"
                  onerror="this.onerror=null; this.src='{{ asset('assets/img/flags/id.png') }}';">
-            <span class="uis-lang-name d-none d-xxl-inline" id="uisCurrentName">{{ $defaultBahasa->nama ?? 'Bahasa Indonesia' }}</span>
-            <span class="uis-lang-name d-inline d-xxl-none" id="uisCurrentShort">{{ $defaultBahasa ? (str_contains($defaultBahasa->nama, ' ') ? explode(' ', $defaultBahasa->nama)[1] ?? $defaultBahasa->nama : $defaultBahasa->nama) : 'Indonesia' }}</span>
+            <span class="uis-lang-name uis-lang-full" id="uisCurrentName">{{ $defaultBahasa->nama ?? 'Bahasa Indonesia' }}</span>
+            <span class="uis-lang-name uis-lang-short" id="uisCurrentShort">{{ $defaultBahasa ? (str_contains($defaultBahasa->nama, ' ') ? explode(' ', $defaultBahasa->nama)[1] ?? $defaultBahasa->nama : $defaultBahasa->nama) : 'Indonesia' }}</span>
+            <span class="uis-lang-name uis-lang-code" id="uisCurrentCode">{{ strtoupper(explode('-', $defaultBahasa->kode ?? 'id')[0]) }}</span>
             <i class="bi bi-chevron-down ms-1" style="font-size: 10px;"></i>
           </a>
           <ul class="dropdown-menu dropdown-menu-custom dropdown-menu-end uis-lang-menu shadow-lg" aria-labelledby="dropdownLangSelect">
@@ -267,7 +268,7 @@
 
       <!-- CTA Buttons -->
       @if($ns->show_pmb_btn || $ns->show_login_btn)
-      <div class="d-flex align-items-center gap-2 mt-3 mt-xl-0">
+      <div class="navbar-cta-group d-flex align-items-center gap-2 mt-3 mt-xl-0">
         @if($ns->show_pmb_btn)
           @php
             $pmbNavUrl = !empty($ns->pmb_btn_url)

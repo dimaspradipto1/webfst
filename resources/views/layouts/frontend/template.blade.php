@@ -73,8 +73,8 @@
     }
 
     .navbar-main .brand-logo-img {
-      height: 44px !important;
-      max-height: 44px !important;
+      height: var(--nav-logo-h, 44px);
+      max-height: var(--nav-logo-h, 44px);
     }
 
     .navbar-main .brand-title-main,
@@ -337,12 +337,16 @@
   function updateActiveLangUI(langCode, langName, flagUrl) {
     var nameEl = document.getElementById('uisCurrentName');
     var shortEl = document.getElementById('uisCurrentShort');
+    var codeEl = document.getElementById('uisCurrentCode');
     var flagImgEl = document.getElementById('uisCurrentFlagImg');
 
     if (nameEl) nameEl.textContent = langName;
     if (shortEl) {
       var shortName = langName.indexOf(' ') !== -1 ? langName.split(' ')[1] : langName;
       shortEl.textContent = shortName;
+    }
+    if (codeEl && langCode) {
+      codeEl.textContent = String(langCode).split('-')[0].toUpperCase();
     }
     if (flagImgEl && flagUrl) {
       flagImgEl.src = flagUrl;
@@ -472,8 +476,8 @@
         padding-bottom: 8px !important;
       }
       .navbar-main .brand-logo-img {
-        height: 44px !important;
-        max-height: 44px !important;
+        height: var(--nav-logo-h, 44px);
+        max-height: var(--nav-logo-h, 44px);
       }
       .navbar-main .brand-title-main,
       .navbar-main .nav-link-custom {

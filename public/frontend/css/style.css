@@ -1243,15 +1243,21 @@ body > .skiptranslate {
 
 @media (max-width: 1199.98px) {
     .navbar-collapse {
-        background: #032e12 !important;
+        background: var(--uis-green-dark, #032e12) !important;
 
         border: 1px solid rgba(254, 216, 2, 0.25) !important;
 
         border-radius: 20px !important;
 
-        padding: 20px 16px !important;
+        padding: 18px 14px !important;
 
-        margin-top: 14px !important;
+        margin-top: 12px !important;
+
+        max-height: calc(100vh - 86px);
+
+        overflow-y: auto;
+
+        overscroll-behavior: contain;
 
         box-shadow: 0 20px 40px rgba(0, 0, 0, 0.45) !important;
     }
@@ -1339,6 +1345,7 @@ body > .skiptranslate {
         color: var(--uis-yellow, #fed802) !important;
     }
 
+    .navbar-main .navbar-cta-group,
     .navbar-main .d-flex.align-items-center.gap-2.mt-3.mt-xl-0 {
         display: grid !important;
 
@@ -1402,7 +1409,7 @@ body > .skiptranslate {
 }
 
 .btn-pmb-nav i {
-    color: #76c457 !important;
+    color: inherit !important;
 
     transition: color 0.25s ease;
 }
@@ -1412,7 +1419,7 @@ body > .skiptranslate {
 
     border-color: var(--uis-yellow, #fed802) !important;
 
-    color: #76c457 !important;
+    color: var(--uis-green-deep, #000000) !important;
 
     transform: translateY(-2px);
 
@@ -1420,7 +1427,7 @@ body > .skiptranslate {
 }
 
 .btn-pmb-nav:hover i {
-    color: #76c457 !important;
+    color: inherit !important;
 }
 
 .btn-portal-nav {
@@ -8828,29 +8835,238 @@ section {
     color: var(--uis-orange);
 }
 
-/* ── Header ringkas: logo + Universitas (kecil, di atas) + FAKULTAS (besar, utama) ── */
-.navbar-main .brand-logo-img { height: 44px; max-height: 44px; }
-.navbar-brand-custom .brand-text { line-height: 1.1; gap: 4px; }
-.navbar-brand-custom .brand-title-main { font-size: 10.5px; font-weight: 700; letter-spacing: 1.4px; opacity: .88; }
+/* ── Global overflow-x clip (tetap kompatibel dengan position: sticky) ── */
+html,
+body {
+    overflow-x: clip;
+}
+
+/* ── Header ringkas & Responsif Penuh (Desktop 16", 15", 14", 13", Tablet & Mobile) ── */
+.navbar-main .navbar-inner-wrap {
+    padding-left: 32px;
+    padding-right: 32px;
+    gap: 10px;
+}
+.navbar-main .brand-logo-img {
+    height: var(--nav-logo-h, 44px);
+    max-height: var(--nav-logo-h, 44px);
+    flex-shrink: 0;
+}
+.navbar-brand-custom {
+    margin-right: 12px;
+    flex-shrink: 0;
+    min-width: 0;
+}
+.navbar-brand-custom .brand-text {
+    line-height: 1.1;
+    gap: 4px;
+    min-width: 0;
+}
+.navbar-brand-custom .brand-title-main {
+    font-size: 10.5px;
+    font-weight: 700;
+    letter-spacing: 1.4px;
+    opacity: .88;
+}
 .navbar-brand-custom .brand-subtitle {
     font-family: "Plus Jakarta Sans", sans-serif;
-    font-size: 15px;
+    font-size: 14.5px;
     font-weight: 800;
-    letter-spacing: .4px;
+    letter-spacing: .35px;
     text-transform: uppercase;
     white-space: nowrap;
     opacity: 1;
     line-height: 1;
     text-shadow: 0 1px 2px rgba(0, 0, 0, .15);
 }
-@media (min-width: 1200px) and (max-width: 1399.98px) {
-    .navbar-brand-custom .brand-subtitle { font-size: 13.5px; }
-    .navbar-brand-custom .brand-title-main { font-size: 9.5px; }
+.navbar-main-list {
+    gap: 4px;
 }
-@media (max-width: 576px) {
-    .navbar-main .brand-logo-img { height: 36px !important; max-height: 36px !important; }
-    .navbar-brand-custom .brand-title-main { font-size: 8.5px; letter-spacing: 1px; }
-    .navbar-brand-custom .brand-subtitle { font-size: 12px; letter-spacing: .2px; }
+.navbar-cta-group {
+    flex-shrink: 0;
+}
+
+/* Language label visibility default (16"+ wide desktop & mobile drawer: full name) */
+.uis-lang-toggle .uis-lang-full { display: inline; }
+.uis-lang-toggle .uis-lang-short,
+.uis-lang-toggle .uis-lang-code { display: none; }
+
+/* Pastikan dropdown di sisi kanan tidak terpotong di desktop */
+@media (min-width: 1200px) {
+    .navbar-main .navbar-collapse {
+        flex-wrap: nowrap;
+        min-width: 0;
+    }
+    .navbar-main-list {
+        flex-wrap: nowrap;
+    }
+    .navbar-main-list > .nav-item:nth-last-child(-n+3) > .dropdown-menu-custom {
+        right: 0;
+        left: auto;
+    }
+}
+
+/* Desktop 15" – 16" (1440px – 1639.98px, termasuk 1536px @ 125% Windows scaling) */
+@media (min-width: 1440px) and (max-width: 1639.98px) {
+    .navbar-main { --nav-logo-h: 40px; }
+    .navbar-main .navbar-inner-wrap {
+        padding-left: 18px;
+        padding-right: 18px;
+        gap: 6px;
+    }
+    .navbar-brand-custom { margin-right: 8px; }
+    .navbar-brand-custom .brand-title-main { font-size: 9.5px; letter-spacing: 1px; }
+    .navbar-brand-custom .brand-subtitle { font-size: 13px; letter-spacing: .2px; }
+    .navbar-main-list { gap: 2px; }
+    .navbar-main .nav-link-custom {
+        font-size: 12.5px;
+        padding: 6px 8px !important;
+        gap: 3px;
+    }
+    .uis-lang-toggle {
+        padding: 5px 10px !important;
+        font-size: 12px !important;
+        gap: 5px !important;
+    }
+    .uis-lang-toggle .uis-lang-full { display: none; }
+    .uis-lang-toggle .uis-lang-short { display: inline; }
+    .uis-lang-toggle .uis-lang-code { display: none; }
+    .navbar-cta-group { gap: 6px !important; }
+    .navbar-main .btn-pmb-nav,
+    .navbar-main .btn-portal-nav {
+        font-size: 12px;
+        padding: 7px 11px;
+        gap: 5px;
+    }
+}
+
+/* Desktop 14" (1360px – 1439.98px, termasuk 1366x768) */
+@media (min-width: 1360px) and (max-width: 1439.98px) {
+    .navbar-main { --nav-logo-h: 38px; }
+    .navbar-main .navbar-inner-wrap {
+        padding-left: 14px;
+        padding-right: 14px;
+        gap: 4px;
+    }
+    .navbar-brand-custom { margin-right: 6px; }
+    .navbar-brand-custom .brand-text { margin-left: 6px !important; gap: 3px; }
+    .navbar-brand-custom .brand-title-main { font-size: 9px; letter-spacing: .8px; }
+    .navbar-brand-custom .brand-subtitle { font-size: 12px; letter-spacing: .15px; }
+    .navbar-main-list { gap: 1px; }
+    .navbar-main .nav-link-custom {
+        font-size: 12px;
+        padding: 6px 7px !important;
+        gap: 2px;
+    }
+    .navbar-main .nav-link-custom i { font-size: 9px !important; margin-left: 2px !important; }
+    .uis-lang-toggle {
+        padding: 5px 9px !important;
+        font-size: 11.5px !important;
+        gap: 4px !important;
+    }
+    .uis-flag-img-main { width: 19px !important; height: 13px !important; }
+    .uis-lang-toggle .uis-lang-full,
+    .uis-lang-toggle .uis-lang-short { display: none; }
+    .uis-lang-toggle .uis-lang-code { display: inline; }
+    .navbar-cta-group { gap: 5px !important; }
+    .navbar-main .btn-pmb-nav,
+    .navbar-main .btn-portal-nav {
+        font-size: 11.5px;
+        padding: 6px 10px;
+        gap: 4px;
+    }
+}
+
+/* Desktop 13" (1200px – 1359.98px, termasuk 1280x800 & 1280x720) */
+@media (min-width: 1200px) and (max-width: 1359.98px) {
+    .navbar-main { --nav-logo-h: 34px; }
+    .navbar-main .navbar-inner-wrap {
+        padding-left: 10px;
+        padding-right: 10px;
+        gap: 4px;
+    }
+    .navbar-brand-custom { margin-right: 4px; }
+    .navbar-brand-custom .brand-text { margin-left: 6px !important; gap: 2px; }
+    .navbar-brand-custom .brand-title-main { font-size: 8.5px; letter-spacing: .6px; }
+    .navbar-brand-custom .brand-subtitle { font-size: 11px; letter-spacing: .1px; }
+    .navbar-main-list { gap: 1px; }
+    .navbar-main .nav-link-custom {
+        font-size: 11.5px;
+        padding: 5px 5.5px !important;
+        gap: 2px;
+    }
+    .navbar-main .nav-link-custom i { font-size: 8.5px !important; margin-left: 2px !important; }
+    .uis-lang-toggle {
+        padding: 4px 8px !important;
+        font-size: 11px !important;
+        gap: 4px !important;
+    }
+    .uis-flag-img-main { width: 18px !important; height: 12px !important; }
+    .uis-lang-toggle .uis-lang-full,
+    .uis-lang-toggle .uis-lang-short { display: none; }
+    .uis-lang-toggle .uis-lang-code { display: inline; }
+    .navbar-cta-group { gap: 4px !important; }
+    .navbar-main .btn-pmb-nav,
+    .navbar-main .btn-portal-nav {
+        font-size: 11px;
+        padding: 5.5px 8.5px;
+        gap: 4px;
+    }
+}
+
+/* Tablet (768px – 1199.98px) */
+@media (min-width: 768px) and (max-width: 1199.98px) {
+    .navbar-main { --nav-logo-h: 40px; }
+    .navbar-main .navbar-inner-wrap {
+        padding-left: 20px;
+        padding-right: 20px;
+    }
+    .navbar-brand-custom .brand-title-main { font-size: 9.5px; letter-spacing: 1px; }
+    .navbar-brand-custom .brand-subtitle { font-size: 13.5px; letter-spacing: .25px; }
+}
+
+/* Mobile (< 768px) */
+@media (max-width: 767.98px) {
+    .navbar-main { --nav-logo-h: 36px; min-height: 62px !important; }
+    .navbar-main .navbar-inner-wrap {
+        padding-left: 14px;
+        padding-right: 14px;
+        gap: 8px;
+    }
+    .navbar-brand-custom {
+        margin-right: 0;
+        max-width: calc(100% - 56px);
+    }
+    .navbar-brand-custom .brand-title-main {
+        font-size: 8.5px;
+        letter-spacing: .9px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+    .navbar-brand-custom .brand-subtitle {
+        font-size: 11.5px;
+        letter-spacing: .15px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+}
+
+/* Small Mobile (<= 400px, termasuk 320px – 375px) */
+@media (max-width: 400px) {
+    .navbar-main { --nav-logo-h: 30px; }
+    .navbar-main .navbar-inner-wrap {
+        padding-left: 10px;
+        padding-right: 10px;
+        gap: 6px;
+    }
+    .navbar-brand-custom .brand-text { margin-left: 6px !important; gap: 2px; }
+    .navbar-brand-custom .brand-title-main { font-size: 7.5px; letter-spacing: .6px; }
+    .navbar-brand-custom .brand-subtitle { font-size: 10px; letter-spacing: 0; }
+    .navbar-toggler { padding: 5px 8px; }
+    .navbar-main .navbar-cta-group,
+    .navbar-main .d-flex.align-items-center.gap-2.mt-3.mt-xl-0 {
+        grid-template-columns: 1fr !important;
+    }
 }
 
 /* Halaman prodi: bila ada slider banner hero, bar judul di bawahnya dibuat ringkas */
